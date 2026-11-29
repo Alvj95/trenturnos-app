@@ -40509,5 +40509,696 @@ window.agtAbrirDesdeInicio = agtAbrirDesdeInicio;
 
 (function(){ try{ var st=document.createElement('style'); st.id='agt-css'; st.textContent="#agt-ov{position:fixed;inset:0;z-index:2147480500;display:none;flex-direction:column;background:#0B1628;color:#F8FAFC;font-family:inherit;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}\n#agt-ov .agt-hdr{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #1E3350;background:#0D1B2E}\n#agt-ov .agt-hdr div{flex:1;min-width:0}#agt-ov .agt-hdr b{display:block;font-size:16px}#agt-ov .agt-hdr small{font-size:11.5px;color:#94A3B8}\n#agt-ov .agt-hdr button{width:38px;height:38px;border-radius:12px;border:1px solid #1E3350;background:#132236;color:#F8FAFC;font-size:16px}\n#agt-ov .agt-av,#agt-ov .agt-ini{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#7C3AED,#2563EB);display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}\n#agt-chat{flex:1;overflow-y:auto;padding:12px;-webkit-overflow-scrolling:touch}\n#agt-ov .agt-msg{max-width:94%;margin-bottom:10px;font-size:13.5px;line-height:1.45}\n#agt-ov .agt-msg.yo{margin-left:auto;max-width:82%;background:#2563EB;padding:9px 13px;border-radius:16px 16px 4px 16px}\n#agt-ov .agt-msg.ia>.agt-txt{background:#132236;border:1px solid #1E3350;padding:9px 13px;border-radius:16px 16px 16px 4px;margin-bottom:8px}\n#agt-ov .agt-card{background:#0F1E33;border:1px solid #1E3350;border-radius:14px;padding:11px;margin-bottom:8px}\n#agt-ov .agt-card.ok{border-color:rgba(22,163,74,.6)}#agt-ov .agt-card.ojo{border-color:rgba(245,158,11,.65)}#agt-ov .agt-card.no{border-color:rgba(239,68,68,.6)}\n#agt-ov .agt-card-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}#agt-ov .agt-card-h b{flex:1}\n#agt-ov .agt-ini{width:30px;height:30px;font-size:11px;font-weight:900;background:#4C1D95;color:#DDD6FE}\n#agt-ov .agt-b{font-size:11px;font-weight:800;border-radius:8px;padding:2px 7px;white-space:nowrap}\n#agt-ov .agt-b.ok{background:#14532D;color:#86EFAC}#agt-ov .agt-b.ojo{background:#78350F;color:#FCD34D}#agt-ov .agt-b.no{background:#7F1D1D;color:#FCA5A5}\n#agt-ov .agt-cajas{display:flex;gap:6px;margin-bottom:8px}#agt-ov .agt-caja{flex:1;min-width:0;background:#132236;border-radius:10px;padding:7px 8px;font-size:12px;line-height:1.35}\n#agt-ov .agt-caja-t{font-size:10px;font-weight:800;color:#94A3B8;text-transform:uppercase;letter-spacing:.3px}\n#agt-ov .agt-ruta{color:#FCD34D;font-size:12px}#agt-ov .agt-notas{font-size:12.3px;color:#CBD5E1}\n#agt-ov .agt-btns{display:flex;gap:6px;margin-top:9px}#agt-ov .agt-btns button{flex:1;padding:9px 6px;border-radius:10px;border:0;background:#1E293B;color:#F8FAFC;font-weight:800;font-size:12.5px}\n#agt-ov .agt-btns button.ok{background:#16A34A}\n#agt-ov .agt-nombres{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}#agt-ov .agt-nombres span{background:#132236;border:1px solid #1E3350;border-radius:9px;padding:4px 8px;font-size:12px}\n#agt-ov .agt-nombres i{color:#7DD3FC;font-style:normal}#agt-ov .agt-nombres .mas{color:#94A3B8}\n#agt-chips{display:flex;gap:6px;overflow-x:auto;padding:6px 12px;border-top:1px solid #1E3350}#agt-chips:empty{display:none}\n#agt-chips button{flex:none;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid #334155;background:#132236;color:#E2E8F0;border-radius:16px;padding:7px 11px;font-size:12px}\n#agt-ov .agt-pie{display:flex;gap:8px;padding:10px 12px;background:#0D1B2E}\n#agt-ov .agt-pie input{flex:1;min-width:0;background:#132236;border:1px solid #1E3350;border-radius:22px;padding:11px 15px;color:#F8FAFC;font-size:16px}\n#agt-ov .agt-pie button{width:46px;height:46px;border-radius:50%;border:0;background:#2563EB;color:#fff;font-size:18px}\n#agt-ov .agt-dots i{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:#94A3B8;animation:agtdot 1s infinite}\n#agt-ov .agt-dots i:nth-child(2){animation-delay:.15s}#agt-ov .agt-dots i:nth-child(3){animation-delay:.3s}\n@keyframes agtdot{0%,80%,100%{opacity:.3}40%{opacity:1}}\n#agt-ov .agt-ex{display:block;margin-top:7px;padding-top:6px;border-top:1px dashed #334155;color:#94A3B8;font-size:11.8px}\n#agt-ov .agt-n{display:inline-block;background:#0F1E33;border:1px solid #1E3350;border-radius:8px;padding:1px 7px;margin:2px 2px 0 0;font-size:12px}\n#agt-ov .agt-k{color:#FCD34D}\n#agt-ov .agt-rueda{display:flex;flex-direction:column;gap:5px;margin:4px 0 8px}\n#agt-ov .agt-paso{display:flex;align-items:center;gap:8px;background:#132236;border-radius:10px;padding:7px 8px;font-size:12px}\n#agt-ov .agt-paso small{display:block;color:#94A3B8;font-size:11px;margin-top:1px}#agt-ov .agt-paso>div{flex:1;min-width:0}\n#agt-ov .agt-paso .agt-ini{width:28px;height:28px}#agt-ov .agt-ini.tu{background:#1D4ED8;color:#DBEAFE}\n#agt-ov .agt-flecha{text-align:center;color:#7DD3FC;font-size:13px;margin:-3px 0}#agt-ov .agt-ok{font-size:13px}\n#agt-ov .agt-mail{background:#F8FAFC;color:#0F172A;border-radius:12px;padding:12px;font-size:12.5px;line-height:1.5;margin-bottom:8px;user-select:text;-webkit-user-select:text}\n#agt-ov .agt-mail-h{font-size:11.5px;color:#475569;border-bottom:1px solid #E2E8F0;padding-bottom:6px;margin-bottom:8px}\n#agt-ov .agt-btns button.az{background:#2563EB}\n.dc .agt-mk{position:absolute;top:1px;right:2px;font-size:10px;line-height:1;z-index:3;cursor:pointer}\n.dc.agt-pedido{box-shadow:inset 0 0 0 2px rgba(245,158,11,.75)}\n#agt-ov .agt-ia{font-size:11px;opacity:.7}\n#agt-ov .agt-ent{font-size:11px;color:#94A3B8}\n"; document.head.appendChild(st); }catch(e){} })();
 </script>
+<script>
+/* ═══ NUEVO — «Rellenar por número de tren» (tren alternativo o reserva con tren) ═══
+   Confirmado por Alex con las maquetas y la versión de prueba. Se entra desde: la pestaña
+   «Me han dado tren» al poner una Reserva, «Pinchar / Verificar» en un día de reserva
+   (con el nº de tren o a mano) y «Me han cambiado el tren» en un día con turno.
+   Pensado para trenes alternativos y reservas con tren asignado. Se escriben los números
+   (ida, continuidades y vuelta, del mismo día o del siguiente si es pernocta) y la app busca
+   cada tren en TU calendario (turnos cargados de tu horario individual o puestos a mano) y en
+   «Estaciones y Horarios». Si un tren sale con horarios distintos, pregunta cuál es. Después
+   pregunta cómo vas en cada tren (trabajando, DH el 1.er tramo, DH el 2.º o todo DH) y rellena
+   el formulario de siempre: las horas, el deje y la nómina las sigue calculando la app igual.
+   Reglas (Alex): DH al principio → se entra 30 min antes de que salga el tren; toma en base
+   1 h antes de la salida y fuera de base 45 min; el deje va siempre en el destino final. */
+(function(){
+var W=null;
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function nTren(s){ return String(s||'').replace(/-?DH$/i,'').replace(/\D/g,'').replace(/^0+/,''); }
+function hm(s){ var m=/(\d{1,2}):(\d{2})/.exec(String(s||'')); return m?(+m[1])*60+(+m[2]):null; }
+function hora(x){ x=((x%1440)+1440)%1440; return ('0'+Math.floor(x/60)).slice(-2)+':'+('0'+(x%60)).slice(-2); }
+function mas(h,m){ var x=hm(h); return x==null?'':hora(x+m); }
+function enBase(est){ try{ return !!est&&!!AJ.base&&(typeof alarmaMismaEst==='function'?alarmaMismaEst(est,AJ.base):est===AJ.base); }catch(e){ return false; } }
+function fechaTxt(k){ var p=String(k).split('-'); return p.length===3?(+p[2])+' '+(typeof MESES_C!=='undefined'?MESES_C[+p[1]-1]:p[1]):k; }
+
+// ── Búsqueda de un tren en lo que ya tienes ──
+// Cada resultado: {sal,lle,toma,fin,finDeje,fuente,k,turno,lado} (toma = hora de firma del tramo;
+// fin = llegada, o el deje si finDeje)
+function buscar(num){
+  num=nTren(num); if(!num) return [];
+  var out=[], vistos={};
+  function pon(o){ var c=[o.sal,o.lle,o.toma,o.fin].join('|'); if(vistos[c]) return; vistos[c]=1; out.push(o); }
+  var ks=Object.keys(typeof TV!=='undefined'?TV:{}).sort().reverse();
+  ks.forEach(function(k){ var t=TV[k]; if(!t||typeof t!=='object') return;
+    var pdf=!!(t.cargadoDesdePdf||t.dejeIncluido), f=pdf?'pdf':'cal';
+    [['ida','numTren','sal','lle','hF','hL','continuidad'],['vuelta','numTrenVuelta','sal2','lle2','hF2','hL2','continuidadVuelta']].forEach(function(L){
+      var conts=Array.isArray(t[L[6]])?t[L[6]]:[];
+      if(nTren(t[L[1]])===num&&t[L[2]]){
+        var fin=t[L[5]]||'', finDeje=pdf;
+        if(conts.length){ var c0=conts[0]; fin=(c0&&c0.horaInicio&&c0.escalaMin!=null)?mas(c0.horaInicio,-c0.escalaMin):''; finDeje=false; }
+        pon({sal:t[L[2]], lle:t[L[3]]||'', toma:t[L[4]]||'', fin:fin, finDeje:finDeje, fuente:f, k:k, turno:t, lado:L[0]});
+      }
+      conts.forEach(function(c,i){ if(c&&nTren(c.tren)===num&&c.salida)
+        pon({sal:c.salida, lle:c.llegada||'', toma:c.horaInicio||'', fin:c.horaFin||'', finDeje:pdf&&i===conts.length-1, fuente:f, k:k, turno:t, lado:L[0], cont:i}); });
+    });
+  });
+  (typeof SF!=='undefined'?SF:[]).forEach(function(s){ if(s&&nTren(s.numTren)===num&&s.sal) pon({sal:s.sal, lle:s.lle||'', toma:s.hF||'', fin:s.hL||'', finDeje:false, fuente:'sf'}); });
+  // Horario General: días con ese tren como código (solo trae la ruta del día, la toma y el deje)
+  hgDias().forEach(function(d){ if(d.n!==num) return; var r=d.ruta;
+    pon({sal:r[0]||'', lle:r.length>1?r[1]:'', toma:d.ci||'', fin:d.co||'', finDeje:true, fuente:'hg', k:d.k, ruta:r}); });
+  return out;
+}
+var _hgCache=null;
+function hgDias(){
+  try{ var G=typeof BASES!=='undefined'&&BASES.global; if(!G||!G.data||!G.data.length) return [];
+    if(_hgCache&&_hgCache.d===G.data) return _hgCache.l;
+    var ma=G.mesAnio||{}, l=[];
+    G.data.forEach(function(e){ var days=e[2]||{}, ci=e[9]||{}, co=e[10]||{}, ru=e[11]||{};
+      Object.keys(days).forEach(function(dia){ var n=nTren(days[dia]); if(!/^\d{3,5}$/.test(String(days[dia]).trim().replace(/-?DH$/i,''))) return;
+        var ruta=String(ru[dia]||'').split(/\s+/).filter(Boolean).map(function(c){ return (typeof _pdfTraducirEstacion==='function'&&_pdfTraducirEstacion(c))||c; });
+        l.push({n:n, ci:ci[dia]||'', co:co[dia]||'', ruta:ruta, k:(ma.anio&&ma.mes)?(ma.anio+'-'+('0'+ma.mes).slice(-2)+'-'+('0'+dia).slice(-2)):''}); }); });
+    _hgCache={d:G.data, l:l}; return l; }catch(e){ return []; } }
+// Todos los números de tren guardados (para sugerirlos mientras se escribe)
+function guardados(){ var m={};
+  function add(n,info,f){ n=nTren(n); if(!n||n.length<3) return; if(!m[n]) m[n]={n:n, info:info||'', f:f}; }
+  Object.keys(typeof TV!=='undefined'?TV:{}).sort().reverse().forEach(function(k){ var t=TV[k]; if(!t||typeof t!=='object') return;
+    add(t.numTren, (t.sal||'')+' → '+(t.lle||''), 'cal'); add(t.numTrenVuelta, (t.sal2||'')+' → '+(t.lle2||''), 'cal');
+    (t.continuidad||[]).concat(t.continuidadVuelta||[]).forEach(function(c){ if(c) add(c.tren, (c.salida||'')+' → '+(c.llegada||''), 'cal'); }); });
+  (typeof SF!=='undefined'?SF:[]).forEach(function(s){ if(s) add(s.numTren, (s.sal||'')+' → '+(s.lle||''), 'sf'); });
+  hgDias().forEach(function(d){ add(d.n, d.ruta.slice(0,2).join(' → '), 'hg'); });
+  return m; }
+function etiqueta(r){ return r.fuente==='pdf'?'📄 TU HORARIO · '+fechaTxt(r.k).toUpperCase():r.fuente==='cal'?'📅 TU CALENDARIO · '+fechaTxt(r.k).toUpperCase():r.fuente==='hg'?'📋 HORARIO GENERAL'+(r.k?' · '+fechaTxt(r.k).toUpperCase():''):'🚉 ESTACIONES Y HORARIOS'; }
+function etiCls(r){ return r.fuente==='pdf'?'s1':r.fuente==='cal'?'s2':'s3'; }
+
+// ── Lista de trenes del asistente, en orden ──
+function lista(){ var l=[];
+  if(W.ida) l.push({clave:'ida', n:W.ida, rol:'Ida', dia:1});
+  W.idaC.forEach(function(n,i){ if(n) l.push({clave:'idaC'+i, n:n, rol:'Continuidad de la ida', dia:1, cont:i, lado:'ida'}); });
+  if(W.vta) l.push({clave:'vta', n:W.vta, rol:'Vuelta', dia:W.modo==='pernocta'?2:1});
+  W.vtaC.forEach(function(n,i){ if(n) l.push({clave:'vtaC'+i, n:n, rol:'Continuidad de la vuelta', dia:W.modo==='pernocta'?2:1, cont:i, lado:'vta'}); });
+  return l; }
+
+window.tmwAbrir=function(){
+  W={paso:0, modo:F.modo==='pernocta'?'pernocta':'ida', ida:nTren(F.numTren)||'', idaC:[], vta:nTren(F.numTrenVuelta)||'', vtaC:[], elige:{}, como:{}};
+  pinta(); var o=ov(); o.classList.add('on'); };
+window.tmwCerrar=function(){ ov().classList.remove('on'); };
+function ov(){ var o=document.getElementById('tmw-ov'); if(!o){ o=document.createElement('div'); o.id='tmw-ov'; o.className='tmw-ov'; document.body.appendChild(o); } return o; }
+window.tmwSet=function(campo,v,i){ v=nTren(v); if(i==null) W[campo]=v; else W[campo][i]=v; var id=campo+(i==null?'':i), r=document.getElementById('tmw-r-'+id); if(r) r.innerHTML=chip(v); sugiere(campo,i,v); };
+function sugiere(campo,i,v){ var id=campo+(i==null?'':i), c=document.getElementById('tmw-s-'+id); if(!c) return;
+  if(!W.g) W.g=guardados();
+  var l=Object.keys(W.g).filter(function(n){ return !v||n.indexOf(v)===0; }).filter(function(n){ return n!==v; }).slice(0,v?8:0);
+  c.innerHTML=l.map(function(n){ var g=W.g[n]; return '<button class="tmw-sug" onmousedown="event.preventDefault()" onclick="tmwPonSug(\''+campo+'\','+(i==null?'null':i)+',\''+n+'\')"><b>'+n+'</b><small>'+esc(g.info)+'</small></button>'; }).join(''); }
+window.tmwPonSug=function(campo,i,n){ if(i==null) W[campo]=n; else W[campo][i]=n; W.g=null; pinta(); };
+window.tmwFoco=function(campo,i,v){ sugiere(campo,i,nTren(v)); };
+window.tmwMasCont=function(lado){ W[lado].push(''); pinta(); };
+window.tmwQuitaCont=function(lado,i){ W[lado].splice(i,1); pinta(); };
+window.tmwModo=function(m){ W.modo=m; pinta(); };
+window.tmwPaso=function(d){ var l=lista();
+  if(W.paso===0&&d>0){ if(!W.ida){ toast('Escribe al menos el tren de ida'); return; } }
+  if(W.paso>0&&W.paso<=l.length&&d>0){ var x=l[W.paso-1], rs=buscar(x.n);
+    if(rs.length>1&&W.elige[x.clave]==null){ toast('Elige cuál es el horario correcto'); return; }
+    if(!W.como[x.clave]){ toast('Elige cómo vas en el '+x.n); return; } }
+  W.paso=Math.max(0,Math.min(l.length+1,W.paso+d)); pinta(); };
+window.tmwElige=function(clave,i){ W.elige[clave]=i; pinta(); };
+window.tmwComo=function(clave,v){ W.como[clave]=v; pinta(); };
+function chip(n){ if(!n) return ''; var r=buscar(n); if(!r.length) return '<small class="tmw-no">no lo tengo guardado: lo rellenas tú</small>';
+  return '<small class="tmw-ok">'+(r.length>1?r.length+' horarios distintos':etiqueta(r[0]).toLowerCase().replace(/^[^ ]+ /,''))+'</small>'; }
+function campo(campo,v,i,ph,sub){ var id=campo+(i==null?'':i);
+  return '<div class="tmw-fld'+(sub?' sub':'')+'"><input inputmode="numeric" placeholder="'+ph+'" value="'+esc(v||'')+'" oninput="tmwSet(\''+campo+'\',this.value'+(i==null?'':','+i)+')" onfocus="tmwFoco(\''+campo+'\','+(i==null?'null':i)+',this.value)">'+
+    '<span id="tmw-r-'+id+'">'+chip(v)+'</span>'+(sub?'<button class="tmw-x" onclick="tmwQuitaCont(\''+campo+'\','+i+')">✕</button>':'')+'</div><div class="tmw-sugs'+(sub?' sub':'')+'" id="tmw-s-'+id+'"></div>'; }
+function elegido(x){ var rs=buscar(x.n); if(!rs.length) return null; return rs[W.elige[x.clave]!=null?W.elige[x.clave]:0]; }
+
+function pinta(){
+  var l=lista(), tot=l.length+2, h='<div class="tmw-hoja"><div class="tmw-hd"><small>RELLENAR POR NÚMERO DE TREN</small><b>';
+  if(W.paso===0) h+='¿Qué turno te han puesto?'; else if(W.paso<=l.length) h+=esc(l[W.paso-1].rol)+' · '+esc(l[W.paso-1].n); else h+='¿Está bien así?';
+  h+='</b><div class="tmw-pasos">'; for(var i=0;i<tot;i++) h+='<i class="'+(i<=W.paso?'on':'')+'"></i>'; h+='</div><button class="tmw-cerrar" onclick="tmwCerrar()">✕</button></div><div class="tmw-bd">';
+  if(W.paso===0){
+    h+='<div class="tmw-seg"><button class="'+(W.modo==='ida'?'on':'')+'" onclick="tmwModo(\'ida\')">🔄 Ida y vuelta</button><button class="'+(W.modo==='pernocta'?'on':'')+'" onclick="tmwModo(\'pernocta\')">🌙 Pernocta</button></div>'+
+      '<div class="tmw-lbl">IDA</div>'+campo('ida',W.ida,null,'Nº de tren de ida')+
+      W.idaC.map(function(n,i){ return campo('idaC',n,i,'Continuidad',true); }).join('')+'<button class="tmw-add" onclick="tmwMasCont(\'idaC\')">＋ continuidad</button>'+
+      '<div class="tmw-lbl">VUELTA'+(W.modo==='pernocta'?' <span class="tmw-dia">DÍA SIGUIENTE</span>':'')+'</div>'+campo('vta',W.vta,null,'Nº de tren de vuelta (si hay)')+
+      W.vtaC.map(function(n,i){ return campo('vtaC',n,i,'Continuidad',true); }).join('')+'<button class="tmw-add" onclick="tmwMasCont(\'vtaC\')">＋ continuidad de la vuelta</button>'+
+      '<div class="tmw-mini">¿Reserva con tren asignado? Pon aquí los trenes que te han dado.</div>';
+  } else if(W.paso<=l.length){
+    var x=l[W.paso-1], rs=buscar(x.n), r=elegido(x);
+    if(rs.length>1){ h+='<div class="tmw-warn">⚠️ El '+esc(x.n)+' sale con <b>horarios distintos</b>. ¿Cuál es el correcto?</div>'+
+      rs.map(function(o,i){ var sel=(W.elige[x.clave]===i);
+        return '<button class="tmw-op'+(sel?' sel':'')+'" onclick="tmwElige(\''+x.clave+'\','+i+')"><span class="tmw-src '+etiCls(o)+'">'+etiqueta(o)+'</span><b>'+esc(o.sal)+' '+esc(o.toma)+' → '+esc(o.lle)+' '+esc(o.fin)+'</b><small>'+(o.finDeje?'hora final con el deje':'toma → llegada')+'</small></button>'; }).join(''); }
+    else if(r) h+='<div class="tmw-ok2"><span class="tmw-src '+etiCls(r)+'">'+etiqueta(r)+'</span><b>'+esc(r.sal)+' '+esc(r.toma)+' → '+esc(r.lle)+' '+esc(r.fin)+'</b></div>';
+    else h+='<div class="tmw-warn">No tengo guardado el <b>'+esc(x.n)+'</b>. Se pondrá el número y rellenas tú las estaciones y horas en el formulario.</div>';
+    var c=W.como[x.clave];
+    h+='<div class="tmw-q">¿Cómo vas en el '+esc(x.n)+'?</div>'+
+      op(x,'tr','🧑‍✈️ Trabajando todo el tren','')+
+      op(x,'dh1','🚶➜🧑‍✈️ DH el 1.er tramo y trabajando el 2.º','DH hasta la mitad del viaje: esa mitad cuenta como presencia.')+
+      op(x,'dh2','🧑‍✈️➜🚶 Trabajando el 1.er tramo y DH el 2.º','DH desde la mitad del viaje hasta la llegada.')+
+      op(x,'dht','🚶 Todo el tren de DH (sin servicio)','Todo el tren cuenta como presencia.');
+    if(x.clave==='ida'&&(c==='dh1'||c==='dht')&&r&&r.toma) h+='<div class="tmw-mini">Empiezas de DH: entras <b>30 min antes</b> de que salga el tren → <b>'+esc(entradaDH(r))+'</b>.</div>';
+  } else {
+    h+='<div class="tmw-tl">'+l.map(function(x){ var r=elegido(x), c=W.como[x.clave];
+      var tag=c==='tr'?'<span class="tmw-tag t">TRABAJANDO</span>':c==='dht'?'<span class="tmw-tag d">DH</span>':c==='dh1'?'<span class="tmw-tag d">DH</span><span class="tmw-tag t">TRAB.</span>':'<span class="tmw-tag t">TRAB.</span><span class="tmw-tag d">DH</span>';
+      return (x.dia===2&&x.clave==='vta'?'<div class="tmw-sep">🌙 DÍA SIGUIENTE</div>':'')+'<div class="tmw-ev"><b>'+esc(x.rol)+' · '+esc(x.n)+' '+tag+'</b><small>'+(r?esc(r.sal)+' '+esc(r.toma)+' → '+esc(r.lle)+' '+esc(r.fin):'sin datos guardados')+'</small></div>'; }).join('')+'</div>'+
+      '<div class="tmw-mini">Al pulsar «Rellenar», se pone todo en el formulario de siempre para que lo revises. El deje va en el destino final y las horas (presencia y efectivas) las calcula la app como siempre.</div>';
+  }
+  h+='</div><div class="tmw-ft"><button class="tmw-b s" onclick="'+(W.paso?'tmwPaso(-1)':'tmwCerrar()')+'">'+(W.paso?'Atrás':'Cancelar')+'</button>'+
+    (W.paso<=l.length?'<button class="tmw-b p" onclick="tmwPaso(1)">Siguiente</button>':'<button class="tmw-b p" onclick="tmwAplicar()">✓ Rellenar el formulario</button>')+'</div></div>';
+  ov().innerHTML=h;
+}
+function op(x,v,t,s){ return '<button class="tmw-op'+(W.como[x.clave]===v?' sel':'')+'" onclick="tmwComo(\''+x.clave+'\',\''+v+'\')"><b>'+t+'</b>'+(s?'<small>'+s+'</small>':'')+'</button>'; }
+// Entrada si empiezas de DH: 30 min antes de que salga el tren (salida = toma + 1 h en base / + 45 min fuera)
+function entradaDH(r){ var sal=mas(r.toma, enBase(r.sal)?60:45); return sal?mas(sal,-30):r.toma; }
+function mitad(a,b){ var x=hm(a), y=hm(b); if(x==null||y==null) return ''; if(y<x) y+=1440; return hora(Math.round((x+y)/2)); }
+function dur(a,b){ var x=hm(a), y=hm(b); if(x==null||y==null) return 0; if(y<x) y+=1440; return y-x; }
+
+// ── Pasar las respuestas al formulario ──
+window.tmwAplicar=function(){
+  var l=lista(), get=function(cl){ return l.filter(function(x){ return x.clave===cl; })[0]; };
+  F.modo=W.modo==='pernocta'?'pernocta':'ida';
+  function cabeza(x, esV){ if(!x) return; var r=elegido(x), c=W.como[x.clave];
+    var K=esV?{n:'numTrenVuelta',s:'sal2',l:'lle2',f:'hF2',h:'hL2'}:{n:'numTren',s:'sal',l:'lle',f:'hF',h:'hL'};
+    F[K.n]=x.n;
+    if(r){ F[K.s]=r.sal; F[K.l]=r.lle; F[K.f]=((!esV||W.modo==='pernocta')&&(c==='dh1'||c==='dht'))?entradaDH(r):r.toma; F[K.h]=r.fin; if(r.finDeje) F.dejeIncluido=true; }
+    if(c&&c!=='tr'&&r){ var ini=F[K.f], fin=r.fin, m=c==='dht'?dur(ini,fin):Math.round(dur(ini,fin)/2);
+      var dI=c==='dh2'?mitad(ini,fin):ini, dF=c==='dh2'?fin:(c==='dh1'?mitad(ini,fin):fin);
+      if(esV){ F.estadoServicioVuelta='dh'; F.dhMismoTrenVuelta=true; F.dhTrenDHVuelta=x.n; F.dhHoraInicioVuelta=dI; F.dhHoraFinVuelta=dF; F.dhMinutosVuelta=m; F.dhOrigenVuelta=enBase(r.sal)?'base':'fuera';
+        F.estadoServicioVueltaDetalle=(c==='dht'?'Todo el tren de DH':c==='dh1'?'DH 1.er tramo (hasta la mitad)':'DH 2.º tramo (desde la mitad)')+' · asistente'; }
+      else { F.estadoServicio='dh'; F.dhMismoTren=true; F.dhTrenDH=x.n; F.dhHoraInicio=dI; F.dhHoraFin=dF; F.dhMinutos=m; F.dhOrigen=enBase(r.sal)?'base':'fuera';
+        F.estadoServicioDetalle=(c==='dht'?'Todo el tren de DH':c==='dh1'?'DH 1.er tramo (hasta la mitad)':'DH 2.º tramo (desde la mitad)')+' · asistente'; } }
+    else if(c==='tr'){ if(esV) F.estadoServicioVuelta='ordinario'; else F.estadoServicio='ordinario'; }
+  }
+  function conts(lado){ return l.filter(function(x){ return x.lado===lado; }).map(function(x,i,arr){ var r=elegido(x), c=W.como[x.clave];
+    var o={tren:x.n, salida:r?r.sal:'', llegada:r?r.lle:'', horaInicio:r?r.toma:'', horaFin:r?r.fin:'', tipoTramo:(c==='tr'?'trabajado':'dh')};
+    if(c==='dh1'){ o.dhHoraInicio=o.horaInicio; o.dhHoraFin=mitad(o.horaInicio,o.horaFin); }
+    if(c==='dh2'){ o.dhHoraInicio=mitad(o.horaInicio,o.horaFin); o.dhHoraFin=o.horaFin; }
+    if(r&&r.finDeje) F.dejeIncluido=true;
+    return o; }); }
+  cabeza(get('ida'), false); cabeza(get('vta'), true);
+  var ci=conts('ida'), cv=conts('vta');
+  // Esperas entre un tren y el siguiente (cuentan como presencia, igual que al cargar el PDF)
+  function esperas(cab, arr){ var prev=cab; arr.forEach(function(o){ if(prev&&o.horaInicio) o.escalaMin=dur(prev,o.horaInicio); prev=o.horaFin; }); }
+  if(ci.length){ esperas(null, ci); F.continuidad=ci; }
+  if(cv.length){ esperas(null, cv); F.continuidadVuelta=cv; }
+  tmwCerrar(); renderFormBody();
+  toast('✅ Formulario relleno: revísalo y pulsa Guardar');
+};
+
+// Botón en el formulario de turno a mano (ordinario / trabajado / art. 51-52, no en reservas simples)
+// En una reserva: pasa a turno con trenes (la reserva con tren asignado se trabaja como un turno normal)
+window.tmwDesdeReserva=function(){
+  if(F.tipo==='reserva'){ F.tipo='ordinario'; F.notas=(F.notas?F.notas+' · ':'')+'Reserva con tren asignado'; }
+  else if(F.tipo==='trabajado'&&F.modoTrabajado==='reserva') F.modoTrabajado=null;
+  else if(F.tipo==='art5152'&&F.modoArt5152==='reserva') F.modoArt5152=null;
+  renderFormBody(); tmwAbrir(); };
+// ── Dónde se entra (B1 · C2 · C3) ──
+var NOTA_RES='Reserva con tren asignado';
+function notaRes(){ if(!/Reserva con tren asignado/.test(F.notas||'')) F.notas=(F.notas?F.notas+' · ':'')+NOTA_RES; }
+// B1 · Al poner una Reserva: pestañas «Solo reserva» / «Me han dado tren»
+window.tmwResTren=function(){ if(!selDay) return; closeOv('ov-toma-deje-reserva');
+  resetF('ordinario'); notaRes(); abrirForm(false); tmwAbrir(); };
+var _amr=abrirModalTomaDejeReserva;
+abrirModalTomaDejeReserva=function(){ _amr.apply(this, arguments);
+  try{ var sh=document.querySelector('#ov-toma-deje-reserva .confirm-sh'), tx=sh&&sh.querySelector('.conf-txt'); if(!tx||sh.querySelector('.tmw-rseg')) return;
+    tx.insertAdjacentHTML('afterend','<div class="tmw-rseg"><button class="on">⏳ Solo reserva</button><button onclick="tmwResTren()">🚆 Me han dado tren</button></div>'); }catch(e){} };
+// C2 · Día que ya es reserva: «¿Te han dado tren?» (como Pinchar / Verificar, pero rellenando por nº de tren)
+window.tmwPinchaTren=function(){ tmwPinCerrar(); if(!selDay) return; verificarReserva(); notaRes(); tmwAbrir(); };
+window.tmwPinMano=function(){ tmwPinCerrar(); if(!selDay) return; verificarReserva(); };
+window.tmwPinCerrar=function(){ var o=document.getElementById('tmw-pin-ov'); if(o) o.classList.remove('on'); };
+window.tmwPinchar=function(){ if(!selDay) return; var t=selDay.t||{}, o=document.getElementById('tmw-pin-ov');
+  if(!o){ o=document.createElement('div'); o.id='tmw-pin-ov'; o.className='tmw-ov'; o.onclick=function(e){ if(e.target===o) tmwPinCerrar(); }; document.body.appendChild(o); }
+  var f=''; try{ f=new Date(selDay.k+'T12:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'short'}); }catch(e){}
+  o.innerHTML='<div class="tmw-hoja tmw-pinh"><div style="font-size:34px">📌</div><b class="tmw-pt">Pinchar la reserva</b>'+
+    '<small class="tmw-ps">'+(t.reservaHoraToma?'Reserva de '+esc(t.reservaHoraToma)+' a '+esc(t.reservaHoraLlegada||'—')+' · ':'')+esc(f)+'</small>'+
+    '<button class="tmw-op sel tmw-pop" onclick="tmwPinchaTren()"><i>🚆</i><span><b>Con el nº de tren</b><small>Te lo relleno con tus datos: PDF, calendario y Horario General</small></span></button>'+
+    '<button class="tmw-op tmw-pop" onclick="tmwPinMano()"><i>✏️</i><span><b>A mano</b><small>El formulario de siempre</small></span></button>'+
+    '<button class="tmw-b s" style="width:100%" onclick="tmwPinCerrar()">Cancelar</button></div>';
+  o.classList.add('on'); };
+// C3 · Día con turno: «Cambiar tren» al lado de Editar
+window.tmwCambiaTren=function(){ if(!selDay) return; editarTurno(); setTimeout(function(){ tmwAbrir(); W.ida=''; W.vta=''; pinta(); },0); };
+function enTarjeta(){
+  var b=document.getElementById('dia-card-body'); if(!b) return;
+  var t=selDay&&selDay.t; if(!t) return;
+  if(t.tipo==='reserva'){
+    var p=b.querySelector('button[onclick="verificarReserva()"]');
+    if(p&&!p.classList.contains('tmw-pin')){ p.classList.add('tmw-pin'); p.setAttribute('onclick','tmwPinchar()');
+      p.innerHTML='📌 Pinchar / Verificar<small>¿Te han dado tren o has trabajado? Tócalo</small>'; }
+  }
+  if(/^(ordinario|trabajado|art5152|vuelta-pernocta|pernocta3-intermedio)$/.test(t.tipo)&&!(t.tipo!=='ordinario'&&(t.modoTrabajado==='reserva'||t.modoArt5152==='reserva'))){
+    b.querySelectorAll('button.dct-btn-edit[onclick="editarTurno()"]').forEach(function(e){
+      var row=e.parentNode; if(row.nextElementSibling&&row.nextElementSibling.classList.contains('tmw-crow')) return;
+      row.insertAdjacentHTML('afterend','<div class="dct-row-main tmw-crow" style="margin-top:0"><button class="dct-btn-edit tmw-cambia" style="grid-column:1/-1;flex:1;width:100%" onclick="tmwCambiaTren()">🔄 Me han cambiado el tren</button></div>'); });
+  }
+}
+(function(){ var b=document.getElementById('dia-card-body'); if(!b) return; var o=false;
+  new MutationObserver(function(){ if(o) return; o=true; try{ enTarjeta(); }catch(e){} o=false; }).observe(b,{childList:true,subtree:true}); })();
+
+(function(){ var s=document.createElement('style'); s.textContent=
+ '.tmw-entrar{display:flex;align-items:center;gap:10px;width:calc(100% - 24px);margin:10px 12px 4px;padding:12px 14px;border-radius:14px;border:1.5px solid rgba(245,158,11,.6);background:rgba(245,158,11,.12);color:var(--tx,#F8FAFC);font:inherit;text-align:left;cursor:pointer;font-size:20px}'+
+ '.tmw-entrar span{flex:1}.tmw-entrar b{display:block;font-size:14.5px}.tmw-entrar small{display:block;font-size:11.5px;color:var(--tx2,#94A3B8)}.tmw-entrar i{font-style:normal;color:#F59E0B}'+
+ '.tmw-ov{display:none;position:fixed;inset:0;z-index:9990;background:rgba(2,6,23,.7);align-items:flex-end;justify-content:center}.tmw-ov.on{display:flex}'+
+ '.tmw-hoja{width:100%;max-width:480px;max-height:92vh;display:flex;flex-direction:column;background:var(--s1,#0D1B2E);border:1px solid var(--div,#1E3350);border-radius:22px 22px 0 0;color:var(--tx,#F8FAFC);font-family:inherit}'+
+ '.tmw-hd{position:relative;padding:14px 16px 10px;border-bottom:1px solid var(--div,#1E3350)}.tmw-hd small{font-size:10.5px;font-weight:800;letter-spacing:1px;color:var(--tx2,#94A3B8)}.tmw-hd b{display:block;font-size:17px;margin-top:2px;padding-right:30px}'+
+ '.tmw-cerrar{position:absolute;top:12px;right:12px;background:none;border:0;color:var(--tx2,#94A3B8);font-size:18px;cursor:pointer}'+
+ '.tmw-pasos{display:flex;gap:4px;margin-top:8px}.tmw-pasos i{flex:1;height:4px;border-radius:3px;background:var(--div,#1E3350)}.tmw-pasos i.on{background:#F59E0B}'+
+ '.tmw-bd{flex:1;overflow-y:auto;padding:14px}.tmw-ft{display:flex;gap:8px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--div,#1E3350)}'+
+ '.tmw-b{flex:1;border-radius:12px;padding:12px;font-family:inherit;font-weight:900;font-size:14px;cursor:pointer;border:0}.tmw-b.p{background:linear-gradient(135deg,#F59E0B,#EA580C);color:#1C1917}.tmw-b.s{background:none;border:1.5px solid #334155;color:#CBD5E1}'+
+ '.tmw-seg{display:flex;background:#0B1729;border-radius:12px;padding:3px;gap:3px;margin-bottom:10px}.tmw-seg button{flex:1;border:0;background:none;color:#94A3B8;font-family:inherit;font-weight:800;font-size:13px;padding:9px 0;border-radius:9px;cursor:pointer}.tmw-seg .on{background:#F59E0B;color:#1C1917}'+
+ '.tmw-lbl{font-size:10.5px;font-weight:900;color:#64748B;letter-spacing:1px;margin:10px 0 5px}.tmw-dia{background:#3B1F7A;color:#DDD6FE;border-radius:6px;padding:2px 6px;margin-left:4px}'+
+ '.tmw-fld{display:flex;align-items:center;gap:8px;background:#F8FAFC;border-radius:12px;padding:4px 10px;margin-bottom:6px}.tmw-fld.sub{margin-left:18px;background:#E2E8F0}'+
+ '.tmw-fld input{flex:1;min-width:0;border:0;background:none;font-family:inherit;font-weight:900;font-size:18px;color:#0F172A;padding:6px 0;outline:none}.tmw-fld span{font-size:10.5px;font-weight:800;text-align:right}.tmw-ok{color:#15803D}.tmw-no{color:#9A3412}'+
+ '.tmw-x{border:0;background:none;color:#64748B;font-size:14px;cursor:pointer}.tmw-add{border:0;background:none;color:#F59E0B;font-family:inherit;font-weight:800;font-size:12.5px;margin:0 0 4px 18px;cursor:pointer}'+
+ '.tmw-mini{font-size:12px;color:#94A3B8;margin-top:10px;line-height:1.45}.tmw-mini b{color:#F8FAFC}'+
+ '.tmw-warn{font-size:12.5px;color:#FDE68A;background:#2A1C05;border:1px solid #92400E;border-radius:10px;padding:9px 11px;margin-bottom:10px;line-height:1.45}'+
+ '.tmw-op,.tmw-ok2{display:block;width:100%;text-align:left;background:#132236;border:1.5px solid #1E3350;border-radius:14px;padding:11px 12px;margin-bottom:8px;color:inherit;font:inherit;cursor:pointer}.tmw-op.sel{border-color:#F59E0B;background:rgba(245,158,11,.1)}'+
+ '.tmw-op b,.tmw-ok2 b{display:block;font-size:13.5px}.tmw-op small{display:block;font-size:11.5px;color:#94A3B8;margin-top:3px}'+
+ '.tmw-src{display:inline-block;font-size:10px;font-weight:900;border-radius:6px;padding:2px 6px;margin-bottom:5px}.tmw-src.s1{background:#14532D;color:#86EFAC}.tmw-src.s2{background:#1E3A8A;color:#BFDBFE}.tmw-src.s3{background:#7C2D12;color:#FED7AA}'+
+ '.tmw-q{font-size:15px;font-weight:900;margin:12px 0 8px}'+
+ '.tmw-tl{border-left:2px solid #334155;padding-left:12px}.tmw-ev{margin-bottom:10px}.tmw-ev b{font-size:13px}.tmw-ev small{display:block;font-size:11.5px;color:#94A3B8}'+
+ '.tmw-tag{font-size:9.5px;font-weight:900;border-radius:5px;padding:1px 5px;margin-left:4px}.tmw-tag.t{background:#14532D;color:#86EFAC}.tmw-tag.d{background:#334155;color:#CBD5E1}'+
+ '.tmw-sugs{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 8px}.tmw-sugs.sub{margin-left:18px}.tmw-sugs:empty{display:none}'+
+ '.tmw-sug{background:#132236;border:1px solid #334155;border-radius:10px;padding:5px 9px;color:#F8FAFC;font:inherit;text-align:left;cursor:pointer}.tmw-sug b{display:block;font-size:13.5px}.tmw-sug small{display:block;font-size:10px;color:#94A3B8;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+ '.tmw-rseg{display:flex;background:var(--s2,#132236);border-radius:12px;padding:4px;gap:4px;margin:0 0 12px}.tmw-rseg button{flex:1;border:0;background:none;color:var(--tx2,#94A3B8);font-family:inherit;font-weight:800;font-size:13.5px;padding:10px 4px;border-radius:9px;cursor:pointer}.tmw-rseg .on{background:var(--s1,#0D1B2E);color:var(--tx,#F8FAFC)}.tmw-rseg button:last-child{color:#F59E0B}'+
+ '.tmw-pin small{display:block;font-weight:600;font-size:10.5px;color:#FDE68A;opacity:.85;margin-top:2px}'+
+ '.tmw-pinh{padding:16px 16px calc(16px + env(safe-area-inset-bottom));text-align:center}.tmw-pt{display:block;font-size:17px;margin:4px 0 3px}.tmw-ps{display:block;font-size:11.5px;color:#94A3B8;margin-bottom:12px}'+
+ '.tmw-pop{display:flex;align-items:center;gap:10px}.tmw-pop i{font-style:normal;font-size:24px}.tmw-pop.sel b{color:#FDE68A}'+
+ '.tmw-ask{display:flex;align-items:center;gap:8px;width:100%;margin-top:8px;padding:10px 12px;background:rgba(245,158,11,.1);border:1.5px dashed rgba(245,158,11,.7);border-radius:12px;color:#FDE68A;font-family:inherit;font-weight:800;font-size:13.5px;cursor:pointer;text-align:left}.tmw-ask span{flex:1}.tmw-ask em{font-style:normal;background:#F59E0B;color:#1C1917;font-weight:900;border-radius:8px;padding:5px 9px;font-size:12px}'+
+ '.dct-foot-v2 .tmw-cambia{background:rgba(245,158,11,.12)!important;border:1.5px solid #F59E0B!important;color:#FDE68A!important}'+
+ '.tmw-fld input::placeholder{font-weight:500;font-size:16px;color:#94A3B8}'+
+ '.tmw-sep{display:inline-block;font-size:10.5px;font-weight:900;color:#DDD6FE;background:#3B1F7A;border-radius:6px;padding:3px 8px;margin:2px 0 8px}';
+ document.head.appendChild(s); })();
+})();
+</script>
+<script>
+/* ═══ NUEVO — Mi agente: más preguntas del trabajo (confirmado por Alex con la prueba) ═══
+   Solo LEE el Horario General de la base (lo mismo que se ve en Compañeros).
+   · Estaciones por nombre aunque la sigla no esté enseñada (Logroño, Ourense…).
+   · Días con nombre: Nochebuena, Navidad, Nochevieja, Reyes, Año Nuevo.
+   · Cambio pedido en el 2º día de una pernocta → se busca desde el día que empieza.
+   · Quién vuelve de X, quién hace pernocta / duerme en X, quién va de DH, quién sale/llega a tal hora,
+     el turno más temprano o más tarde, quién tiene mi mismo turno, quién libra varios días seguidos,
+     quién va a X esta semana, quién va y vuelve el mismo día.
+   · Un compañero: qué hace, cuándo libra, cuándo coincido con él/ella, si va a X, sus vacaciones.
+   · Tú: cuándo vas a X, cuándo tienes el tren N, pernoctas, horas de un día o del mes, próximo
+     descanso, próximo turno, resumen del mes, días con DH o reserva. */
+(function(){
+if(typeof agtEntender!=='function') return;
+
+/* ── Estaciones: nombres para siglas que no estén enseñadas ── */
+var EST_EXTRA = {LOG:'Logroño', OUR:'Ourense', LEO:'León', BUR:'Burgos', VLL:'Valladolid', SAL:'Salamanca', BAD:'Badajoz',
+  MUR:'Murcia', CAS:'Castellón', CTA:'Camp de Tarragona', TAR:'Tarragona', LLE:'Lleida', GIR:'Girona', HUE:'Huesca',
+  SCO:'Santiago', SAN:'Santander', OVI:'Oviedo', GIJ:'Gijón', ALB:'Albacete', CUE:'Cuenca', TOL:'Toledo', SEG:'Segovia',
+  ZAM:'Zamora', PAL:'Palencia', MIR:'Miranda de Ebro', VIT:'Vitoria', IRU:'Irún', HUV:'Huelva', CAD:'Cádiz', JAE:'Jaén',
+  ALM:'Almería', ANT:'Antequera', ALG:'Algeciras', MER:'Mérida', CAC:'Cáceres', TER:'Teruel', CAL:'Calatayud',
+  PON:'Pontevedra', COR:'Córdoba', VGO:'Vigo', VGU:'Vigo', VGG:'Vigo', ACO:'A Coruña', LCO:'A Coruña', FER:'Ferrol'};
+var ALIAS = {coruna:'A Coruña', 'la coruna':'A Coruña', santiago:'Santiago', compostela:'Santiago', orense:'Ourense',
+  vitoria:'Vitoria', gasteiz:'Vitoria', donosti:'San Sebastián', 'san sebastian':'San Sebastián', lerida:'Lleida', gerona:'Girona',
+  castellon:'Castellón', alacant:'Alicante', alicante:'Alicante', malaga:'Málaga', sevilla:'Sevilla', zaragoza:'Zaragoza',
+  valencia:'Valencia', madrid:'Madrid', atocha:'Madrid', chamartin:'Madrid Chamartín', barcelona:'Barcelona', sants:'Barcelona',
+  figueres:'Figueres', figueras:'Figueres', bilbao:'Bilbao', pamplona:'Pamplona', irunea:'Pamplona', granada:'Granada', cartagena:'Cartagena'};
+var _ne = agtNombreEst;
+agtNombreEst = function(cod){ var n = _ne(cod); return (n===cod && EST_EXTRA[cod]) ? EST_EXTRA[cod] : n; };
+function N(s){ return agtNorm(s); }
+// Siglas del Horario que encajan con un nombre dicho («logroño», «vigo», «madrid»…)
+function siglasDe(ctx, nombre){
+  var w = N(nombre), out = [];
+  todasSiglas(ctx).forEach(function(c){
+    var nm = N(agtNombreEst(c)), first = nm.split(/[ \/-]/)[0];
+    if(c.toLowerCase()===w || nm===w || first===w || (w.length>=4 && nm.indexOf(w)===0)) out.push(c);
+  });
+  return out;
+}
+function todasSiglas(ctx){
+  if(ctx._siglas) return ctx._siglas;
+  var v = {}; ctx.personas.forEach(function(p){ p.viajes.forEach(function(x){ x.ruta.forEach(function(c){ v[c]=1; }); }); });
+  return (ctx._siglas = Object.keys(v));
+}
+// Destinos dichos en la frase (todos, en orden), con su nombre
+function destinosDe(T, ctx){
+  var res = [], vistos = {};
+  var nombres = {};
+  todasSiglas(ctx).forEach(function(c){ if(c===ctx.base) return; var nm = N(agtNombreEst(c)); nombres[nm.split(/[ \/-]/)[0]] = 1; nombres[nm] = 1; });
+  Object.keys(ALIAS).forEach(function(a){ nombres[a] = 1; });
+  Object.keys(nombres).filter(function(n){ return n.length>=4; }).sort(function(a,b){ return b.length-a.length; }).forEach(function(n){
+    var i = T.indexOf(' '+n+' '); if(i===-1) return;
+    var nm = ALIAS[n] || n, cs = siglasDe(ctx, ALIAS[n] ? ALIAS[n] : n).filter(function(c){ return c!==ctx.base; });
+    if(!cs.length) return;
+    var k = cs.join(','); if(vistos[k]) return; vistos[k] = 1;
+    res.push({i:i, cods:cs, nombre:agtNombreEst(cs[0]).replace(/-.*$/,'')});
+  });
+  return res.sort(function(a,b){ return a.i-b.i; });
+}
+
+/* ── Pernocta: el sitio donde se duerme es la última estación del primer día ── */
+var _per = agtPersona;
+agtPersona = function(e, base, nDias){
+  var p = _per(e, base, nDias);
+  p.viajes.forEach(function(v){ if(!v.pernocta) return; var est = agtEstaciones((e[11]||{})[String(v.dias[0])]); var u = est[est.length-1]; if(u && u!==base) v.destino = u; });
+  return p;
+};
+
+/* ── Días con nombre ── */
+function fiestas(texto, ctx){
+  var t = ' '+N(texto)+' ', F = [[/ nochebuena /,12,24],[/ (navidad|dia de navidad) /,12,25],[/ nochevieja /,12,31],[/ (reyes|dia de reyes) /,1,6],[/ ano nuevo /,1,1],[/ san esteban /,12,26]];
+  F.forEach(function(f){ if(f[0].test(t) && ctx.mes===f[1]) t = t.replace(f[0], ' el '+f[2]+' '); });
+  return t.trim();
+}
+
+/* ── Personas nombradas en la frase ── */
+var NO_NOMBRE = {quien:1,quienes:1,cuando:1,donde:1,adonde:1,que:1,hace:1,tiene:1,libra:1,coincido:1,coincide:1,voy:1,va:1,van:1,con:1,el:1,la:1,los:1,las:1,de:1,del:1,dia:1,mes:1,este:1,esta:1,semana:1,turno:1,turnos:1,tren:1,trenes:1,horario:1,vacaciones:1,mi:1,mis:1,su:1,sus:1,yo:1,tu:1,algun:1,alguno:1,alguna:1,dias:1,veces:1,trabaja:1,descansa:1,vuelve:1,pernocta:1,manana:1,hoy:1,pasado:1,ano:1,nuevo:1,navidad:1,nochebuena:1,nochevieja:1,reyes:1,por:1,para:1,como:1,cuantos:1,cuantas:1,hay:1,mismo:1,misma:1,juntos:1,juntas:1,viaja:1,viajo:1,tengo:1,hago:1,libro:1,sale:1,llega:1,toma:1,todo:1,toda:1,y:1,o:1,e:1,a:1,al:1,en:1,es:1,esta:1,estan:1,lunes:1,martes:1,miercoles:1,jueves:1,viernes:1,sabado:1,domingo:1,finde:1,proximo:1,proxima:1,siguiente:1,quincena:1,primera:1,segunda:1,dh:1,reserva:1,descanso:1,libre:1,libres:1,baja:1,mas:1,menos:1,me:1,te:1,le:1,se:1,lo:1,algo:1,cual:1,cuales:1,dime:1,sabes:1,puedes:1,decir:1,ver:1,mira:1,cambio:1,cambiar:1,companero:1,companera:1,compi:1};
+function personasNombradas(T, ctx){
+  var est = {}; todasSiglas(ctx).forEach(function(c){ N(agtNombreEst(c)).split(/[ \/-]/).forEach(function(w){ est[w]=1; }); }); Object.keys(ALIAS).forEach(function(a){ a.split(' ').forEach(function(w){ est[w]=1; }); });
+  var pal = T.split(' ').filter(function(w){ return w.length>=3 && !NO_NOMBRE[w] && !est[w] && !/\d/.test(w); });
+  if(!pal.length) return null;
+  var grupos = [], usadas = {};
+  pal.forEach(function(w, i){
+    if(usadas[i]) return;
+    var hits = ctx.personas.filter(function(p){ return p!==ctx.yo && N(String(p.nombre).replace(/,/g,' ')).split(' ').indexOf(w)!==-1; });
+    if(!hits.length) return;
+    // ¿la palabra siguiente afina (apellido)?
+    var w2 = pal[i+1];
+    if(w2){ var h2 = hits.filter(function(p){ return N(String(p.nombre).replace(/,/g,' ')).split(' ').indexOf(w2)!==-1; }); if(h2.length){ hits = h2; usadas[i+1] = 1; } }
+    grupos.push({texto:w, hits:hits});
+  });
+  return grupos.length ? grupos : null;
+}
+function nomC(p){ return agtNombreCorto(p.nombre); }
+function lista(ps, extra){ return '<div class="agt-nombres">'+ps.map(function(p, i){ return '<span>'+agtEsc(nomC(p))+(extra?' <i>'+agtEsc(extra(p, i))+'</i>':'')+'</span>'; }).join('')+'</div>'; }
+function diasTxt(ds, ctx){ return ds.map(ctx.diaCorto).join(', '); }
+function horasDia(v, d){ // minutos de toma a deje de ese día (pernoctas: por día)
+  if(!v || v.reserva) { if(v && v.ci!=null && v.co!=null){ var m0 = v.co - v.ci; return m0<0 ? m0+1440 : m0; } return null; }
+  var ci = v.dias[0]===d ? v.ci : v.ciUlt, co = v.dias.length===1 ? v.co : (v.dias[0]===d ? v.coDia1 : (v.dias[v.dias.length-1]===d ? v.co : null));
+  if(ci==null || co==null) return null; var m = co - ci; return m<0 ? m+1440 : m;
+}
+function hTxt(m){ return Math.floor(m/60)+' h'+(m%60 ? ' '+(m%60)+' min' : ''); }
+function desdeHoy(ctx){ return ctx.hoyDia || 1; }
+function rangoDe(q, ctx){
+  if(q.rango) return [Math.max(1,q.rango[0]), Math.min(ctx.nDias,q.rango[1])];
+  if(q.quincena) return q.quincena===1 ? [1,15] : [16,ctx.nDias];
+  if(q.semana){ var a = (q.semana-1)*7+1; return [a, Math.min(ctx.nDias, q.semana===5 ? ctx.nDias : a+6)]; }
+  return null;
+}
+function cuandoTxt(r, ctx){ return r ? (r[0]===desdeHoy(ctx) && r[1]===ctx.nDias ? 'lo que queda de '+AGT.MESES[ctx.mes-1] : 'del '+r[0]+' al '+r[1]) : ''; }
+function sale(v, d){ return v && v.dias[0]===d; }
+function trenesDe(v){ return v ? v.trenes.map(function(t){ return t.num; }).filter(function(x,i,a){ return a.indexOf(x)===i; }) : []; }
+
+/* ── Respuestas nuevas ── */
+function rQuienVuelve(q, ctx, dests){
+  var d = agtDia1(q, ctx);
+  var ps = ctx.personas.filter(function(p){ var v = p.porDia[d]; return p!==ctx.yo && v && v.pernocta && v.dias[v.dias.length-1]===d && (!dests || dests.some(function(D){ return D.cods.some(function(c){ return v.ruta.indexOf(c)!==-1; }); })); });
+  var de = dests ? ' de <b>'+agtEsc(dests.map(function(D){ return D.nombre; }).join(' o '))+'</b>' : ' de pernocta';
+  if(!ps.length) return agtR('El <b>'+ctx.diaTxt(d)+'</b> nadie de tu base vuelve'+de+' 🤷', ['¿Quién va a '+(dests?dests[0].nombre:'Madrid')+' el '+d+'?']);
+  return agtR('<div class="agt-txt">El <b>'+ctx.diaTxt(d)+'</b> vuelven'+de+' <b>'+ps.length+'</b> compañeros 🚆</div>'+lista(ps, function(p){ var v = p.porDia[d]; return trenesDe(v).slice(-1)[0]+(v.co!=null?' · llega '+agtHora(v.co):''); }), ['¿Con quién voy el '+d+'?']);
+}
+function rQuienPernocta(q, ctx, dests, soloIdaVuelta){
+  var R = rangoDe(q, ctx), dias = q.dias.length ? q.dias : (R ? null : [agtDia1(q, ctx)]);
+  var out = [];
+  for(var d = R ? R[0] : dias[0]; d <= (R ? R[1] : dias[0]); d++){
+    ctx.personas.forEach(function(p){ var v = p.porDia[d]; if(p===ctx.yo || !sale(v,d) || v.reserva) return;
+      if(soloIdaVuelta ? v.pernocta : !v.pernocta) return;
+      if(dests && !dests.some(function(D){ return D.cods.some(function(c){ return v.ruta.indexOf(c)!==-1; }); })) return;
+      out.push({p:p, d:d, v:v}); });
+  }
+  var que = soloIdaVuelta ? 'van y vuelven el mismo día' : 'hacen pernocta (duermen fuera)';
+  var dn = dests ? ' a <b>'+agtEsc(dests.map(function(D){ return D.nombre; }).join(' o '))+'</b>' : '';
+  var cuando = R ? cuandoTxt(R, ctx) : 'el <b>'+ctx.diaTxt(dias[0])+'</b>';
+  if(!out.length) return agtR(cap(cuando)+' nadie de tu base '+que.replace(/ \(.*\)/,'')+dn.replace(/<\/?b>/g,'')+' 🤷');
+  var h = '<div class="agt-txt">'+cap(cuando)+' '+que+dn+' <b>'+out.length+'</b> compañeros 🚆</div>';
+  if(R){
+    var por = {}; out.forEach(function(x){ (por[x.d]=por[x.d]||[]).push(x); });
+    Object.keys(por).map(Number).sort(function(a,b){ return a-b; }).slice(0,10).forEach(function(d){ h += '<div class="agt-txt"><b>'+ctx.diaCorto(d)+'</b>: '+por[d].map(function(x){ return agtEsc(nomC(x.p))+' ('+agtEsc(trenesDe(x.v)[0])+(x.v.destino?' · '+agtEsc(agtNombreEst(x.v.destino)):'')+')'; }).join(', ')+'</div>'; });
+  } else h += lista(out.map(function(x){ return x.p; }), function(p){ var v = p.porDia[dias[0]]; return trenesDe(v)[0]+(v.destino?' · '+agtNombreEst(v.destino):'')+(v.ci!=null?' · '+agtHora(v.ci):''); });
+  return agtR(h);
+}
+function cap(s){ s = String(s); return s.charAt(0)==='<' ? s.replace(/^(<b>)?(\S)/, function(a,b,c){ return (b||'')+c.toUpperCase(); }) : s.charAt(0).toUpperCase()+s.slice(1); }
+function rQuienDH(q, ctx){
+  var d = agtDia1(q, ctx), out = [];
+  ctx.personas.forEach(function(p){ var c = p.dias[d]; if(p===ctx.yo || !c || c.tipo!=='tren') return;
+    var dh = c.trenes.filter(function(t){ return t.dh!=='todo'; }); if(dh.length) out.push({p:p, t:dh}); });
+  if(!out.length) return agtR('El <b>'+ctx.diaTxt(d)+'</b> nadie de tu base va de DH 🤷');
+  var QUE = {dh:'tren entero DH', dht:'1ª mitad DH', tdh:'2ª mitad DH'};
+  return agtR('<div class="agt-txt">El <b>'+ctx.diaTxt(d)+'</b> van de <b>DH</b> (de viajeros, sin trabajar) <b>'+out.length+'</b> compañeros:</div>'+lista(out.map(function(x){ return x.p; }), function(p, i){ return out[i].t.map(function(t){ return t.num+' '+(QUE[t.dh]||'DH'); }).join(', '); }), ['¿Qué es DH?']);
+}
+function rExtremo(q, ctx, cual){
+  var d = agtDia1(q, ctx), vs = [];
+  ctx.personas.forEach(function(p){ var v = p.porDia[d]; if(sale(v,d) && !v.reserva && v.ci!=null) vs.push({p:p, v:v}); });
+  if(!vs.length) return agtR('El <b>'+ctx.diaTxt(d)+'</b> no encuentro turnos con hora 🤔');
+  var key = cual==='llegaTarde'||cual==='llegaPronto' ? function(x){ var co = x.v.pernocta ? x.v.coDia1 : x.v.co; return co<x.v.ci ? co+1440 : co; } : function(x){ return x.v.ci; };
+  vs.sort(function(a,b){ return key(a)-key(b); }); if(cual==='saleTarde'||cual==='llegaTarde') vs.reverse();
+  var top = key(vs[0]), gan = vs.filter(function(x){ return key(x)===top; }), x0 = agtViajeTxt(gan[0].v, ctx);
+  var QUE = {salePronto:'el turno que <b>antes toma</b>', saleTarde:'el turno que <b>más tarde toma</b>', llegaPronto:'el turno que <b>antes acaba</b>', llegaTarde:'el turno que <b>más tarde acaba</b>'};
+  return agtR('El <b>'+ctx.diaTxt(d)+'</b> '+QUE[cual]+' es el <b>'+agtEsc(x0.nums)+'</b> ('+agtEsc(x0.horas)+(x0.ruta?' · '+agtEsc(x0.ruta):'')+'). Lo '+(gan.length>1?'llevan':'lleva')+' '+gan.map(function(x){ return x.p===ctx.yo ? '<b>tú</b>' : agtEsc(nomC(x.p)); }).join(', ')+'.', ['¿Qué turnos hay el '+d+'?']);
+}
+function rLibresVarios(q, ctx){
+  var ds = q.dias, ps = ctx.personas.filter(function(p){ return p!==ctx.yo && ds.every(function(d){ return p.dias[d] && p.dias[d].tipo==='libre'; }); });
+  var yo = ds.every(function(d){ return ctx.yo.dias[d] && ctx.yo.dias[d].tipo==='libre'; });
+  return agtR('<div class="agt-txt">Libran <b>todos</b> esos días ('+diasTxt(ds, ctx)+') <b>'+ps.length+'</b> compañeros'+(yo?' ¡y tú también! 🎉':' 😊')+'</div>'+(ps.length?agtListaNombres(ps, 15):''));
+}
+function rMismoTurno(q, ctx){
+  var d = agtDia1(q, ctx), A = ctx.yo.porDia[d];
+  if(!A) return agtR('El <b>'+ctx.diaTxt(d)+'</b> '+agtDiaDe(ctx.yo, d, ctx, true).txt+', así que no tienes turno con nadie 😉');
+  var ps = ctx.personas.filter(function(p){ return p!==ctx.yo && agtMismoTurno(p.porDia[d], A); });
+  var x = agtViajeTxt(A, ctx);
+  if(!ps.length) return agtR('El <b>'+ctx.diaTxt(d)+'</b> nadie más tiene tu mismo turno (<b>'+agtEsc(x.nums)+'</b>, '+agtEsc(x.horas)+') 🤷 Si quieres saber quién va en tus trenes aunque sea con otro turno, pregúntame «¿con quién voy el '+d+'?».', ['¿Con quién voy el '+d+'?']);
+  return agtR('<div class="agt-txt">El <b>'+ctx.diaTxt(d)+'</b> tienen tu mismo turno (<b>'+agtEsc(x.nums)+'</b>, '+agtEsc(x.horas)+'):</div>'+agtListaNombres(ps));
+}
+/* Un compañero */
+function rPersona(q, ctx, p, que, dests){
+  var n = nomC(p), d, ds = [], h;
+  if(que==='dia'){
+    d = agtDia1(q, ctx); var r = agtDiaDe(p, d, ctx, false);
+    var mio = agtDiaDe(ctx.yo, d, ctx, true), juntos = trenesDe(p.porDia[d]).filter(function(t){ return trenesDe(ctx.yo.porDia[d]).indexOf(t)!==-1; });
+    h = '<b>'+agtEsc(n)+'</b> el <b>'+ctx.diaTxt(d)+'</b> '+r.txt.replace('duermes fuera y vuelve','duerme fuera y vuelve')+(juntos.length && ctx.yo.porDia[d] && ctx.yo.porDia[d].dias[0]===p.porDia[d].dias[0] ? '<br>🤝 ¡Vais juntos en el '+agtEsc(juntos.join(' y el '))+'!' : '');
+    h += '<br><span style="opacity:.8">Tú: '+mio.txt.replace(/<br>.*/,'')+'</span>';
+    return agtR(h, ['¿Cuándo libra '+n.split(' ')[0]+'?', 'Cambio con '+n.split(' ')[0]+' el '+d]);
+  }
+  if(que==='libra'){
+    var R = rangoDe(q, ctx) || [desdeHoy(ctx), ctx.nDias];
+    for(d=R[0]; d<=R[1]; d++){ var c = p.dias[d]; if(c && c.tipo==='libre') ds.push(d); }
+    var yoTambien = ds.filter(function(x){ return ctx.yo.dias[x] && ctx.yo.dias[x].tipo==='libre'; });
+    if(!ds.length) return agtR('<b>'+agtEsc(n)+'</b> no libra ningún día en '+cuandoTxt(R, ctx)+' 😓');
+    return agtR('<b>'+agtEsc(n)+'</b> libra en '+cuandoTxt(R, ctx)+' <b>'+ds.length+'</b> día(s): <span class="agt-k">'+diasTxt(ds, ctx)+'</span>'+(yoTambien.length?'<br>🎉 Coincidís libres: <b>'+diasTxt(yoTambien, ctx)+'</b>':''));
+  }
+  if(que==='coincido'){
+    var R2 = rangoDe(q, ctx) || [desdeHoy(ctx), ctx.nDias], tren = [], libres = [];
+    for(d=R2[0]; d<=R2[1]; d++){
+      var a = ctx.yo.porDia[d], b = p.porDia[d];
+      var com = trenesDe(a).filter(function(t){ return trenesDe(b).indexOf(t)!==-1; });
+      if(a && b && com.length) tren.push(ctx.diaCorto(d)+' ('+com.join('/')+')');
+      if(ctx.yo.dias[d] && ctx.yo.dias[d].tipo==='libre' && p.dias[d] && p.dias[d].tipo==='libre') libres.push(d);
+    }
+    h = tren.length ? 'Con <b>'+agtEsc(n)+'</b> vas en el mismo tren '+tren.length+' día(s) en '+cuandoTxt(R2, ctx)+': <b>'+agtEsc(tren.join(', '))+'</b> 🤝' : 'En '+cuandoTxt(R2, ctx)+' no coincides en ningún tren con <b>'+agtEsc(n)+'</b> 🤷';
+    if(libres.length) h += '<br>Y libráis los dos: <b>'+diasTxt(libres, ctx)+'</b> 😎';
+    return agtR(h);
+  }
+  if(que==='destino'){
+    var R3 = rangoDe(q, ctx) || [desdeHoy(ctx), ctx.nDias];
+    p.viajes.forEach(function(v){ if(v.dias[0]>=R3[0] && v.dias[0]<=R3[1] && (!dests || dests.some(function(D){ return D.cods.some(function(c){ return v.ruta.indexOf(c)!==-1; }); })) && !v.reserva) ds.push(v); });
+    var dn = dests ? dests.map(function(D){ return D.nombre; }).join(' o ') : '';
+    if(!ds.length) return agtR('<b>'+agtEsc(n)+'</b> no va a '+agtEsc(dn||'ningún sitio')+' en '+cuandoTxt(R3, ctx)+' 🤷');
+    return agtR('<b>'+agtEsc(n)+'</b> va a '+agtEsc(dn)+' en '+cuandoTxt(R3, ctx)+': '+ds.map(function(v){ var x = agtViajeTxt(v, ctx); return '<b>'+agtEsc(ctx.diaCorto(v.dias[0]))+'</b> ('+agtEsc(x.nums)+(v.pernocta?', pernocta':'')+')'; }).join(', '));
+  }
+  if(que==='vacaciones'){
+    var vac = []; for(d=1; d<=ctx.nDias; d++){ var c2 = p.dias[d]; if(c2 && c2.tipo==='ausente') vac.push(d); }
+    if(!vac.length) return agtR('<b>'+agtEsc(n)+'</b> no tiene vacaciones ni baja en '+AGT.MESES[ctx.mes-1]+' en el Horario General.');
+    var cod = p.dias[vac[0]].cod;
+    return agtR('<b>'+agtEsc(n)+'</b> está '+AGT.AUSENTE[cod]+' '+agtTramos(vac).map(agtTramoTxt).join(', ')+'.');
+  }
+  if(que==='mes'){ return rResumen(q, ctx, p); }
+}
+/* Tú */
+function rMiDestino(q, ctx, dests){
+  var R = rangoDe(q, ctx) || [desdeHoy(ctx), ctx.nDias], vs = ctx.yo.viajes.filter(function(v){ return !v.reserva && v.dias[0]>=R[0] && v.dias[0]<=R[1] && dests.some(function(D){ return D.cods.some(function(c){ return v.ruta.indexOf(c)!==-1; }); }); });
+  var dn = dests.map(function(D){ return D.nombre; }).join(' o ');
+  if(!vs.length) return agtR('En '+cuandoTxt(R, ctx)+' no vas a <b>'+agtEsc(dn)+'</b> 🤷', ['¿Quién va a '+dests[0].nombre+' el '+R[0]+'?']);
+  return agtR('Vas a <b>'+agtEsc(dn)+'</b> '+vs.length+' vez/veces en '+cuandoTxt(R, ctx)+':<br>'+vs.map(function(v){ var x = agtViajeTxt(v, ctx); return '· <b>'+agtEsc(x.dias)+'</b>: '+agtEsc(x.nums)+' · '+agtEsc(x.tipo)+(x.horas?' ('+agtEsc(x.horas)+')':''); }).join('<br>'));
+}
+function rMiTren(q, ctx){
+  var n = q.tren, ds = []; for(var d=1; d<=ctx.nDias; d++){ var c = ctx.yo.dias[d]; if(c && c.tipo==='tren' && c.trenes.some(function(t){ return t.num===n; })) ds.push(d); }
+  if(!ds.length) return agtR('En '+AGT.MESES[ctx.mes-1]+' no tienes el <b>'+agtEsc(n)+'</b> 🤷', ['¿Quién hace el '+n+'?']);
+  return agtR('Tienes el <b>'+agtEsc(n)+'</b> '+ds.length+' día(s) en '+AGT.MESES[ctx.mes-1]+': <span class="agt-k">'+diasTxt(ds, ctx)+'</span>', ['¿Quién hace el '+n+'?']);
+}
+function rMisPernoctas(q, ctx){
+  var R = rangoDe(q, ctx) || [1, ctx.nDias], vs = ctx.yo.viajes.filter(function(v){ return v.pernocta && v.dias[0]>=R[0] && v.dias[0]<=R[1]; });
+  var cu = R[0]===1 && R[1]===ctx.nDias ? 'en '+AGT.MESES[ctx.mes-1] : cuandoTxt(R, ctx);
+  if(!vs.length) return agtR('No tienes ninguna pernocta '+cu+' 🏠');
+  return agtR('Tienes <b>'+vs.length+'</b> pernocta(s) '+cu+':<br>'+vs.map(function(v){ var x = agtViajeTxt(v, ctx); return '· <b>'+agtEsc(x.dias)+'</b> en '+agtEsc(agtNombreEst(v.destino||''))+' ('+agtEsc(x.nums)+')'; }).join('<br>'));
+}
+function rHoras(q, ctx){
+  var R = rangoDe(q, ctx);
+  if(!R && (q.dias.length || !/ (mes|semana|quincena) /.test(' '+N(q.texto)+' '))){
+    var d = agtDia1(q, ctx), v = ctx.yo.porDia[d];
+    if(!v) return agtR('El <b>'+ctx.diaTxt(d)+'</b> '+agtDiaDe(ctx.yo, d, ctx, true).txt+': 0 horas 😄');
+    var m = horasDia(v, d);
+    if(m==null) return agtR('El <b>'+ctx.diaTxt(d)+'</b> no tengo la hora de toma o de deje en el Horario General 🤔');
+    return agtR('El <b>'+ctx.diaTxt(d)+'</b> son unas <b>'+hTxt(m)+'</b> de toma a deje'+(v.reserva?' (de reserva)':'')+'.'+agtExplica('Lo cuento con la toma (CI) y el deje (CO) del Horario General. Las horas de verdad (efectivas y presencia) te las da tu calendario.'));
+  }
+  R = R || (/ semana /.test(' '+N(q.texto)+' ') ? null : [1, ctx.nDias]);
+  if(!R){ var hoy = desdeHoy(ctx), dom = hoy; while(dom<ctx.nDias && ctx.diaSem(dom)!==0) dom++; R = [hoy, dom]; }
+  var tot = 0, dias = 0, sin = 0;
+  for(var d2=R[0]; d2<=R[1]; d2++){ var v2 = ctx.yo.porDia[d2]; if(!v2) continue; dias++; var m2 = horasDia(v2, d2); if(m2==null) sin++; else tot += m2; }
+  var cu = R[0]===1 && R[1]===ctx.nDias ? 'en '+AGT.MESES[ctx.mes-1] : (R[0]===desdeHoy(ctx) && R[1]===ctx.nDias ? 'en ' : '')+cuandoTxt(R, ctx);
+  return agtR('Trabajas <b>'+dias+'</b> día(s) '+cu+', unas <b>'+hTxt(tot)+'</b> de toma a deje'+(sin?' (sin contar '+sin+' día(s) sin hora)':'')+'.'+agtExplica('Cuento con la toma (CI) y el deje (CO) del Horario General. Las horas efectivas y de presencia exactas te las da tu calendario.'));
+}
+function rProximo(q, ctx, que){
+  var d0 = desdeHoy(ctx) + (/ (hoy|incluido hoy) /.test(' '+N(q.texto)+' ') ? 0 : 1);
+  for(var d=d0; d<=ctx.nDias; d++){
+    var c = ctx.yo.dias[d], v = ctx.yo.porDia[d];
+    if(que==='libre' && c && c.tipo==='libre') return agtR('Tu próximo día libre es el <b>'+ctx.diaTxt(d)+'</b> ('+(AGT.NOMBRE_COD[c.cod]||c.cod).toLowerCase()+') 😄', ['¿Cuándo libro este mes?']);
+    if(que==='turno' && v && v.dias[0]===d) return agtR('Tu próximo turno: el <b>'+ctx.diaTxt(d)+'</b> '+agtDiaDe(ctx.yo, d, ctx, true).txt, ['¿Con quién voy el '+d+'?']);
+    if(que==='pernocta' && v && v.pernocta && v.dias[0]===d) return agtR('Tu próxima pernocta: el <b>'+ctx.diaTxt(d)+'</b> en '+agtEsc(agtNombreEst(v.destino||''))+' ('+agtEsc(agtViajeTxt(v, ctx).nums)+'), vuelves el '+ctx.diaTxt(v.dias[v.dias.length-1])+'.');
+  }
+  return agtR('En lo que queda de '+AGT.MESES[ctx.mes-1]+' no veo '+(que==='libre'?'ningún día libre':que==='turno'?'más turnos':'más pernoctas')+' en el Horario General.');
+}
+function rMisCod(q, ctx, que){
+  var ds = []; for(var d=1; d<=ctx.nDias; d++){ var c = ctx.yo.dias[d]; if(que==='dh' && c && c.tipo==='tren' && c.trenes.some(function(t){ return t.dh!=='todo'; })) ds.push(d); if(que==='reserva' && c && c.tipo==='reserva') ds.push(d); }
+  var nm = que==='dh' ? 'vas de DH' : 'estás de reserva';
+  if(!ds.length) return agtR('En '+AGT.MESES[ctx.mes-1]+' no '+nm+' ningún día.');
+  return agtR('En '+AGT.MESES[ctx.mes-1]+' '+nm+' <b>'+ds.length+'</b> día(s): <span class="agt-k">'+diasTxt(ds, ctx)+'</span>');
+}
+function rResumen(q, ctx, p){
+  p = p || ctx.yo; var yo = p===ctx.yo, cnt = {tren:0, reserva:0, libre:0, ausente:0}, pern = 0, dh = 0, min = 0, dest = {};
+  for(var d=1; d<=ctx.nDias; d++){ var c = p.dias[d], v = p.porDia[d];
+    if(v){ if(v.reserva) cnt.reserva++; else cnt.tren++; var m = horasDia(v, d); if(m) min += m; if(v.dias[0]===d){ if(v.pernocta) pern++; if(v.destino) dest[v.destino] = (dest[v.destino]||0)+1; } if(c && c.trenes && c.trenes.some(function(t){ return t.dh!=='todo'; })) dh++; }
+    else if(c && c.tipo==='libre') cnt.libre++; else if(c && c.tipo==='ausente') cnt.ausente++; }
+  var ds = Object.keys(dest).sort(function(a,b){ return dest[b]-dest[a]; }).map(function(c){ return agtNombreEst(c)+' ×'+dest[c]; });
+  var h = '📅 <b>'+(yo?'Tu':'El')+' '+AGT.MESES[ctx.mes-1]+(yo?'':' de '+agtEsc(nomC(p)))+'</b><br>'
+    +'· Días con tren: <b>'+cnt.tren+'</b>'+(pern?' (de ellos, <b>'+pern+'</b> pernocta'+(pern>1?'s':'')+')':'')+'<br>'
+    +(cnt.reserva?'· Reserva: <b>'+cnt.reserva+'</b><br>':'')+'· Libres: <b>'+cnt.libre+'</b><br>'
+    +(cnt.ausente?'· Vacaciones / baja: <b>'+cnt.ausente+'</b><br>':'')+(dh?'· Días con DH: <b>'+dh+'</b><br>':'')
+    +(ds.length?'· Destinos: '+agtEsc(ds.join(', '))+'<br>':'')+'· Unas <b>'+hTxt(min)+'</b> de toma a deje';
+  return agtR(h+agtExplica('Sale del Horario General. Las horas exactas (efectivas y presencia) las tienes en tu calendario.'), yo ? ['¿Cuándo libro este mes?', '¿Cuántas pernoctas tengo?'] : []);
+}
+
+/* ── El cambio pedido en el 2º día de una pernocta: se busca desde el día que empieza ── */
+var _rc = agtResponderCambio;
+agtResponderCambio = function(q, ctx){
+  var X = q.dias[0], A = ctx.yo && ctx.yo.porDia[X];
+  if(A && A.dias[0]!==X){
+    var orig = X; q.dias = [A.dias[0]].concat(q.dias.slice(1));
+    var h = _rc(q, ctx);
+    return '<div class="agt-txt">El '+ctx.diaTxt(orig)+' vuelves de la pernocta que empieza el <b>'+ctx.diaTxt(A.dias[0])+'</b>. Como los viajes se cambian enteros, busco desde ese día 👇</div>'+h;
+  }
+  return _rc(q, ctx);
+};
+
+/* ── Entender las preguntas nuevas (antes que las de siempre) ── */
+var _resp = agtResponder;
+agtResponder = async function(texto, ctx){
+  var t2 = fiestas(texto, ctx);
+  if(t2!==N(texto)) texto = t2;
+  var r = nuevas(texto, ctx);
+  if(r) return r;
+  return _resp(texto, ctx);
+};
+function nuevas(texto, ctx){
+  var T = ' '+N(texto)+' ', q = agtEntender(texto, ctx, _agtUltima);
+  // Si no dice día, se sigue hablando del de antes
+  if(!q.dias.length && !q.rango && !q.quincena && !q.semana && _agtUltima && _agtUltima.dias && _agtUltima.dias.length && !/ (mes|semana|quincena|proximo|proxima|siguiente|cuando|cuantas|cuantos|resumen) /.test(T)) q.dias = [_agtUltima.dias[0]];
+  var quien = / (quien|quienes|alguien|que companeros|gente) /.test(T) || / cuant[oa]s (van|vienen|companeros|personas|gente|libran|trabajan|duermen|vuelven|salen|estan|hacen|hay) /.test(T);
+  var cambio = / (cambi\w*|quiero un turno|busco un turno|me hagan|me haga|me cubra|me cubre|me hace) /.test(T);
+  var dests = destinosDe(T, ctx); dests = dests.length ? dests : null;
+  var guardar = function(acc){ q.accion = acc; _agtUltima = q; };
+  var R;
+  // Cambio con varios destinos o con destino que la versión anterior no conoce
+  if(cambio && dests && !/ con quien /.test(T) && !personasEnCambio(T, ctx)){
+    q.destinos = []; dests.forEach(function(D){ q.destinos = q.destinos.concat(D.cods); }); q.destino = q.destinos[0]; q.destinoTxt = dests.map(function(D){ return D.nombre; }).join(' o ');
+    if(q.accion!=='librar') q.accion = 'cambio';
+    if(!q.dias.length) return null;
+    _agtUltima = q;
+    return agtR(agtResponderCambio(q, ctx), ['Más opciones', 'No me sirve ninguno']);
+  }
+  // Quién me hace / me cubre el día X → librar
+  if(/ quien (me (hace|haga|cubre|cubra|puede hacer|podria hacer|hiciera|cambia)|puede hacerme|podria hacerme|me lo hace) /.test(T) && q.dias.length && !q.tren){
+    q.accion = 'librar'; _agtUltima = q; return agtR(agtResponderCambio(q, ctx), ['Más opciones', 'No me sirve ninguno']);
+  }
+  if(cambio) return null;
+  // «¿con quién voy a Vigo?» → tu próximo viaje a Vigo
+  if(/ con quien (voy|viajo|vuelvo|duermo|hago) /.test(T) && dests && !q.dias.length){
+    var vv = ctx.yo.viajes.filter(function(v){ return !v.reserva && v.dias[0]>=desdeHoy(ctx) && dests.some(function(D){ return D.cods.some(function(c){ return v.ruta.indexOf(c)!==-1; }); }); })[0];
+    if(!vv) return agtR('En lo que queda de '+AGT.MESES[ctx.mes-1]+' no vas a '+agtEsc(dests[0].nombre)+' 🤷');
+    q.dias = [vv.dias[0]]; guardar('conquien'); var rc = agtResponderConQuien(q, ctx);
+    rc.html = '<div class="agt-txt">Tu próximo viaje a <b>'+agtEsc(dests[0].nombre)+'</b> es el <b>'+ctx.diaTxt(vv.dias[0])+'</b>.</div>'+rc.html; return rc;
+  }
+  // ── Compañeros por destino, pernocta, vuelta, DH, horas ──
+  if(quien && / (vuelve|vuelven|regresa|regresan|viene|vienen|llega|llegan) (de|desde) /.test(T)) { guardar('quienvuelve'); return rQuienVuelve(q, ctx, dests); }
+  if(quien && / (vuelve|vuelven) de pernocta | vuelven? (a casa|a la base) /.test(T)) { guardar('quienvuelve'); return rQuienVuelve(q, ctx, dests); }
+  if(quien && / (pernocta|pernoctan|duerme|duermen|hace noche|hacen noche|noche fuera|dormida) /.test(T)) { guardar('quienpernocta'); return rQuienPernocta(q, ctx, dests, false); }
+  if(quien && / (y vuelve|y vuelven|ida y vuelta|mismo dia) /.test(T) && dests) { guardar('quienidavuelta'); return rQuienPernocta(q, ctx, dests, true); }
+  if(quien && dests && (q.rango || q.quincena || q.semana) && !q.dias.length) { guardar('quiendestino'); return destinoRango(q, ctx, dests); }
+  if(quien && / (de |en )?dh /.test(T) && !/ que es /.test(T)) { guardar('quiendh'); return rQuienDH(q, ctx); }
+  if(/ (mismo turno|mismos trenes|mismo tren|misma jornada|turno igual) /.test(T) && (quien || / con /.test(T))) { guardar('mismoturno'); return rMismoTurno(q, ctx); }
+  if(/ (quien|quienes) (va|viene|viaja|viajan|van|vienen) conmigo | en mi tren | mis trenes /.test(T) && !q.tren) { guardar('conquien'); return agtResponderConQuien(q, ctx); }
+  var ext = / (mas temprano|antes|primero|mas pronto) /.test(T) ? 'pronto' : / (mas tarde|ultimo|el ultimo) /.test(T) ? 'tarde' : null;
+  if(ext && / (turno|tren|quien|cual) /.test(T) && / (sale|toma|empieza|entra|salga|madruga) /.test(T) && !/ (antes|despues) de /.test(T)) { guardar('turnos'); return rExtremo(q, ctx, ext==='pronto'?'salePronto':'saleTarde'); }
+  if(ext && / (turno|tren|quien|cual) /.test(T) && / (llega|acaba|termina|plega|sale de trabajar) /.test(T) && !/ (antes|despues) de /.test(T)) { guardar('turnos'); return rExtremo(q, ctx, ext==='pronto'?'llegaPronto':'llegaTarde'); }
+  if(/ (madruga|madrugan) /.test(T) && quien && !Object.keys(q.horas).length){ q.horas.ciMax = 420; q.explica = ['que toman <b>antes de las 7:00</b> <i>(así entiendo «madrugar»)</i>']; }
+  if(quien && (Object.keys(q.horas).length || (dests && / (turno|turnos) /.test(T))) && !/ libra|libran /.test(T)) { q.accion = 'turnos'; if(dests){ q.destinos = []; dests.forEach(function(D){ q.destinos = q.destinos.concat(D.cods); }); q.destino = q.destinos[0]; } _agtUltima = q; return agtR(agtResponderTurnos(q, ctx)); }
+  if(quien && dests && !q.tren){ q.destinos = []; dests.forEach(function(D){ q.destinos = q.destinos.concat(D.cods); }); q.destino = q.destinos[0]; q.destinoTxt = dests.map(function(D){ return D.nombre; }).join(' o '); guardar('quiendestino'); return agtResponderQuienDestino(q, ctx); }
+  if(quien && / (libra|libran|libres|descansa|descansan) /.test(T) && q.dias.length>1) { guardar('libres'); return rLibresVarios(q, ctx); }
+  // ── Un compañero ──
+  var G = !quien ? personasNombradas(T, ctx) : null;
+  if(G){
+    var g = G[0];
+    if(g.hits.length>1){
+      var nom = g.texto.charAt(0).toUpperCase()+g.texto.slice(1);
+      return agtR('Hay <b>'+g.hits.length+'</b> compañeros que se llaman «'+agtEsc(nom)+'» 🤔 ¿Cuál?', g.hits.slice(0,4).map(function(p){ return texto.replace(new RegExp(g.texto,'i'), agtNombreLargo(p.nombre)); }));
+    }
+    var p = g.hits[0];
+    if(/ (vacaciones|baja) /.test(T)) return rPersona(q, ctx, p, 'vacaciones');
+    if(/ (coincido|coincidimos|coincide|vamos juntos|voy con|juntos|juntas) /.test(T)) return rPersona(q, ctx, p, 'coincido');
+    if(/ (libra|descansa|libre|libres) /.test(T)) return rPersona(q, ctx, p, 'libra');
+    if(dests && !q.dias.length) return rPersona(q, ctx, p, 'destino', dests);
+    if(/ (su mes|resumen|como tiene el mes|como es su mes) /.test(T)) return rPersona(q, ctx, p, 'mes');
+    if(/ (cuando va|que dias va|cuantas veces va) /.test(T)) return rPersona(q, ctx, p, 'destino', dests);
+    if(q.dias.length || / (hace|tiene|trabaja|va|esta|turno|horario|toca) /.test(T)) { guardar('persona'); return rPersona(q, ctx, p, 'dia'); }
+  }
+  // ── Tú ──
+  if(/ (resumen|como es mi mes|como tengo el mes|mi mes|balance) /.test(T) && !quien) return rResumen(q, ctx);
+  if(/ (cuantas|cuanto|cuantos) (horas|h) /.test(T) && !quien) return rHoras(q, ctx);
+  if(/ (cuantos dias trabajo|cuantos dias curro|cuantos turnos tengo|cuantos dias tengo de trabajo) /.test(T)) return rHoras(Object.assign(q, {dias:[]}), ctx);
+  if(/ (proximo|proxima|siguiente) (dia )?(libre|descanso|libranza) | cuando (vuelvo a librar|libro otra vez|es mi proximo descanso|descanso otra vez) /.test(T)) return rProximo(q, ctx, 'libre');
+  if(/ (proximo|proxima|siguiente) (turno|servicio|viaje|tren) | cuando (vuelvo a trabajar|trabajo otra vez|curro otra vez|me toca trabajar) /.test(T)) return rProximo(q, ctx, 'turno');
+  if(/ (proxima|siguiente) (pernocta|noche fuera|dormida) | cuando (duermo fuera|pernocto|tengo pernocta) /.test(T)) return rProximo(q, ctx, 'pernocta');
+  if(/ (cuantas|que|mis) pernoctas /.test(T) || / (cuantas veces|cuantos dias) duermo fuera /.test(T)) return rMisPernoctas(q, ctx);
+  if(/ (cuando|que dias|cuantas veces|cuantos dias) (voy|tengo|me toca|hago|piso|estoy) /.test(T) && dests && !quien) return rMiDestino(q, ctx, dests);
+  if(q.tren && / (cuando|que dias|cuantas veces|cuantos dias) (tengo|hago|llevo|me toca|voy en) /.test(T)) return rMiTren(q, ctx);
+  if(/ (cuando|que dias|cuantos dias) (voy|tengo|hago|estoy|llevo)( de)? dh /.test(T)) return rMisCod(q, ctx, 'dh');
+  if(/ (cuando|que dias|cuantos dias|cuantas) (estoy|tengo|me toca)( de)? reservas? /.test(T)) return rMisCod(q, ctx, 'reserva');
+  return null;
+}
+function destinoRango(q, ctx, dests){
+  var R = rangoDe(q, ctx), out = {};
+  for(var d=R[0]; d<=R[1]; d++) ctx.personas.forEach(function(p){ var v = p.porDia[d]; if(p===ctx.yo || !sale(v,d) || v.reserva) return; if(dests.some(function(D){ return D.cods.some(function(c){ return v.ruta.indexOf(c)!==-1; }); })) (out[d]=out[d]||[]).push(p); });
+  var ks = Object.keys(out).map(Number), dn = dests.map(function(D){ return D.nombre; }).join(' o ');
+  if(!ks.length) return agtR(cap(cuandoTxt(R, ctx))+' nadie de tu base va a '+agtEsc(dn)+' 🤷');
+  return agtR('<div class="agt-txt">'+cap(cuandoTxt(R, ctx))+' van a <b>'+agtEsc(dn)+'</b>:</div>'+ks.slice(0,10).map(function(d){ return '<div class="agt-txt"><b>'+ctx.diaCorto(d)+'</b>: '+out[d].map(function(p){ return agtEsc(nomC(p)); }).join(', ')+'</div>'; }).join(''));
+}
+function personasEnCambio(T, ctx){ // «cambio con Pablo» (lo hace la versión de siempre)
+  if(!/ (con|entre) /.test(T) || / con (alguien|quien|alguno|alguna|otro|otra|gente) /.test(T)) return false;
+  var g = agtBuscarNombres(T, ctx); return !!(g && g.some(function(x){ return x.hits.length; }));
+}
+
+/* ── Glosario y ayuda ── */
+Object.assign(AGT_GLOSARIO, {
+  ci: '<b>CI</b> es la hora de <b>toma</b> (cuando empiezas el servicio) en el Horario General.',
+  co: '<b>CO</b> es la hora de <b>deje</b> (cuando acabas el servicio, ya con el deje sumado).',
+  presencia: 'Las horas de <b>presencia</b> son las que estás a disposición sin trabajar en el tren: reserva sin pinchar, DH, esperas…',
+  efectivas: 'Las horas <b>efectivas</b> son las que trabajas de verdad en el tren.',
+  pinchar: '<b>Pinchar</b> una reserva es cuando te llaman para hacer un servicio: la reserva pasa a ser un turno con tren.',
+  continuidad: 'Un tren de <b>continuidad</b> es el que coges después del primero para seguir el servicio (por ejemplo, cambias de tren a mitad de camino).',
+  tramo: 'Un <b>tramo</b> es un trozo del viaje: muchas veces el 1er tramo es hasta la mitad del recorrido y el 2º desde ahí al final.'
+});
+var _entOrig = agtEntender;
+agtEntender = function(texto, ctx, ultima){
+  var q = _entOrig(texto, ctx, ultima);
+  var g = (' '+N(texto)+' ').match(/ (que es|que significa|que quiere decir|que son|explicame) (la |el |un |una |lo de |las |los )?(ci|co|presencia|horas de presencia|efectivas|horas efectivas|pinchar|continuidad|tramo)s? /);
+  if(g){ q.accion = 'glosario'; q.termino = g[3].replace(/^horas de |^horas /,''); }
+  return q;
+};
+var _ayuda = agtResponderAyuda;
+agtResponderAyuda = function(ctx){
+  return agtR('<div class="agt-txt">Te cuento lo que sé hacer 😊<br>'
+    +'· <b>Cambios</b>: «quiero cambiar el 15 con alguien que vaya a Logroño o a Vigo», «quién me hace el 20», «necesito librar el sábado, puedo dar el martes», «que no sea pernocta».<br>'
+    +'· <b>Tu horario</b>: «¿qué tengo el viernes?», «¿cuándo voy a Madrid este mes?», «¿cuántas pernoctas tengo?», «¿cuántas horas hago el 15?», «¿mi próximo descanso?», «resumen de mi mes».<br>'
+    +'· <b>Compañeros</b>: «¿con quién voy el jueves?», «¿quién hace el 621?», «¿quién va a Vigo el 15?», «¿quién vuelve de Vigo el 16?», «¿quién duerme fuera el 15?», «¿quién va de DH?», «¿quién sale más temprano el 15?», «¿quién libra el 24 y el 25?».<br>'
+    +'· <b>Un compañero</b>: «¿qué hace Pablo el 15?», «¿cuándo libra Eva?», «¿cuándo coincido con Pablo?», «¿Eva va a Vigo este mes?».<br>'
+    +'· <b>Dudas</b>: «¿qué es DH?», «¿qué es CI?», «¿qué es pinchar?».<br>Puedes escribir como hablas, con faltas y todo 😉</div>', agtSugerencias(ctx).slice(0,4));
+};
+var _sug = agtSugerencias;
+agtSugerencias = function(ctx){
+  var s = _sug(ctx), d = Math.min(ctx.nDias, (ctx.hoyDia||1)+1);
+  return ['¿Con quién voy el '+d+'?', '¿Cuándo es mi próximo descanso?', 'Resumen de mi mes'].concat(s);
+};
+})();
+</script>
 </body>
 </html>
