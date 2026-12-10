@@ -4451,6 +4451,74 @@ pintarSecuencia=function(){
  '.sq2-tabs{position:sticky;bottom:-22px;z-index:5;display:flex;background:#0B1220;border-top:1px solid #1E3350;margin:0 -18px -22px;padding:7px 0 calc(9px + env(safe-area-inset-bottom))}'+
  '.sq2-tabs button{flex:1;background:none;border:0;color:#64748B;font-weight:800;font-size:11px;font-family:inherit}.sq2-tabs button span{display:block;font-size:18px}.sq2-tabs button.on{color:#FCD34D}';
  document.head.appendChild(s); })();
+/* ═══ Secuencia operativa tal cual la ficha (sin automático) ═══
+   Confirmado por Alex con la maqueta: la secuencia se enseña como la ficha en papel,
+   de arriba abajo (datos del tren, paradas, fases con sus operaciones, quién y código,
+   pirámide y notas). Se quita lo automático: no cambia sola de parada, no mira el
+   retraso de Renfe, no hay avisos ni «Poner la hora de llegada» ni «Ajustes».
+   El automático se apaga aquí (sqaG siempre «apagado»), así el resto del módulo
+   (plano, «Llegamos a…», servicio a mano) sigue como cuando estaba apagado y los
+   avisos que hubiera programados en el móvil se borran solos. */
+var _sqfG=sqaG;
+sqaG=function(){ var o; try{ o=_sqfG(); }catch(e){ o={est:{}}; } o.on=false; o.renfe=false; o.avisos=false; o.tocaAv=false; o.vibrar=false; return o; };
+var SQF={ver:'todo'};
+function sqfOps(bl){ return bl.ops.filter(function(o){ var q=String(o[1]||''); return SQF.ver==='ta'?/TA/.test(q):SQF.ver==='tcf'?/TCF/.test(q):true; }); }
+function sqfQuien(q){ q=String(q||''); var c=/TA/.test(q)&&/TCF/.test(q)?'':/TCF/.test(q)?'tcf':'ta'; return '<span class="'+c+'">'+limpio(q)+'</span>'; }
+function sqfFila(t,v){ return '<tr><td>'+t+'</td><td>'+v+'</td></tr>'; }
+pintarSecuencia=function(){
+  var Q=sqActual(); if(!Q) return cerrar();
+  var P=Q.paradas, ini=P[0][1], fin=P[P.length-1][1];
+  var h='<div class="sh-handle"></div><div class="sx-hoja sq sqf">'+
+    '<div class="sqf-top"><b>📋 Secuencia operativa</b>'+(cargado?'':'<button class="sqf-camb" onclick="sqElegir()">🔁 Cambiar tren</button>')+'</div>'+
+    '<div class="sqf-sub">Tal cual la ficha</div>'+
+    '<div class="sqf-card"><table class="sqf-dat">'+
+      sqfFila('Tren','<b>'+limpio(Q.tipo+' '+Q.tren)+'</b>')+sqfFila('Recorrido',limpio(Q.ruta))+sqfFila('Serie',limpio(Q.serie))+
+      sqfFila('Horario',limpio(ini+' → '+fin+(Q.dur?' · '+Q.dur:'')))+sqfFila('Días',limpio(Q.dias))+
+      (Q.trip?sqfFila('Tripulación',limpio(Q.trip)):'')+(Q.megafonia?sqfFila('Megafonía',limpio(Q.megafonia)):'')+(Q.rev?sqfFila('Ficha',limpio(Q.rev)):'')+
+      ((Q.lleva||[]).length?sqfFila('Servicios','<div class="sqf-chips">'+Q.lleva.map(function(x){ return '<span class="'+(x[2]?'':'no')+'">'+x[0]+' '+limpio(x[1])+'</span>'; }).join('')+'</div>'):'')+
+    '</table></div>'+
+    '<div class="sqf-h2">🚉 Paradas</div><div class="sqf-card"><table class="sqf-par">'+P.map(function(p){ return '<tr><td>'+limpio(p[0])+'</td><td>'+limpio(p[1])+'</td></tr>'; }).join('')+'</table></div>'+
+    '<div class="sqf-h2">👀 Ver</div><div class="sqf-fil">'+[['todo','Todo'],['ta','Solo TA'],['tcf','Solo TCF']].map(function(x){ return '<button class="'+(SQF.ver===x[0]?'on':'')+'" onclick="SQF.ver=\''+x[0]+'\';pintarSecuencia()">'+x[1]+'</button>'; }).join('')+'</div>';
+  Q.bloques.forEach(function(bl){
+    var ops=sqfOps(bl);
+    if(bl.fase) h+='<div class="sqf-fase">'+limpio(bl.fase)+'</div>';
+    h+='<div class="sqf-card"><div class="sqf-bh"><b>'+limpio(bl.h)+'</b><span>'+limpio(bl.t)+'</span></div>'+
+      (ops.length?'<table class="sqf-ops"><tr><th>Operación</th><th>Quién</th><th>Código</th></tr>'+ops.map(function(o){ var t=o[3]&&SQ_TIPO[o[3]];
+        return '<tr'+(t?' class="r"':'')+'><td>'+limpio(o[0])+(t?' <i class="cod" style="background:'+t.c+'" title="'+limpio(t.n)+'">'+limpio(o[3])+'</i>':'')+'</td><td class="q">'+sqfQuien(o[1])+'</td><td class="c">'+limpio(o[2]||'')+'</td></tr>'; }).join('')+'</table>'
+      :'<div class="sqf-vacio">Nada para '+(SQF.ver==='ta'?'TA':'TCF')+' aquí</div>')+'</div>';
+  });
+  var cods={}; Q.bloques.forEach(function(bl){ bl.ops.forEach(function(o){ if(o[3]&&SQ_TIPO[o[3]]) cods[o[3]]=1; }); });
+  if(Object.keys(cods).length) h+='<div class="sqf-ley">'+Object.keys(cods).map(function(c){ return '<span><i class="cod" style="background:'+SQ_TIPO[c].c+'">'+limpio(c)+'</i> '+limpio(SQ_TIPO[c].n)+'</span>'; }).join('')+'</div>';
+  if(Q.pir) h+='<div class="sqf-h2">🔺 Pirámide de restauración</div><div class="sqf-sub" style="margin-top:-4px">Fila: dónde sube · columna: dónde baja</div><div class="sqf-card" style="padding:10px">'+sqPiramide(Q)+
+    '<div class="sq-ley">'+sqCodigos(Q).map(function(c){ return '<span style="background:'+SQ_COD[c].c+'">'+c+' = '+SQ_COD[c].txt.replace(/[^\wÀ-ÿ +]/g,'').trim()+'</span>'; }).join('')+'</div></div>';
+  if((Q.notas||[]).length) h+='<div class="sqf-h2">📝 Notas</div><div class="sqf-card sqf-notas">'+Q.notas.map(function(x){ return '<div>'+limpio(x)+'</div>'; }).join('')+'</div>';
+  h+='<button class="sx-cerrar" onclick="cerrar()">Cerrar</button></div>';
+  sxPon(h,'sq-ficha');
+};
+// «Elegir tren»: ya no hay «vamos por…», se abre la ficha entera
+var _sqfElegir=sqPintaElegir;
+sqPintaElegir=function(){ _sqfElegir(); try{ document.querySelectorAll('#sh-asiento .sq-mo small').forEach(function(s){ if(/^Vamos por/.test(s.textContent)) s.textContent='Abrir su secuencia'; }); }catch(e){} };
+// Con MOL: el botón del inicio ya no dice «ahora: …»
+var _sqfIni=sxInicio;
+sxInicio=function(){ _sqfIni(); try{ var s=document.querySelector('#sq-ini small'); if(s) s.textContent='Qué hay que hacer en cada parada'; }catch(e){} };
+(function(){ var s=document.createElement('style'); s.textContent=
+ '.sqf-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 2px 2px}.sqf-top b{font-size:19px;font-weight:900}'+
+ '.sqf-camb{background:#1E293B;border:2px solid #A78BFA;color:#E9D5FF;border-radius:11px;padding:7px 10px;font:900 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}'+
+ '.sqf-sub{color:#94A3B8;font-size:12.5px;margin:0 2px 10px}.sqf-h2{font-size:15px;font-weight:900;margin:16px 2px 8px}'+
+ '.sqf-card{background:#111A2E;border:1px solid #23304D;border-radius:14px;overflow:hidden;margin-bottom:10px}'+
+ '.sqf table{width:100%;border-collapse:collapse}.sqf-dat td{padding:7px 10px;font-size:13px;border-bottom:1px solid #1E2A44;vertical-align:top;color:#E5E7EB}.sqf-dat td:first-child{color:#94A3B8;width:32%;font-weight:700}'+
+ '.sqf-chips{display:flex;flex-wrap:wrap;gap:5px}.sqf-chips span{font-size:12px;padding:3px 7px;border-radius:8px;background:#163B2C;color:#86EFAC}.sqf-chips span.no{background:#2A1A1F;color:#FCA5A5;text-decoration:line-through}'+
+ '.sqf-par td{font-size:13px;padding:6px 10px;border-bottom:1px solid #1E2A44;color:#E5E7EB}.sqf-par td:last-child{text-align:right;font-weight:800}'+
+ '.sqf-fil{display:flex;gap:6px;margin-bottom:4px}.sqf-fil button{flex:1;padding:9px 0;border-radius:10px;background:#1B2540;border:0;color:#E5E7EB;font:800 13px Inter,sans-serif;cursor:pointer}.sqf-fil button.on{background:#F59E0B;color:#111}'+
+ '.sqf-fase{margin:16px 0 8px;padding:8px 12px;border-radius:10px;background:#1E3A8A;color:#DBEAFE;font-weight:900;font-size:13px;letter-spacing:.3px}'+
+ '.sqf-bh{display:flex;gap:10px;align-items:baseline;padding:10px 12px;background:#16213A;border-bottom:1px solid #23304D}.sqf-bh b{font-size:18px;color:#FBBF24;font-weight:900}.sqf-bh span{font-weight:800;font-size:15px;color:#F8FAFC}'+
+ '.sqf-ops th{font-size:10.5px;text-transform:uppercase;color:#94A3B8;text-align:left;padding:6px 10px;border-bottom:1px solid #23304D}'+
+ '.sqf-ops td{font-size:13px;padding:7px 10px;border-bottom:1px solid #1B2742;vertical-align:top;color:#E5E7EB;line-height:1.35}.sqf-ops td.q,.sqf-ops td.c{white-space:nowrap;font-size:12px}.sqf-ops td.c{color:#94A3B8}'+
+ '.sqf-ops td.q span{padding:1px 6px;border-radius:6px;background:#334155;font-weight:800;color:#E2E8F0}.sqf-ops td.q span.ta{background:#7C2D12;color:#FED7AA}.sqf-ops td.q span.tcf{background:#164E63;color:#A5F3FC}'+
+ '.sqf-ops tr.r td{background:#2A2410}.sqf .cod{display:inline-block;padding:0 5px;border-radius:5px;color:#fff;font-style:normal;font-weight:900;font-size:11px;vertical-align:1px}'+
+ '.sqf-vacio{padding:10px 12px;font-size:12.5px;color:#64748B}.sqf-ley{display:flex;flex-wrap:wrap;gap:8px 12px;font-size:12px;color:#CBD5E1;margin:6px 2px 0}'+
+ '.sqf-notas div{padding:9px 12px;font-size:13px;color:#E5E7EB;border-bottom:1px solid #1E2A44}.sqf-notas div:last-child{border-bottom:0}';
+ document.head.appendChild(s); })();
 </script>
 <script>
 /* ═══ Mapa por servicios ═══
