@@ -19555,7 +19555,9 @@ function renderStats(){
         parkingMes.push({lbl:dP, tren:t.numTren||t.numTrenVuelta||'', motivo:motivo.join(' · ')});
       }
     });
-    var _totalAvisos = (e.retrasos?e.retrasos.length:0) + notasMes.length + parkingMes.length;
+    // CAMBIADO — Confirmado por Alex: los retrasos ya tienen su propia sección «Retrasos» en Stats (siempre a la vista);
+    // aquí quedan solo las notas y el parking.
+    var _totalAvisos = notasMes.length + parkingMes.length;
     if(_totalAvisos>0){
       desInfo='<div class="acc-section" style="margin:0 0 10px;background:var(--s1);border:1px solid var(--div);border-radius:14px;overflow:hidden">'
         +'<div class="acc-head" style="cursor:pointer" onclick="this.closest(\'.acc-section\').classList.toggle(\'open\')">'
@@ -19566,8 +19568,8 @@ function renderStats(){
         +_totalAvisos+' aviso'+(_totalAvisos>1?'s':'')+'</div>'
         +'<div class="acc-chev">›</div></div>'
         +'<div class="acc-body"><div class="acc-body-inner" style="padding:8px 15px 12px">';
-      // Retrasos del mes
-      if(e.retrasos&&e.retrasos.length){
+      // Retrasos del mes — MOVIDO a la sección «Retrasos» de Stats
+      if(false && e.retrasos&&e.retrasos.length){
         desInfo+='<div class="cr-div" style="margin:4px 0"></div>'
           +'<div class="cs-r"><span class="cl cv-warn" style="font-weight:800">⚠️ Retrasos del mes</span>'
           +'<span class="cv cv-warn">'+e.retrasos.length+' registrado'+(e.retrasos.length>1?'s':'')+'</span></div>';
@@ -41651,6 +41653,117 @@ document.head.appendChild(s);
 function arranca(){ aviso(); botonStats(); }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', arranca); else arranca();
 var _maRS=window.renderStats; if(typeof _maRS==='function') window.renderStats=function(){ var r=_maRS.apply(this, arguments); botonStats(); return r; };
+})();
+</script>
+
+<script>
+/* ═══ NUEVO — «Retrasos» en Stats (maqueta aprobada por Alex: mezcla A + B + C) ═══
+   Una sola sección, siempre a la vista, con botones Mes / Año.
+   · Mes: resumen (total, trenes, media, el peor, dinero de HTDL), el mes en
+     calendario con cada día marcado (tocar un día = sus retrasos), la lista de
+     cada retraso y el tren que más se retrasó.
+   · Año: total, % de trenes, dinero, minutos por mes (tocar = ir a ese mes),
+     trenes más impuntuales y el más puntual.
+   Solo LEE lo que ya se guarda en cada turno (t.retrasos / t.retrasoMin) y la
+   misma cuenta de dinero que ya hacía «Información adicional». No cambia nada. */
+(function(){
+if(window.__rtSec) return; window.__rtSec=true;
+var RS={vista:'mes', dia:null};
+var MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function p2(n){ return (n<10?'0':'')+n; }
+function esc(s){ return String(s==null?'':s).replace(/[<>&"']/g,function(c){ return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function corto(e){ var x=String(e||'').split(/[-\/(]/)[0].trim(); if(x.length>13 && !/^(A |San |El |La |Ciudad |Santiago )/.test(x)) x=x.split(' ')[0]; return x; }
+function hm(min){ min=Math.round(min||0); var h=Math.floor(min/60), m=min%60; return h?(h+' h'+(m?' '+p2(m)+' min':'')):(m+' min'); }
+function eur(x){ return (Math.round(x*100)/100).toFixed(2).replace('.',',')+' €'; }
+function col(m){ return m>45?'p2':(m>10?'p1':'p0'); }
+var TRAB={ordinario:1,trabajado:1,art5152:1,'vuelta-pernocta':1,'pernocta3-intermedio':1};
+// Retrasos de un mes, con el día, el recorrido y el dinero (misma regla que «Información adicional»)
+function delMes(y,m){
+  var pref=y+'-'+p2(m), ks=Object.keys(TV||{}).filter(function(k){ return k.indexOf(pref)===0; }).sort(), L=[], e=null;
+  if(!ks.length) return {L:L, ks:ks};
+  try{ e=calculateEarnings(ks); }catch(x){ return {L:L, ks:ks}; }
+  var porLbl={}; ks.forEach(function(k){ porLbl[parseInt(k.slice(8),10)+' '+MESES_C[m-1]]=k; });
+  (e.retrasos||[]).forEach(function(r){ var mi=parseInt(r.minutos,10)||0; if(mi<=0) return; var k=porLbl[r.fecha]||null, t=k?TV[k]:null, a='', b='';
+    if(t){ if(r.tramo===2&&t.sal2){ a=t.sal2; b=t.lle2; } else { a=t.sal; b=t.lle; } }
+    var imp=!!(r.esHTDL&&(r.tramo===2||(r.tramo===1&&r.esEnlacePernocta))), ee=imp?Math.round(mi/60*(+e.HTDL||0)*100)/100:0;
+    L.push({k:k, dia:k?parseInt(k.slice(8),10):0, min:mi, tren:String(r.tren||r.numTren||'').replace(/^#/,''), tramo:r.tramo, a:corto(a), b:corto(b), eur:ee, imp:imp}); });
+  L.sort(function(x,y_){ return (x.k||'').localeCompare(y_.k||'') || x.tramo-y_.tramo; });
+  return {L:L, ks:ks}; }
+function trenesHechos(ks){ var n=0, c={}; ks.forEach(function(k){ var t=TV[k]; if(!t||!TRAB[t.tipo]) return; [t.numTren,t.numTrenVuelta].forEach(function(x){ x=String(x||'').replace(/\D/g,''); if(x){ n++; c[x]=(c[x]||0)+1; } }); }); return {n:n, c:c}; }
+function ranking(L){ var R={}; L.forEach(function(r){ if(!r.tren) return; var o=R[r.tren]||(R[r.tren]={tren:r.tren, v:0, min:0}); o.v++; o.min+=r.min; });
+  return Object.keys(R).map(function(k){ return R[k]; }).sort(function(a,b){ return b.min-a.min; }); }
+function filaRet(r, conDia){ return '<div class="rt-row">'+(conDia?'<span class="d">'+r.dia+' '+MESES_C[(statsM.getMonth())]+'</span>':'')+'<span class="t">'+(r.tren?'#'+esc(r.tren):'—')+'</span>'+
+  '<span class="s">'+(r.a?esc(r.a)+(r.b?' → '+esc(r.b):''):'')+(r.tramo?' · '+(r.tramo===2?'vuelta':'ida'):'')+(r.imp?' <b class="eur">+'+eur(r.eur)+'</b>':(conDia?'':' · informativo'))+'</span><span class="pill '+col(r.min)+'">+'+r.min+'′</span></div>'; }
+function barras(R,max,lbl){ return R.map(function(o){ var w=Math.max(6,Math.round(o.min/max*100)); return '<div class="rt-row"><span class="t" style="width:58px">#'+esc(o.tren)+'</span><div class="bar"><u style="width:'+w+'%;background:'+(w>=90?'#EF4444':'#F59E0B')+'"></u></div><span class="s" style="flex:none;text-align:right;min-width:98px">'+lbl(o)+'</span></div>'; }).join(''); }
+function seg(){ return '<div class="rt-seg"><span class="'+(RS.vista==='mes'?'on':'')+'" onclick="rtVista(\'mes\')">Mes</span><span class="'+(RS.vista==='anio'?'on':'')+'" onclick="rtVista(\'anio\')">Año</span></div>'; }
+function cab(t,sub,big){ return '<div class="rt-hd"><div class="ico">⏱️</div><div><b>'+t+'</b><small>'+sub+'</small></div><div class="r"><div class="big">'+big+'</div></div></div>'; }
+
+function vistaMes(){ var y=statsM.getFullYear(), m=statsM.getMonth()+1, D=delMes(y,m), L=D.L, h=seg();
+  if(!L.length) return h+cab('Retrasos de '+MES[m-1],'De los trenes que has hecho','0 min')+'<div class="rt-vacio">✅ No tienes ningún retraso apuntado este mes.<br><small>Se apuntan en cada turno, en «Retraso».</small></div>';
+  var tot=0, ee=0, nImp=0, peor=L[0]; L.forEach(function(r){ tot+=r.min; ee+=r.eur; if(r.imp) nImp++; if(r.min>peor.min) peor=r; });
+  h+=cab('Retrasos de '+MES[m-1],'De los trenes que has hecho',hm(tot));
+  h+='<div class="rt-g3"><div><b>'+L.length+'</b><small>tren'+(L.length===1?'':'es')+' con retraso</small></div><div><b>'+Math.round(tot/L.length)+' min</b><small>de media</small></div><div><b style="color:#FCA5A5">'+peor.min+' min</b><small>el peor'+(peor.tren?' (#'+esc(peor.tren)+')':'')+'</small></div></div>';
+  h+='<div class="rt-din">💶 '+(ee>0?'Te han dado <b>+'+eur(ee)+'</b> de HTDL':'Este mes no te han dado dinero')+' <span>· '+nImp+' cuenta'+(nImp===1?'':'n')+' para el dinero, '+(L.length-nImp)+' '+(L.length-nImp===1?'es informativo':'son informativos')+'</span></div>';
+  // calendario
+  var porDia={}; L.forEach(function(r){ if(r.k) (porDia[r.k]=porDia[r.k]||[]).push(r); });
+  var n=new Date(y,m,0).getDate(), off=(new Date(y,m-1,1).getDay()+6)%7;
+  h+='<div class="rt-h2">📅 Tu mes</div><div class="rt-cal">'+['L','M','X','J','V','S','D'].map(function(x){ return '<div class="h">'+x+'</div>'; }).join('');
+  for(var i=0;i<off;i++) h+='<div class="x"></div>';
+  for(var d=1; d<=n; d++){ var k=y+'-'+p2(m)+'-'+p2(d), R=porDia[k], s=R?R.reduce(function(a,r){ return a+r.min; },0):0;
+    h+='<div class="'+(RS.dia===k?'sel':'')+(R?' con':'')+'"'+(R?' onclick="rtDia(\''+k+'\')"':'')+'>'+d+(R?'<i class="'+col(s)+'">+'+s+'′</i>':'')+'</div>'; }
+  h+='</div><div class="rt-ley"><span class="pill p0">hasta 10′</span><span class="pill p1">10–45′</span><span class="pill p2">más de 45′</span></div>';
+  if(RS.dia&&porDia[RS.dia]){ var dd=new Date(+RS.dia.slice(0,4),+RS.dia.slice(5,7)-1,+RS.dia.slice(8));
+    h+='<div class="rt-dia"><div class="mut">'+['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][dd.getDay()]+' '+dd.getDate()+'</div>'+porDia[RS.dia].map(function(r){ return filaRet(r,false); }).join('')+'</div>'; }
+  else h+='<div class="mut" style="text-align:center;margin-top:6px">Toca un día marcado para ver sus retrasos</div>';
+  h+='<div class="rt-h2">📋 Cada retraso</div>'+L.map(function(r){ return filaRet(r,true); }).join('');
+  var Rk=ranking(L).slice(0,3); if(Rk.length) h+='<div class="rt-h2">🐢 El que más se retrasó este mes</div>'+barras(Rk,Rk[0].min,function(o){ return o.v+' vez'+(o.v===1?'':'es')+' · '+o.min+'′'; });
+  return h+'<div class="mut" style="margin-top:8px">👉 Toca «Año» arriba para ver todo '+y+'</div>'; }
+
+function vistaAnio(){ var y=statsM.getFullYear(), A=[], porMes=[], ksAll=[], h=seg();
+  for(var m=1;m<=12;m++){ var D=delMes(y,m); A=A.concat(D.L); ksAll=ksAll.concat(D.ks); porMes.push(D.L.reduce(function(a,r){ return a+r.min; },0)); }
+  var tot=porMes.reduce(function(a,b){ return a+b; },0), TH=trenesHechos(ksAll), ee=A.reduce(function(a,r){ return a+r.eur; },0);
+  h+=cab('Retrasos de '+y, A.length+' con retraso'+(TH.n?' de '+TH.n+' trenes':''), hm(tot));
+  if(!A.length) return h+'<div class="rt-vacio">✅ No tienes ningún retraso apuntado en '+y+'.</div>';
+  h+='<div class="rt-g3"><div><b>'+(TH.n?Math.round(A.length/TH.n*100)+' %':'—')+'</b><small>de tus trenes</small></div><div><b>'+Math.round(tot/A.length)+' min</b><small>de media</small></div><div><b style="color:#4ADE80">'+(ee>0?'+'+Math.round(ee)+' €':'—')+'</b><small>'+(ee>0?'de HTDL':'sin dinero')+'</small></div></div>';
+  var mx=Math.max.apply(null,porMes)||1, pm=porMes.indexOf(mx);
+  h+='<div class="rt-h2">📈 Minutos por mes <small>toca un mes para verlo</small></div><div class="rt-ch">'+porMes.map(function(v,i){ return '<div onclick="rtIrMes('+i+')"><u style="height:'+Math.max(2,Math.round(v/mx*80))+'px;background:'+(i===pm?'#EF4444':'#F59E0B')+'"></u>'+MES[i][0].toUpperCase()+'</div>'; }).join('')+'</div>';
+  h+='<div class="mut" style="margin:4px 0 2px">El peor mes: <b style="color:#FCA5A5">'+MES[pm]+'</b> · '+hm(mx)+'</div>';
+  var Rk=ranking(A); if(Rk.length){ var R5=Rk.slice(0,5).map(function(o){ o.media=Math.round(o.min/o.v); return o; });
+    h+='<div class="rt-h2">🐢 Tus trenes más impuntuales</div>'+barras(R5,R5[0].min,function(o){ return o.v+' vez'+(o.v===1?'':'es')+' · '+o.media+'′ de media'; }); }
+  // el más puntual: el que más hiciste (5 o más) con menos retrasos
+  var conR={}; A.forEach(function(r){ if(r.tren){ var o=conR[r.tren]||(conR[r.tren]={v:0,min:0}); o.v++; o.min+=r.min; } });
+  var best=Object.keys(TH.c).filter(function(t){ return TH.c[t]>=5; }).map(function(t){ var o=conR[t]||{v:0,min:0}; return {t:t, n:TH.c[t], v:o.v, min:o.min, ratio:o.v/TH.c[t]}; })
+    .filter(function(o){ return o.ratio<=0.2; }).sort(function(a,b){ return a.ratio-b.ratio || b.n-a.n; })[0];
+  if(best) h+='<div class="rt-h2">✅ El más puntual</div><div class="rt-row"><span class="t">#'+esc(best.t)+'</span><span class="s">'+best.n+' veces, '+(best.v?'solo '+best.v+' con retraso ('+best.min+'′)':'ninguna con retraso')+'</span><span class="pill p0">🏅</span></div>';
+  return h; }
+
+function pinta(){ try{ var b=document.querySelector('#p-stats .st-body'); if(!b) return; var c=document.getElementById('rt-sec');
+  if(!c){ c=document.createElement('div'); c.id='rt-sec'; var ref=document.getElementById('ma-stats'); if(ref) ref.insertAdjacentElement('afterend',c); else b.insertAdjacentElement('afterbegin',c); }
+  c.innerHTML=RS.vista==='anio'?vistaAnio():vistaMes(); }catch(e){ try{ console.error(e); }catch(x){} } }
+window.rtVista=function(v){ RS.vista=v; RS.dia=null; pinta(); };
+window.rtDia=function(k){ RS.dia=(RS.dia===k?null:k); pinta(); };
+window.rtIrMes=function(i){ try{ statsM=new Date(statsM.getFullYear(),i,1); RS.vista='mes'; RS.dia=null; renderStats(); var c=document.getElementById('rt-sec'); if(c&&c.scrollIntoView) c.scrollIntoView({block:'start',behavior:'smooth'}); }catch(e){} };
+
+var s=document.createElement('style'); s.textContent=
+ '#rt-sec{margin:10px 12px;background:var(--s1,#0D1B2E);border:1px solid rgba(245,158,11,.45);border-radius:16px;padding:12px;color:var(--tx,#E5E7EB)}'+
+ '#rt-sec .rt-seg{display:flex;background:rgba(0,0,0,.25);border-radius:11px;padding:3px;margin-bottom:11px}#rt-sec .rt-seg span{flex:1;text-align:center;padding:7px;border-radius:9px;font-size:12.5px;font-weight:800;color:var(--tx3,#94A3B8);cursor:pointer}#rt-sec .rt-seg .on{background:rgba(255,255,255,.1);color:var(--tx,#fff)}'+
+ '#rt-sec .rt-hd{display:flex;align-items:center;gap:10px}#rt-sec .ico{width:34px;height:34px;flex:none;border-radius:11px;background:rgba(245,158,11,.16);display:flex;align-items:center;justify-content:center;font-size:17px}'+
+ '#rt-sec .rt-hd b{font-size:14px}#rt-sec .rt-hd small{display:block;font-size:11px;color:var(--tx3,#94A3B8)}#rt-sec .rt-hd .r{margin-left:auto;text-align:right}#rt-sec .big{font-size:22px;font-weight:900;color:#FBBF24;white-space:nowrap}'+
+ '#rt-sec .rt-g3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}#rt-sec .rt-g3 div{background:rgba(0,0,0,.22);border-radius:11px;padding:8px}#rt-sec .rt-g3 b{display:block;font-size:16px}#rt-sec .rt-g3 small{font-size:10.5px;color:var(--tx3,#94A3B8)}'+
+ '#rt-sec .rt-din{margin-top:10px;background:rgba(34,197,94,.1);border-radius:11px;padding:8px 10px;font-size:12px}#rt-sec .rt-din b{color:#4ADE80}#rt-sec .rt-din span{color:var(--tx3,#94A3B8)}'+
+ '#rt-sec .rt-h2{font-size:13px;font-weight:900;margin:14px 2px 7px;display:flex;justify-content:space-between;align-items:baseline}#rt-sec .rt-h2 small{font-size:10.5px;color:var(--tx3,#94A3B8);font-weight:600}'+
+ '#rt-sec .rt-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}#rt-sec .rt-cal div{background:rgba(0,0,0,.22);border-radius:8px;height:46px;padding:4px;font-size:11px;font-weight:800;color:var(--tx2,#CBD5E1);position:relative}'+
+ '#rt-sec .rt-cal div.con{cursor:pointer}#rt-sec .rt-cal div.sel{outline:2px solid #FBBF24}#rt-sec .rt-cal div i{position:absolute;left:2px;right:2px;bottom:3px;font-style:normal;font-size:9.5px;font-weight:900;border-radius:5px;text-align:center;padding:1px 0}'+
+ '#rt-sec .rt-cal .x{background:none}#rt-sec .rt-cal .h{font-size:9.5px;color:var(--tx3,#64748B);background:none;height:auto;text-align:center}'+
+ '#rt-sec .rt-ley{display:flex;gap:8px;justify-content:center;margin:8px 0 4px;font-size:10.5px}#rt-sec .rt-dia{background:rgba(0,0,0,.22);border-radius:12px;padding:6px 10px;margin-top:6px}'+
+ '#rt-sec .pill{border-radius:8px;padding:3px 7px;font-weight:900;font-size:11.5px;white-space:nowrap}#rt-sec .p1{background:rgba(245,158,11,.16);color:#FCD34D}#rt-sec .p2{background:rgba(239,68,68,.16);color:#FCA5A5}#rt-sec .p0{background:rgba(34,197,94,.16);color:#86EFAC}'+
+ '#rt-sec .rt-row{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:12.5px}#rt-sec .rt-row:last-child{border:0}'+
+ '#rt-sec .rt-row .d{width:44px;flex:none;color:var(--tx3,#94A3B8);font-weight:700;font-size:11.5px}#rt-sec .rt-row .t{font-weight:800;flex:none}#rt-sec .rt-row .s{flex:1;color:var(--tx3,#94A3B8);font-size:11px;min-width:0}#rt-sec .eur{color:#4ADE80;font-weight:800}'+
+ '#rt-sec .bar{height:8px;border-radius:5px;background:rgba(255,255,255,.08);flex:1;position:relative;overflow:hidden}#rt-sec .bar u{position:absolute;inset:0 auto 0 0;border-radius:5px}'+
+ '#rt-sec .rt-ch{display:flex;align-items:flex-end;gap:5px;height:96px}#rt-sec .rt-ch div{flex:1;text-align:center;font-size:9.5px;color:var(--tx3,#64748B);cursor:pointer}#rt-sec .rt-ch u{display:block;border-radius:4px 4px 0 0;margin-bottom:3px}'+
+ '#rt-sec .mut{color:var(--tx3,#94A3B8);font-size:11.5px}#rt-sec .rt-vacio{text-align:center;padding:16px 6px 6px;font-size:13px;color:var(--tx2,#CBD5E1);line-height:1.5}#rt-sec .rt-vacio small{color:var(--tx3,#94A3B8)}';
+document.head.appendChild(s);
+var _rtRS=window.renderStats; if(typeof _rtRS==='function') window.renderStats=function(){ var r=_rtRS.apply(this, arguments); pinta(); return r; };
 })();
 </script>
 
