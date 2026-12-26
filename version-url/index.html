@@ -41782,5 +41782,226 @@ var _rtRS=window.renderStats; if(typeof _rtRS==='function') window.renderStats=f
 })();
 </script>
 
+<script>
+/* ═══ NUEVO — Comparación con el Excel real de la empresa (maqueta aprobada por Alex) ═══
+   Encima de la tabla de siempre («Cómputo Oficial vs. App», que se queda debajo, plegada,
+   con sus filtros y descargas) sale:
+   1 · Resumen: cuántos días cuadran, dinero aproximado de las diferencias y concepto por concepto.
+   2 · Día a día con el porqué (retraso que falta, Plus JT, otro tren, día que falta…).
+   3 · Al tocar un día: empresa y tú lado a lado · y «Reclamar» con un texto listo para mandar.
+   Solo LEE: los datos del Excel ya guardados y los cálculos que ya hace la app. No cambia nada. */
+(function(){
+if(window.__xlCmp) return; window.__xlCmp=true;
+var XS={ver:'no', dia:null};
+var DS=['DOM','LUN','MAR','MIÉ','JUE','VIE','SÁB'], DSL=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'], MESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function p2(n){ return (n<10?'0':'')+n; }
+function esc(s){ return String(s==null?'':s).replace(/[<>&"']/g,function(c){ return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function hm(min){ var neg=min<0; min=Math.abs(Math.round(min||0)); var h=Math.floor(min/60), m=min%60; return (neg?'−':'')+(h?h+' h '+p2(m):m+' min'); }
+function dmin(d){ return (d>0?'+':'−')+(Math.abs(d)>=60?hm(Math.abs(d)):Math.abs(Math.round(d))+'′'); }
+function eur(x){ return (Math.round(x*100)/100).toFixed(2).replace('.',',')+' €'; }
+function corto(e){ var x=String(e||'').split(/[-\/(]/)[0].trim(); if(x.length>13 && !/^(A |San |El |La |Ciudad |Santiago )/.test(x)) x=x.split(' ')[0]; return x; }
+function nums(s){ return String(s||'').split(/[^0-9]+/).map(function(x){ return x.replace(/^0+/,''); }).filter(Boolean); }
+function tipoDia(k){ var t=TV[k]; if(!t) return ''; var ref=((typeof TV2!=='undefined'&&TV2[k])||[]).some(function(r){ return r&&r.turno_referencia_externa; }); if(ref) return 'Cambio';
+  var o=t.origenPernocta&&TV[t.origenPernocta]?TV[t.origenPernocta]:t;
+  if(o.tipo==='trabajado'||o.tipo==='art5152'){ var n=o.tipo==='art5152'?'Art. 51/52':'HTDL', cp=o.tipo==='art5152'?o.compensacion:o.comp; return n+(cp==='dias'?' por día':cp==='mix'?' mixto':' por dinero'); }
+  if({ordinario:1,'vuelta-pernocta':1,'pernocta3-intermedio':1}[t.tipo]) return 'Grafiado';
+  return ''; }
+function esDinero(k){ var t=TV[k]; if(!t) return false; var o=t.origenPernocta&&TV[t.origenPernocta]?TV[t.origenPernocta]:t; return (o.tipo==='trabajado'&&o.comp!=='dias')||(o.tipo==='art5152'&&o.compensacion!=='dias'); }
+function retrasosDia(k){ var t=TV[k], s=0; if(!t) return 0;
+  (t.retrasos&&t.retrasos.length?t.retrasos:(t.retrasoMin>0?[{minutos:t.retrasoMin}]:[])).forEach(function(r){ s+=parseInt(r.minutos,10)||0; });
+  (t.retrasosAnotados||[]).forEach(function(r){ s+=parseInt(r.minutos,10)||0; }); return s; }
+function recorrido(k){ var t=TV[k]; if(!t||!t.sal) return ''; return corto(t.sal)+(t.lle?' → '+corto(t.lle):''); }
+
+// Construye todo a partir de lo que la tabla de siempre ya ha calculado
+function datos(){
+  var D=window._computoExcelDatosActual; if(!D||!D.comparativaCompleta) return null;
+  var y=D.y, m=D.m, rol=AJ.rol||'tripulante', T=TARIFAS_ROL[rol]||TARIFAS_ROL.tripulante, PJ=0; try{ var _pp=(AJ.pluses&&AJ.pluses[rol])||PLUS_DEF[rol]||PLUS_DEF.tripulante; PJ=parseFloat(_pp.jt)||0; }catch(x){}
+  var dias=[], porK={};
+  D.comparativaCompleta.forEach(function(c){ var dd=parseInt(c.fecha,10), k=y+'-'+p2(m)+'-'+p2(dd);
+    var d={k:k, dd:dd, c:c, difs:[], eur:0, porque:[], tipo:tipoDia(k), sinApp:!TV[k], sinExcel:false};
+    [['HE','Efectivas'],['HP','Presencia'],['Noct','Nocturnidad'],['HTDL','HTDL']].forEach(function(x){ var dif=(c[x[0]+'Excel']||0)-(c[x[0]+'App']||0); if(Math.abs(dif)>1) d.difs.push({c:x[1], dif:dif}); });
+    if((c.JTExcel||0)!==(c.JTApp||0)) d.difs.push({c:'Plus JT', dif:(c.JTExcel||0)-(c.JTApp||0), dia:true});
+    // dinero aproximado de la diferencia de ese día (lo que te falta = positivo)
+    d.difs.forEach(function(x){ var falta=-x.dif;
+      if(x.c==='HTDL') d.eur+=falta/60*(T.vh||0); else if(x.c==='Nocturnidad') d.eur+=falta/60*(T.nocturnidad||0); else if(x.c==='Plus JT') d.eur+=falta*PJ; });
+    // el porqué
+    var hayExcel=(c.HEExcel||0)+(c.HTDLExcel||0)+(c.HPExcel||0)>0, hayApp=(c.HEApp||0)+(c.HTDLApp||0)+(c.HPApp||0)>0;
+    if(hayExcel && !TV[k]) d.porque.push('📅 En el Excel hay turno y en tu calendario no. Toca el día para apuntarlo.');
+    else if(!hayExcel && hayApp) d.porque.push('📄 Tú tienes turno este día y en el Excel <b>no sale nada</b>.');
+    var te=nums(c.trenExcel), ta=nums(c.trenApp);
+    var otros=te.filter(function(n){ return ta.indexOf(n)<0; });
+    if(te.length && ta.length && otros.length){ d.otroTren=true; d.porque.unshift('🔄 En el Excel sale <b>otro tren</b> (#'+otros.join(' / #')+'). ¿Fue un cambio de turno? Si es así, ponlo como cambio en el calendario.'); }
+    var ret=retrasosDia(k), dH=(c.HEApp||0)-(c.HEExcel||0), dT=(c.HTDLApp||0)-(c.HTDLExcel||0);
+    if(ret>0 && (Math.abs(dH-ret)<=5 || Math.abs(dT-ret)<=5)){
+      if(Math.abs(dT-ret)<=5 && esDinero(k)) d.porque.push('⏱️ El <b>retraso de +'+ret+'′</b> que apuntaste cuenta para la HTDL (va por dinero) y la empresa no lo ha sumado.');
+      else d.porque.push('⏱️ Apuntaste un <b>retraso de +'+ret+'′</b> que en el Excel no está.'); }
+    if(c.JTApp && !c.JTExcel) d.porque.push('⭐ Tú marcaste <b>Plus JT</b> ese día y en el Excel no sale.');
+    if(c.JTExcel && !c.JTApp) d.porque.push('⭐ En el Excel sale <b>Plus JT</b> y tú no lo marcaste.');
+    if(d.difs.length && !d.porque.length) d.porque.push('🕐 Revisa las horas de toma y deje de ese día: no coinciden con las del Excel.');
+    d.mal=d.difs.length>0 || (hayExcel&&!TV[k]); dias.push(d); porK[k]=d; });
+  // días que tú trabajaste y el Excel no trae
+  var TRAB={ordinario:1,trabajado:1,art5152:1,'vuelta-pernocta':1,'pernocta3-intermedio':1}, faltan=[];
+  Object.keys(TV).filter(function(k){ return k.indexOf(y+'-'+p2(m)+'-')===0 && TRAB[(TV[k]||{}).tipo] && !porK[k]; }).sort().forEach(function(k){ faltan.push({k:k, dd:parseInt(k.slice(8),10)}); });
+  // totales
+  var tot={}; ['HE','HP','Noct','HTDL'].forEach(function(x){ tot[x]={e:0,a:0}; }); tot.JT={e:0,a:0};
+  D.comparativaCompleta.forEach(function(c){ ['HE','HP','Noct','HTDL','JT'].forEach(function(x){ tot[x].e+=c[x+'Excel']||0; tot[x].a+=c[x+'App']||0; }); });
+  var reb={e:0,a:0}, tra={e:0,a:0};
+  try{ Object.keys(D.porDia).forEach(function(k){ reb.e+=D.porDia[k].Rebase||0; tra.e+=D.porDia[k].PlusTrasl||0; });
+    var ks=Object.keys(TV).filter(function(k){ return k.indexOf(y+'-'+p2(m))===0; }), e=calculateEarnings(ks); reb.a=Math.round((+e.horasRebase||0)*60); tra.a=Math.round((+e.horasPlusTrasl||0)*60); }catch(x){}
+  var euros=0; dias.forEach(function(d){ euros+=d.eur; });
+  euros+=(-(reb.e-reb.a))/60*(T.rebase||0)+(-(tra.e-tra.a))/60*(T.plusTrasl||0);
+  var solo={Trasl:0,TpTrans:0,PlusInter:0}; Object.keys(D.porDia).forEach(function(k){ Object.keys(solo).forEach(function(x){ solo[x]+=D.porDia[k][x]||0; }); });
+  return {y:y, m:m, dias:dias, faltan:faltan, tot:tot, reb:reb, tra:tra, euros:euros, solo:solo, mal:dias.filter(function(d){ return d.mal; }).length+faltan.length, total:dias.length+faltan.length}; }
+
+function chips(d){ return d.difs.map(function(x){ return '<span class="xc '+(x.dif<0?'r':'a')+'">'+x.c+' '+(x.dia?((x.dif>0?'+':'−')+Math.abs(x.dif)+' día'):dmin(x.dif))+'</span>'; }).join('')+(d.otroTren?'<span class="xc a">Otro tren</span>':''); }
+function filaDia(d){ var f=new Date(+d.k.slice(0,4),+d.k.slice(5,7)-1,d.dd), tr=nums(d.c.trenApp).map(function(n){ return '#'+n; }).join(' / ');
+  return '<div class="xd" onclick="xlDia(\''+d.k+'\')"><span class="st '+(d.mal?(d.otroTren&&d.difs.length<=1?'a':'r'):'g')+'"></span><div class="f"><b>'+d.dd+'</b><small>'+DS[f.getDay()]+'</small></div><div class="x"><div class="l1">'+(tr?esc(tr)+' ':'')+esc(recorrido(d.k))+(d.tipo?' · '+esc(d.tipo):'')+'</div>'+
+    (d.mal?chips(d)+'<div class="why">'+d.porque[0]+(d.eur>0.5?' <b class="am">≈ '+eur(d.eur)+'</b>':'')+'</div>':'<div class="why ok">✅ Cuadra</div>')+'</div></div>'; }
+function vista(R){
+  var pct=R.total?Math.round((R.total-R.mal)/R.total*100):100, h='';
+  h+='<div class="xb"><div class="xk">📄 EXCEL REAL DE LA EMPRESA · '+MESL[R.m-1].toUpperCase()+' '+R.y+'</div><div class="xtop"><div class="ring" style="background:conic-gradient(#22C55E 0 '+pct+'%,#EF4444 '+pct+'% 100%)"><b>'+(R.total-R.mal)+'/'+R.total+'</b></div>'+
+    '<div><b>'+(R.mal?(R.total-R.mal)+' días cuadran, '+R.mal+' no':'¡Todo cuadra! ✅')+'</b><span>Comparado con lo que apuntaste en la app</span></div></div>';
+  if(R.euros>=1) h+='<div class="xm"><b>≈ '+eur(R.euros)+' a tu favor</b>Si la empresa corrige estas diferencias, cobrarías unos '+eur(R.euros)+' más (bruto, aproximado).</div>';
+  else if(R.euros<=-1) h+='<div class="xm n"><b>≈ '+eur(-R.euros)+' de más</b>En el Excel te ponen algo más de lo que tú apuntaste. Revisa por si te falta algo en el calendario.</div>';
+  h+='</div><div class="xb"><div class="xh">Concepto por concepto <small>Empresa · Tú</small></div><table class="xt"><tr><th></th><th>Empresa</th><th>Tú</th><th>Diferencia</th></tr>';
+  var fila=function(ico,l,e,a,dia){ var d=e-a, ok=dia?d===0:Math.abs(d)<=1; return '<tr><td>'+ico+' '+l+'</td><td>'+(dia?e+' día'+(e===1?'':'s'):hm(e))+'</td><td>'+(dia?a+' día'+(a===1?'':'s'):hm(a))+'</td><td class="'+(ok?'ok':(d<0?'ko':'am'))+'">'+(ok?'✅':(dia?(d>0?'+':'−')+Math.abs(d)+' día':dmin(d)))+'</td></tr>'; };
+  h+=fila('⏱️','Horas efectivas',R.tot.HE.e,R.tot.HE.a)+fila('🕐','Horas presencia',R.tot.HP.e,R.tot.HP.a)+fila('🌙','Nocturnidad',R.tot.Noct.e,R.tot.Noct.a)+fila('🏆','HTDL',R.tot.HTDL.e,R.tot.HTDL.a)+
+    fila('➕','Rebase',R.reb.e,R.reb.a)+fila('🚌','Plus traslación',R.tra.e,R.tra.a)+fila('⭐','Plus JT',R.tot.JT.e,R.tot.JT.a,true)+'</table>'+
+    '<div class="xn">En <b class="ko">rojo</b>, la empresa te ha puesto <b>menos</b> que tú. En <b class="am">naranja</b>, más.</div></div>';
+  var so=[]; if(R.solo.Trasl) so.push('Traslados '+hm(R.solo.Trasl)); if(R.solo.TpTrans) so.push('Tiempo transporte '+R.solo.TpTrans); if(R.solo.PlusInter) so.push('Plus interrupción '+R.solo.PlusInter);
+  if(so.length) h+='<div class="xb"><div class="xh">Solo en el Excel <small>la app no lo apunta</small></div>'+so.map(function(x){ return '<span class="xc g">'+x+'</span>'; }).join('')+'</div>';
+  // día a día
+  var mal=R.dias.filter(function(d){ return d.mal; }), bien=R.dias.filter(function(d){ return !d.mal; }), L=XS.ver==='no'?mal:XS.ver==='si'?bien:R.dias;
+  h+='<div class="xb"><div class="xseg"><span class="'+(XS.ver==='no'?'on':'')+'" onclick="xlVer(\'no\')">No cuadran ('+mal.length+')</span><span class="'+(XS.ver==='todo'?'on':'')+'" onclick="xlVer(\'todo\')">Todos ('+R.dias.length+')</span><span class="'+(XS.ver==='si'?'on':'')+'" onclick="xlVer(\'si\')">Cuadran ('+bien.length+')</span></div>';
+  h+=(L.length?L.map(filaDia).join(''):'<div class="xn" style="text-align:center;padding:10px">'+(XS.ver==='no'?'✅ Ningún día con diferencias':'—')+'</div>')+'</div>';
+  if(R.faltan.length) h+='<div class="xb"><div class="xh">Días que faltan en el Excel</div>'+R.faltan.map(function(f){ var dt=new Date(+f.k.slice(0,4),+f.k.slice(5,7)-1,f.dd); return '<div class="xd" onclick="_nominaIrAFecha(\''+f.k+'\')"><span class="st a"></span><div class="f"><b>'+f.dd+'</b><small>'+DS[dt.getDay()]+'</small></div><div class="x"><div class="l1">'+esc(recorrido(f.k))+(tipoDia(f.k)?' · '+esc(tipoDia(f.k)):'')+'</div><div class="why">📄 Tú tienes turno y el Excel no trae este día.</div></div></div>'; }).join('')+'</div>';
+  // descargar en Excel o PDF (pedido por Alex)
+  h+='<div class="xb"><div class="xh">📥 Descargar la comparación</div><div class="xn" style="font-size:12px">Empresa y tú, día a día, con el resumen. Para guardarla o mandarla.</div><button class="xbtn p" onclick="xlBajarExcel()">📊 Descargar en Excel</button><button class="xbtn" onclick="xlBajarPDF()">📄 Descargar en PDF</button></div>';
+  // reclamar
+  if(R.mal){ h+='<div class="xb"><div class="xh">📨 Reclamar las diferencias</div><div class="xn" style="font-size:12px">Un texto con los días que no cuadran, qué falta y el dinero aproximado, listo para mandar a la empresa o al sindicato.</div><pre class="xpre">'+esc(textoReclamo(R))+'</pre>'+
+    '<button class="xbtn p" onclick="xlReclamar()">📤 Compartir la reclamación</button><button class="xbtn" onclick="xlCopiar()">📋 Copiar el texto</button></div>'; }
+  return h; }
+function textoReclamo(R){ var L=[MESL[R.m-1].charAt(0).toUpperCase()+MESL[R.m-1].slice(1)+' '+R.y+' · diferencias con el cómputo:'];
+  R.dias.filter(function(d){ return d.mal; }).forEach(function(d){ var tr=nums(d.c.trenApp)[0];
+    var q=d.difs.filter(function(x){ return x.dif<0; }).map(function(x){ return x.dia?'falta el '+x.c:'faltan '+(Math.abs(x.dif)>=60?hm(-x.dif):Math.round(-x.dif)+'′')+' de '+x.c.toLowerCase(); });
+    var mas=d.difs.filter(function(x){ return x.dif>0; }).map(function(x){ return x.dia?x.c+' de más':'+'+Math.round(x.dif)+'′ de '+x.c.toLowerCase(); });
+    var extra=d.otroTren?'tren #'+nums(d.c.trenExcel).join('/#')+' en vez de #'+nums(d.c.trenApp).join('/#')+' (revisar)':'';
+    if(!TV[d.k]) extra='en el cómputo hay turno, revisar'; 
+    L.push('· '+p2(d.dd)+'/'+p2(R.m)+(tr?' #'+tr:'')+': '+q.concat(mas).concat(extra?[extra]:[]).join(', ')+(retrasosDia(d.k)&&d.porque.join(' ').indexOf('retraso')>=0?' (retraso)':'')); });
+  R.faltan.forEach(function(f){ L.push('· '+p2(f.dd)+'/'+p2(R.m)+': el día no sale en el cómputo'); });
+  if(R.euros>=1) L.push('Total aprox.: '+eur(R.euros)); return L.join('\n'); }
+var ULT=null;
+window.xlDatosComparacion=function(){ try{ return datos(); }catch(e){ return null; } };
+window.xlVer=function(v){ XS.ver=v; pinta(); };
+window.xlReclamar=function(){ try{ var t=textoReclamo(ULT); if(navigator.share) navigator.share({title:'Diferencias con el cómputo', text:t}).catch(function(){}); else xlCopiar(); }catch(e){} };
+window.xlCopiar=function(){ try{ var t=textoReclamo(ULT); (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){ if(typeof toast==='function') toast('📋 Texto copiado'); }).catch(function(){ prompt('Copia el texto:', t); }); }catch(e){} };
+window.xlDia=function(k){ try{ var d=null; (ULT&&ULT.dias||[]).forEach(function(x){ if(x.k===k) d=x; }); if(!d) return; var c=d.c, f=new Date(+k.slice(0,4),+k.slice(5,7)-1,d.dd);
+  var lado=function(cl,tit,tr,he,htdl,no,hp,jt){ return '<div><div class="xk '+cl+'">'+tit+'</div><div class="r"><span>Tren</span><b>'+(tr?esc('#'+nums(tr).join(' / #')):'—')+'</b></div><div class="r"><span>Efectivas</span><b>'+hm(he)+'</b></div><div class="r"><span>Presencia</span><b>'+hm(hp)+'</b></div><div class="r"><span>HTDL</span><b>'+hm(htdl)+'</b></div><div class="r"><span>Nocturnidad</span><b>'+hm(no)+'</b></div><div class="r"><span>Plus JT</span><b>'+(jt?'Sí':'No')+'</b></div></div>'; };
+  var h='<div class="xov-in"><div class="xh" style="font-size:15px">'+DSL[f.getDay()]+' '+d.dd+' de '+MESL[ULT.m-1]+' <small>'+esc(d.tipo)+'</small></div><div class="xcmp">'+
+    lado('e','📄 EMPRESA',c.trenExcel,c.HEExcel,c.HTDLExcel,c.NoctExcel,c.HPExcel,c.JTExcel)+lado('a','📱 TÚ',c.trenApp,c.HEApp,c.HTDLApp,c.NoctApp,c.HPApp,c.JTApp)+'</div>'+
+    (d.mal?'<div class="xwhy">'+d.difs.map(function(x){ return (x.dif<0?'❌ <b>Faltan ':'⚠️ <b>Te ponen de más ')+(x.dia?'1 día':(Math.abs(x.dif)>=60?hm(Math.abs(x.dif)):Math.round(Math.abs(x.dif))+' min'))+' de '+x.c.toLowerCase()+'.</b>'; }).join('<br>')+'<br>'+d.porque.join('<br>')+(d.eur>0.5?'<br>💶 Aproximadamente <b class="am">'+eur(d.eur)+'</b>.':'')+'</div>':'<div class="xwhy ok">✅ Este día cuadra.</div>')+
+    '<button class="xbtn" onclick="xlCerrar();_nominaIrAFecha(\''+k+'\')">📅 Ir a este día en el calendario</button><button class="xbtn" onclick="xlCerrar()">Cerrar</button></div>';
+  var o=document.getElementById('xl-ov'); if(!o){ o=document.createElement('div'); o.id='xl-ov'; o.onclick=function(e){ if(e.target===o) xlCerrar(); }; document.body.appendChild(o); } o.innerHTML=h; o.style.display='flex'; }catch(e){} };
+window.xlCerrar=function(){ var o=document.getElementById('xl-ov'); if(o) o.style.display='none'; };
+
+function pinta(){ try{ var panel=document.getElementById('computo-excel-panel'); if(!panel||panel.style.display==='none') return;
+  var R=datos(); if(!R) return; ULT=R;
+  var vieja=panel.querySelector('.cs-box'); var caja=document.getElementById('xl-nuevo');
+  if(!caja){ caja=document.createElement('div'); caja.id='xl-nuevo'; panel.insertBefore(caja, panel.firstChild); }
+  caja.innerHTML=vista(R);
+  if(vieja && !vieja.parentNode.classList.contains('xl-vieja')){ var det=document.createElement('details'); det.className='xl-vieja'; det.innerHTML='<summary>📊 Ver la tabla completa (filtros y descargas)</summary>'; vieja.parentNode.insertBefore(det,vieja); det.appendChild(vieja); }
+  }catch(e){ try{ console.error(e); }catch(x){} } }
+var _xlR=window.renderComparativaComputoExcel; if(typeof _xlR==='function') window.renderComparativaComputoExcel=function(){ var r=_xlR.apply(this,arguments); pinta(); return r; };
+
+var s=document.createElement('style'); s.textContent=
+ '#xl-nuevo{color:var(--tx,#E5E7EB)}#xl-nuevo .xb{background:var(--s1,#0D1B2E);border:1px solid var(--div,#1E3350);border-radius:16px;padding:12px;margin-bottom:10px}'+
+ '#xl-nuevo .xk,#xl-ov .xk{font-size:10.5px;font-weight:900;letter-spacing:.4px;color:var(--tx3,#94A3B8)}#xl-ov .xk.e{color:#FBBF24}#xl-ov .xk.a{color:#4ADE80}'+
+ '#xl-nuevo .xtop{display:flex;align-items:center;gap:12px;margin-top:10px}#xl-nuevo .ring{width:70px;height:70px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center}'+
+ '#xl-nuevo .ring b{width:54px;height:54px;border-radius:50%;background:var(--s1,#0D1B2E);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900}#xl-nuevo .xtop>div>b{display:block;font-size:15px}#xl-nuevo .xtop span{font-size:11.5px;color:var(--tx3,#94A3B8)}'+
+ '#xl-nuevo .xm{margin-top:10px;border-radius:12px;padding:9px 11px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.35);font-size:12px;line-height:1.4}#xl-nuevo .xm b{color:#FBBF24;font-size:17px;display:block}#xl-nuevo .xm.n{background:rgba(59,130,246,.1);border-color:rgba(59,130,246,.35)}#xl-nuevo .xm.n b{color:#93C5FD}'+
+ '#xl-nuevo .xh,#xl-ov .xh{font-size:13px;font-weight:900;margin:0 2px 8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}#xl-nuevo .xh small,#xl-ov .xh small{color:var(--tx3,#94A3B8);font-weight:600;font-size:11px}'+
+ '#xl-nuevo .xt{width:100%;border-collapse:collapse;font-size:12px}#xl-nuevo .xt td,#xl-nuevo .xt th{padding:7px 3px;border-bottom:1px solid var(--div,#1E3350);text-align:right}#xl-nuevo .xt th{color:var(--tx3,#94A3B8);font-size:10.5px}#xl-nuevo .xt td:first-child,#xl-nuevo .xt th:first-child{text-align:left}'+
+ '#xl-nuevo .ok,#xl-ov .ok{color:#4ADE80;font-weight:900}#xl-nuevo .ko{color:#F87171;font-weight:900}#xl-nuevo .am,#xl-ov .am{color:#FBBF24;font-weight:900}#xl-nuevo .xn{font-size:11px;color:var(--tx3,#94A3B8);margin-top:6px;line-height:1.4}'+
+ '#xl-nuevo .xc{display:inline-block;border-radius:8px;padding:2px 7px;font-weight:800;font-size:10.5px;margin:3px 4px 0 0}#xl-nuevo .xc.r{background:rgba(239,68,68,.16);color:#FCA5A5}#xl-nuevo .xc.a{background:rgba(245,158,11,.16);color:#FCD34D}#xl-nuevo .xc.g{background:rgba(148,163,184,.14);color:#CBD5E1}'+
+ '#xl-nuevo .xseg{display:flex;background:rgba(0,0,0,.25);border-radius:11px;padding:3px;margin-bottom:8px}#xl-nuevo .xseg span{flex:1;text-align:center;padding:7px 3px;border-radius:9px;font-size:11.5px;font-weight:800;color:var(--tx3,#94A3B8);cursor:pointer}#xl-nuevo .xseg .on{background:rgba(255,255,255,.1);color:var(--tx,#fff)}'+
+ '#xl-nuevo .xd{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--div,#1E3350);cursor:pointer}#xl-nuevo .xd:last-child{border:0}#xl-nuevo .xd .f{width:36px;flex:none;text-align:center}#xl-nuevo .xd .f b{display:block;font-size:16px}#xl-nuevo .xd .f small{font-size:10px;color:var(--tx3,#94A3B8)}'+
+ '#xl-nuevo .xd .x{flex:1;min-width:0;font-size:12px}#xl-nuevo .xd .l1{font-weight:800}#xl-nuevo .why{color:var(--tx2,#CBD5E1);font-size:11.5px;margin-top:4px;line-height:1.38}#xl-nuevo .why.ok{color:#86EFAC;font-weight:700}'+
+ '#xl-nuevo .st{width:7px;flex:none;border-radius:4px}#xl-nuevo .st.g{background:#22C55E}#xl-nuevo .st.r{background:#EF4444}#xl-nuevo .st.a{background:#F59E0B}'+
+ '#xl-nuevo .xpre{white-space:pre-wrap;background:rgba(0,0,0,.25);border-radius:12px;padding:10px;font:11.5px/1.5 ui-monospace,Menlo,monospace;color:var(--tx2,#CBD5E1);margin:8px 0 4px}'+
+ '.xbtn{display:block;width:100%;border:1px solid #334155;background:none;color:var(--tx2,#CBD5E1);border-radius:13px;padding:11px;font:900 13.5px Inter,sans-serif;margin-top:8px;cursor:pointer}.xbtn.p{background:#7C3AED;border-color:#7C3AED;color:#fff}'+
+ '.xl-vieja{margin-top:4px}.xl-vieja>summary{cursor:pointer;font-size:12px;font-weight:800;color:var(--tx3,#94A3B8);padding:8px 4px}'+
+ '#xl-ov{display:none;position:fixed;inset:0;z-index:10002;background:rgba(0,0,0,.6);align-items:flex-end;justify-content:center}#xl-ov .xov-in{width:100%;max-width:520px;max-height:88vh;overflow:auto;background:#0D1B2E;color:#E5E7EB;border-radius:20px 20px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}'+
+ '#xl-ov .xcmp{display:grid;grid-template-columns:1fr 1fr;gap:7px}#xl-ov .xcmp>div{background:rgba(0,0,0,.25);border-radius:12px;padding:9px}#xl-ov .r{display:flex;justify-content:space-between;font-size:12px;padding:3px 0;gap:6px}'+
+ '#xl-ov .xwhy{margin-top:9px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);border-radius:12px;padding:9px 11px;font-size:12px;line-height:1.5}#xl-ov .xwhy.ok{background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.3)}';
+document.head.appendChild(s);
+})();
+</script>
+
+<script>
+/* ═══ NUEVO — Descargar la comparación con el Excel real en Excel o en PDF (pedido por Alex) ═══
+   Empresa y tú lado a lado, día a día, con el resumen y lo que falta. En el móvil, el archivo
+   sale en la hoja de «Guardar o compartir» (native-bridge ya recoge las descargas). Solo lee. */
+(function(){
+if(window.__xlBaja) return; window.__xlBaja=true;
+function p2(n){ return (n<10?'0':'')+n; }
+function hm(min){ var neg=min<0; min=Math.abs(Math.round(min||0)); return (neg?'-':'')+Math.floor(min/60)+':'+p2(min%60); }
+function nums(s){ return String(s||'').split(/[^0-9]+/).map(function(x){ return x.replace(/^0+/,''); }).filter(Boolean); }
+function limpio(s){ return String(s==null?'':s).replace(/<[^>]+>/g,'').replace(/→/g,'->').replace(/[−–]/g,'-').replace(/′/g,"'").replace(/≈/g,'aprox.').replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F\u2B50\u23F1\u23F0]/gu,'').replace(/\s+/g,' ').trim(); }
+var MESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'], DS=['dom','lun','mar','mié','jue','vie','sáb'];
+function R(){ return window.xlDatosComparacion&&window.xlDatosComparacion(); }
+function nombre(r,ext){ return 'Comparacion_computo_'+MESL[r.m-1]+'_'+r.y+'.'+ext; }
+function bajar(blob, name){ var u=URL.createObjectURL(blob), a=document.createElement('a'); a.href=u; a.download=name; document.body.appendChild(a); a.click(); setTimeout(function(){ a.remove(); URL.revokeObjectURL(u); },4000); }
+function filasDias(r){ return r.dias.map(function(d){ var c=d.c, f=new Date(r.y,r.m-1,d.dd);
+  return {'Fecha':p2(d.dd)+'/'+p2(r.m)+'/'+r.y, 'Día':DS[f.getDay()], 'Tipo':d.tipo||'', 'Tren empresa':nums(c.trenExcel).join(' / '), 'Tren tú':nums(c.trenApp).join(' / '),
+    'Efectivas empresa':hm(c.HEExcel), 'Efectivas tú':hm(c.HEApp), 'Dif. efectivas':hm((c.HEExcel||0)-(c.HEApp||0)),
+    'Presencia empresa':hm(c.HPExcel), 'Presencia tú':hm(c.HPApp), 'Dif. presencia':hm((c.HPExcel||0)-(c.HPApp||0)),
+    'HTDL empresa':hm(c.HTDLExcel), 'HTDL tú':hm(c.HTDLApp), 'Dif. HTDL':hm((c.HTDLExcel||0)-(c.HTDLApp||0)),
+    'Noct. empresa':hm(c.NoctExcel), 'Noct. tú':hm(c.NoctApp), 'Dif. noct.':hm((c.NoctExcel||0)-(c.NoctApp||0)),
+    'Plus JT empresa':c.JTExcel?'Sí':'No', 'Plus JT tú':c.JTApp?'Sí':'No', 'Cuadra':d.mal?'NO':'Sí', 'Por qué':d.mal?limpio(d.porque.join(' · ')):'', '€ aprox.':d.eur>0.5?Math.round(d.eur*100)/100:'' }; }); }
+function filasResumen(r){ var t=r.tot, f=function(l,e,a,dia){ var nd=function(n){ return n+(Math.abs(n)===1?' día':' días'); }; return {'Concepto':l, 'Empresa':dia?nd(e):hm(e), 'Tú':dia?nd(a):hm(a), 'Diferencia (empresa - tú)':dia?nd(e-a):hm(e-a), 'Cuadra':(dia?e===a:Math.abs(e-a)<=1)?'Sí':'NO'}; };
+  return [f('Horas efectivas',t.HE.e,t.HE.a),f('Horas presencia',t.HP.e,t.HP.a),f('Nocturnidad',t.Noct.e,t.Noct.a),f('HTDL',t.HTDL.e,t.HTDL.a),f('Rebase',r.reb.e,r.reb.a),f('Plus traslación',r.tra.e,r.tra.a),f('Plus JT',t.JT.e,t.JT.a,true)]; }
+
+window.xlBajarExcel=function(){ try{ var r=R(); if(!r) return;
+  if(typeof XLSX==='undefined'){ alert('No se pudo cargar el creador de Excel. Comprueba tu conexión e inténtalo de nuevo.'); return; }
+  var wb=XLSX.utils.book_new(), cab=[{'Comparación':'Cómputo de la empresa vs. TrenTurnos · '+MESL[r.m-1]+' '+r.y},{'Comparación':(r.total-r.mal)+' de '+r.total+' días cuadran'},{'Comparación':r.euros>=1?'Aprox. '+(Math.round(r.euros*100)/100).toFixed(2).replace('.',',')+' € a tu favor (bruto)':''}];
+  var ws=XLSX.utils.json_to_sheet(filasResumen(r)); XLSX.utils.sheet_add_json(ws,cab,{origin:'G1'}); ws['!cols']=[{wch:18},{wch:11},{wch:11},{wch:24},{wch:8},{wch:2},{wch:52}]; XLSX.utils.book_append_sheet(wb,ws,'Resumen');
+  var fd=filasDias(r); var w2=XLSX.utils.json_to_sheet(fd); w2['!cols']=Object.keys(fd[0]||{}).map(function(k){ return {wch:k==='Por qué'?70:Math.max(9,k.length+1)}; }); XLSX.utils.book_append_sheet(wb,w2,'Día a día');
+  var nc=fd.filter(function(x){ return x['Cuadra']==='NO'; }); if(nc.length){ var w3=XLSX.utils.json_to_sheet(nc); w3['!cols']=w2['!cols']; XLSX.utils.book_append_sheet(wb,w3,'No cuadran'); }
+  if(r.faltan.length){ var w4=XLSX.utils.json_to_sheet(r.faltan.map(function(f){ return {'Fecha':p2(f.dd)+'/'+p2(r.m)+'/'+r.y, 'Qué pasa':'Tienes turno en la app y el cómputo no trae este día'}; })); w4['!cols']=[{wch:12},{wch:55}]; XLSX.utils.book_append_sheet(wb,w4,'Faltan en el cómputo'); }
+  var out=XLSX.write(wb,{bookType:'xlsx',type:'array'}); bajar(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), nombre(r,'xlsx')); }catch(e){ try{ console.error(e); }catch(x){} alert('No se pudo crear el Excel.'); } };
+
+// PDF propio (sin librerías): texto con Helvetica, A4 apaisado, varias páginas si hace falta
+function pdf(paginas){ var W=842, H=595, objs=[], enc=function(s){ var o=''; s=String(s); for(var i=0;i<s.length;i++){ var c=s.charCodeAt(i); if(c===8364) o+='\x80'; else if(c<256) o+=s[i]; else o+='?'; } return o; };
+  var esc=function(s){ return enc(s).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)'); };
+  var kids=[]; objs[1]='<< /Type /Catalog /Pages 2 0 R >>'; objs[3]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'; objs[4]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+  paginas.forEach(function(ops){ var st=ops.map(function(o){ if(o.r) return (o.col||'0.93 0.95 0.98')+' rg '+o.x+' '+(H-o.y-o.h)+' '+o.w+' '+o.h+' re f';
+      return (o.col||'0 0 0')+' rg BT /'+(o.b?'F2':'F1')+' '+(o.s||9)+' Tf '+o.x+' '+(H-o.y)+' Td ('+esc(o.t)+') Tj ET'; }).join('\n');
+    var ci=objs.length, pi=ci+1; objs[ci]='<< /Length '+enc(st).length+' >>\nstream\n'+enc(st)+'\nendstream'; objs[pi]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Contents '+ci+' 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>'; kids.push(pi+' 0 R'); });
+  objs[2]='<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+kids.length+' >>';
+  var out='%PDF-1.4\n', off=[]; for(var i=1;i<objs.length;i++){ off[i]=out.length; out+=i+' 0 obj\n'+objs[i]+'\nendobj\n'; }
+  var x=out.length; out+='xref\n0 '+objs.length+'\n0000000000 65535 f \n'; for(i=1;i<objs.length;i++) out+=String(off[i]).padStart(10,'0')+' 00000 n \n';
+  out+='trailer\n<< /Size '+objs.length+' /Root 1 0 R >>\nstartxref\n'+x+'\n%%EOF'; var b=new Uint8Array(out.length); for(i=0;i<out.length;i++) b[i]=out.charCodeAt(i)&255; return new Blob([b],{type:'application/pdf'}); }
+window.xlBajarPDF=function(){ try{ var r=R(); if(!r) return; var pags=[], ops=[], y=0, ROJO='0.8 0.1 0.1', GRIS='0.4 0.45 0.5', VERDE='0.1 0.55 0.25';
+  var nueva=function(){ ops=[]; pags.push(ops); y=40; ops.push({t:'Comparación con el cómputo de la empresa · '+MESL[r.m-1]+' '+r.y,x:40,y:y,s:14,b:1}); ops.push({t:'TrenTurnos · página '+pags.length,x:700,y:y,s:8,col:GRIS}); y+=22; };
+  var txt=function(t,x,o){ o=o||{}; ops.push({t:t,x:x,y:y,s:o.s||9,b:o.b,col:o.col}); };
+  nueva();
+  txt((r.total-r.mal)+' de '+r.total+' días cuadran'+(r.euros>=1?' · Aprox. '+(Math.round(r.euros*100)/100).toFixed(2).replace('.',',')+' € a tu favor (bruto, aproximado)':''),40,{s:11,b:1,col:r.mal?ROJO:VERDE}); y+=20;
+  txt('Concepto',40,{b:1}); txt('Empresa',200,{b:1}); txt('Tú',270,{b:1}); txt('Diferencia',330,{b:1}); y+=4; ops.push({r:1,x:38,y:y,w:360,h:1,col:'0.7 0.7 0.7'}); y+=12;
+  filasResumen(r).forEach(function(f){ txt(f['Concepto'],40); txt(f['Empresa'],200); txt(f['Tú'],270); txt(f['Cuadra']==='Sí'?'OK':f['Diferencia (empresa - tú)'],330,{col:f['Cuadra']==='Sí'?VERDE:ROJO,b:f['Cuadra']!=='Sí'}); y+=13; });
+  y+=10; txt('Día a día (horas h:mm · E = empresa · T = tú)',40,{s:11,b:1}); y+=16;
+  var C=[[40,'Fecha'],[84,'Tren E'],[134,'Tren T'],[184,'Tipo'],[268,'Efect. E'],[312,'Efect. T'],[356,'Pres. E'],[396,'Pres. T'],[436,'HTDL E'],[476,'HTDL T'],[516,'Noct. E'],[556,'Noct. T'],[596,'JT E/T'],[636,'Por qué']];
+  var cab=function(){ ops.push({r:1,x:38,y:y-9,w:766,h:13}); C.forEach(function(c){ txt(c[1],c[0],{b:1,s:8}); }); y+=14; }; cab();
+  filasDias(r).forEach(function(f){ var pq=f['Por qué']||'', lin=[]; while(pq.length>44){ var cut=pq.lastIndexOf(' ',44); if(cut<20) cut=44; lin.push(pq.slice(0,cut)); pq=pq.slice(cut+1); } if(pq) lin.push(pq);
+    var alto=Math.max(1,lin.length)*10+3; if(y+alto>560){ nueva(); cab(); }
+    var col=f['Cuadra']==='NO'?ROJO:'0 0 0';
+    [[40,f['Fecha'].slice(0,5)+' '+f['Día']],[84,f['Tren empresa']],[134,f['Tren tú']],[184,String(f['Tipo']).slice(0,16)],[268,f['Efectivas empresa']],[312,f['Efectivas tú']],[356,f['Presencia empresa']],[396,f['Presencia tú']],[436,f['HTDL empresa']],[476,f['HTDL tú']],[516,f['Noct. empresa']],[556,f['Noct. tú']],[596,(f['Plus JT empresa']==='Sí'?'Sí':'No')+'/'+(f['Plus JT tú']==='Sí'?'Sí':'No')]].forEach(function(c){ txt(c[1],c[0],{s:8,col:col}); });
+    if(lin.length) lin.forEach(function(l,i){ ops.push({t:l,x:636,y:y+i*10,s:7.5,col:ROJO}); }); else txt('OK',636,{s:8,col:VERDE});
+    y+=alto; });
+  if(r.faltan.length){ if(y>520) nueva(); y+=8; txt('Días que tienes en la app y el cómputo no trae:',40,{b:1}); y+=13; r.faltan.forEach(function(f){ if(y>560) nueva(); txt('· '+p2(f.dd)+'/'+p2(r.m)+'/'+r.y,48); y+=12; }); }
+  y+=10; if(y>560) nueva(); txt('Comparado con lo apuntado en TrenTurnos. Importes aproximados, en bruto.',40,{s:7.5,col:GRIS});
+  bajar(pdf(pags), nombre(r,'pdf')); }catch(e){ try{ console.error(e); }catch(x){} alert('No se pudo crear el PDF.'); } };
+})();
+</script>
+
 </body>
 </html>
