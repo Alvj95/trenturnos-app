@@ -42572,6 +42572,8 @@ var H=[
 ['Sevilla',['sevilla','santa justa'],'Hotel Silken Al-Andalus Palace','Avenida de la Palmera s/n, 41012 Sevilla','954 298 858','reservas1.alandalus@hoteles-silken.com',5300,true],
 ['Valencia',['valencia','sorolla'],'Hotel Silken Puerta de Valencia','Av. Cardenal Benlloch 28, 46021 Valencia','963 936 395','subdireccion.puertavalencia@hoteles-silken.com',2900,true],
 ['Vigo',['vigo','urzaiz'],'Hesperia Vigo','Av. La Florida 60, 36210 Vigo (Pontevedra)','986 296 600','',4100,true]];
+// Regla (confirmada por Alex): tienen transfer los hoteles a más de 1 km de la estación.
+H.forEach(function(h){ if(h[6]>1000) h[7]=true; });
 window.AGT_HOTELES=H;
 var MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'], DSEM=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 function N(s){ return ' '+agtNorm(s)+' '; }
@@ -42588,7 +42590,7 @@ function ficha(h, foco){
     +'<div class="agt-txt">📍 '+E(h[3])+'</div>'
     +'<div class="agt-txt">📞 <a href="tel:'+E(tel)+'" style="color:#93C5FD;font-weight:800">'+E(h[4])+'</a></div>'
     +(h[5]?'<div class="agt-txt">✉️ <a href="mailto:'+E(h[5])+'" style="color:#93C5FD">'+E(h[5])+'</a></div>':'')
-    +'<div class="agt-txt"'+(foco==='dist'?' style="font-weight:800"':'')+'>'+(h[7]?'🚐 A '+dist(h[6])+' de la estación · <b style="color:#FBBF24">con transfer</b>':'🚶 A '+dist(h[6])+' de la estación')+'</div>'
+    +'<div class="agt-txt"'+(foco==='dist'?' style="font-weight:800"':'')+'>'+(h[7]?'🚐 A '+dist(h[6])+' de la estación · <b style="color:#FBBF24">con transfer</b> (más de 1 km)':'🚶 A '+dist(h[6])+' de la estación')+'</div>'
     +(h[8]?'<div class="agt-txt">⏰ '+E(h[8])+'</div>':'')
     +'<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button onclick="agtMapa(\''+q+'\',\'ver\')" style="flex:1 1 45%;border:0;border-radius:12px;padding:10px;background:#2563EB;color:#fff;font-weight:800">🗺️ Abrir en el mapa</button><button onclick="agtMapa(\''+q+'\',\'ir\')" style="flex:1 1 45%;border:0;border-radius:12px;padding:10px;background:#16A34A;color:#fff;font-weight:800">🧭 Cómo llegar</button>'
     +'<button onclick="agtMapa(\''+q+'\',\'waze\')" style="flex:1 1 45%;border:1px solid #334155;border-radius:12px;padding:8px;background:none;color:inherit;font-weight:800">Waze</button>'+(/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)?'<button onclick="agtMapa(\''+q+'\',\'apple\')" style="flex:1 1 45%;border:1px solid #334155;border-radius:12px;padding:8px;background:none;color:inherit;font-weight:800">Apple Maps</button>':'')+'</div></div>'; }
@@ -42633,7 +42635,7 @@ function responder(texto, ctx){
   var cs=ciudades(T);
   if(/ (transfer|transfers) /.test(T) && !cs.length && / (que|cuales|donde|hay|lista|tienen) /.test(T)){
     var tr=H.filter(function(h){ return h[7]; });
-    return R('Según la lista, hay <b>transfer</b> en '+tr.length+' hoteles 🚐'+tr.map(function(h){ return '<div class="agt-txt">· <b>'+E(h[0])+'</b>: '+E(h[2])+' ('+dist(h[6])+')'+(h[8]?' · '+E(h[8]):'')+'</div>'; }).join('')+PIE); }
+    return R('Hay <b>transfer</b> en los hoteles que están a <b>más de 1 km</b> de la estación: '+tr.length+' 🚐'+tr.map(function(h){ return '<div class="agt-txt">· <b>'+E(h[0])+'</b>: '+E(h[2])+' ('+dist(h[6])+')'+(h[8]?' · '+E(h[8]):'')+'</div>'; }).join('')+PIE); }
   // Lista completa
   if(/ (lista|todos los hoteles|que hoteles|cuales son los hoteles|hoteles de contrato) /.test(T) && !cs.length)
     return R('Hoteles de contrato ('+H.length+'). Pregúntame por una ciudad y te doy su dirección, teléfono y distancia 🏨<div class="agt-txt" style="margin-top:6px">'+H.map(function(h){ return E(h[0]); }).join(' · ')+'</div>'+PIE, ['¿Qué hotel hay en Vigo?','¿Qué hoteles tienen transfer?']);
