@@ -41411,9 +41411,10 @@ var CIU=[['madrid','Madrid',-3.69,40.41],['barcelona|sants','Barcelona',2.14,41.
  ['requena','Requena',-1.10,39.49],['tortosa','Tortosa',0.52,40.81],['lyon','Lyon',4.86,45.76],['marsella|marseille','Marsella',5.38,43.30],['montpellier','Montpellier',3.88,43.60],['perpignan|perpinan','Perpiñán',2.88,42.70],
  ['narbonne|narbona','Narbona',3.00,43.18],['avignon|avinon','Aviñón',4.79,43.92],['nimes','Nîmes',4.36,43.83],['toulouse|tolosa','Toulouse',1.44,43.60],['paris','París',2.35,48.85],['lisboa','Lisboa',-9.14,38.71],['porto|oporto','Oporto',-8.61,41.15]];
 CIU.forEach(function(c){ c[0]=new RegExp('(^| )('+c[0]+')( |$)'); });
-function ciudad(est){ var s=n0(est); if(!s) return null; for(var i=0;i<CIU.length;i++) if(CIU[i][0].test(s)) return {n:CIU[i][1], lon:CIU[i][2], lat:CIU[i][3]};
+var FR={'Lyon':1,'Marsella':1,'Montpellier':1,'Perpiñán':1,'Narbona':1,'Aviñón':1,'Nîmes':1,'Toulouse':1,'París':1}, PTG={'Lisboa':1,'Oporto':1};
+function ciudad(est){ var s=n0(est); if(!s) return null; for(var i=0;i<CIU.length;i++) if(CIU[i][0].test(s)) return {n:CIU[i][1], lon:CIU[i][2], lat:CIU[i][3], pais:FR[CIU[i][1]]?'fr':PTG[CIU[i][1]]?'pt':'es'};
   return {n:String(est).split(/[-\/(]/)[0].trim(), lon:null, lat:null}; }
-function enMapa(d){ return d&&d.lon!=null&&d.lon>=-9.8&&d.lon<=4.4&&d.lat>=35.8&&d.lat<=44.0; }
+function enMapa(d){ return !!(d&&d.lon!=null); }
 function km(a,b){ if(!a||!b||a.lon==null||b.lon==null) return 0; var R=6371, r=Math.PI/180, dl=(b.lat-a.lat)*r, dn=(b.lon-a.lon)*r, x=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)*Math.sin(dn/2);
   return 2*R*Math.asin(Math.sqrt(x))*1.2; } // ×1,2: por las vías no se va en línea recta
 var MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
@@ -41424,13 +41425,13 @@ function r2(x){ return Math.round((x||0)*100)/100; }
 /* ── Los datos del año ── */
 function datos(anio){
   var T=window.TV||{}, pre=anio+'-', ks=Object.keys(T).filter(function(k){ return k.indexOf(pre)===0; }).sort();
-  var D={anio:anio, dias:0, viajes:0, pern:0, madr:0, libres:0, km:0, horas:0, hHTDL:0, eur:{htdl:0,noc:0,art:0,plus:0}, meses:[], dest:{}, trenes:{}, orden:[]};
+  var D={anio:anio, fr:0, ptg:0, dias:0, viajes:0, pern:0, madr:0, libres:0, km:0, horas:0, hHTDL:0, eur:{htdl:0,noc:0,art:0,plus:0}, meses:[], dest:{}, trenes:{}, orden:[]};
   var cuentaBase={};
   ks.forEach(function(k){ var t=T[k]; if(t&&TRAB[t.tipo]&&t.sal){ var c=ciudad(t.sal); if(c) cuentaBase[c.n]=(cuentaBase[c.n]||0)+1; } });
   var baseC=ciudad(AJ&&AJ.base)||null; if(!baseC||baseC.lon==null){ var mb=Object.keys(cuentaBase).sort(function(a,b){ return cuentaBase[b]-cuentaBase[a]; })[0]; if(mb) baseC=ciudad(mb); }
   D.base=baseC;
   function tramo(sal,lle,k){ var a=ciudad(sal), b=ciudad(lle); if(!b) return; D.viajes++; D.km+=km(a,b);
-    if(baseC&&b.n!==baseC.n){ var d=D.dest[b.n]||(D.dest[b.n]={n:b.n, lon:b.lon, lat:b.lat, v:0, noches:0, mes:+k.slice(5,7)}); d.v++; if(D.orden.indexOf(b.n)<0) D.orden.push(b.n); } }
+    if(baseC&&b.n!==baseC.n){ var d=D.dest[b.n]||(D.dest[b.n]={n:b.n, lon:b.lon, lat:b.lat, pais:b.pais, v:0, noches:0, mes:+k.slice(5,7)}); d.v++; if(b.pais==='fr') D.fr++; else if(b.pais==='pt') D.ptg++; if(D.orden.indexOf(b.n)<0) D.orden.push(b.n); } }
   ks.forEach(function(k){ var t=T[k]; if(!t) return;
     if(TRAB[t.tipo]){ D.dias++;
       if(t.tipo!=='pernocta3-intermedio'){ if(t.sal&&t.lle) tramo(t.sal,t.lle,k); if(t.sal2&&t.lle2) tramo(t.sal2,t.lle2,k); }
@@ -41463,15 +41464,17 @@ var ES=[[-9.30,42.92],[-9.21,43.17],[-8.95,43.30],[-8.40,43.38],[-8.25,43.55],[-
 var PT=[[-8.87,41.87],[-8.20,42.05],[-7.90,41.87],[-7.20,41.88],[-6.55,41.95],[-6.20,41.60],[-6.55,41.25],[-6.90,41.00],[-6.80,40.35],[-6.88,40.05],[-7.00,39.67],[-7.50,39.60],[-7.05,39.00],[-7.30,38.60],[-6.95,38.20],[-7.25,37.95],
  [-7.50,37.55],[-7.40,37.18],[-8.00,37.00],[-8.90,37.05],[-8.80,37.95],[-8.80,38.15],[-9.15,38.42],[-9.50,38.78],[-9.40,39.37],[-8.95,40.15],[-8.65,41.15],[-8.78,41.30]];
 var ISL=[[[2.35,39.58],[2.95,39.95],[3.45,39.75],[3.25,39.35],[2.75,39.38]],[[3.80,40.00],[4.30,39.88],[4.25,39.80],[3.85,39.92]],[[1.25,38.95],[1.55,39.10],[1.62,38.95],[1.40,38.85]]];
+var FRA=[[-1.79,43.38],[-1.45,44.40],[-1.20,45.70],[-2.20,47.10],[-4.70,47.90],[-4.50,48.60],[-1.60,48.70],[-1.30,49.70],[0.20,49.70],[1.60,50.90],[2.55,51.10],[4.20,49.95],[6.20,49.50],[8.20,49.00],[7.60,47.60],[6.90,47.40],[6.00,46.20],[7.00,45.90],[6.80,45.00],[7.60,43.80],[6.60,43.10],[5.00,43.35],[4.20,43.50],[3.20,43.20],[3.17,42.43],[2.45,42.40],[1.78,42.48],[1.45,42.60],[0.70,42.86],[0.00,42.70],[-0.75,42.95],[-1.45,43.05]];
 var MW=400, MH=320, L0=-9.8, L1=4.0, A0=35.8, A1=44.0, KX=Math.cos(40*Math.PI/180);
+function encuadre(D){ L0=-9.8; L1=4.0; A0=35.8; A1=44.0; try{ (D.top||[]).concat([D.base]).forEach(function(d){ if(!d||d.lon==null) return; L0=Math.min(L0,d.lon-0.7); L1=Math.max(L1,d.lon+0.9); A0=Math.min(A0,d.lat-0.5); A1=Math.max(A1,d.lat+0.6); }); }catch(e){} }
 function XY(lon,lat){ var w=(L1-L0)*KX, h=A1-A0, s=Math.min(MW/w, MH/h), ox=(MW-w*s)/2, oy=(MH-h*s)/2;
-  var x=ox+(Math.max(L0,Math.min(L1,lon))-L0)*KX*s, y=oy+(A1-Math.max(A0,Math.min(A1,lat)))*s; return [x,y]; }
+  var x=ox+(lon-L0)*KX*s, y=oy+(A1-lat)*s; return [x,y]; }
 function pts(L){ return L.map(function(p){ var q=XY(p[0],p[1]); return q[0].toFixed(1)+','+q[1].toFixed(1); }).join(' '); }
 function curva(a,b){ var p=XY(a.lon,a.lat), q=XY(b.lon,b.lat), mx=(p[0]+q[0])/2, my=(p[1]+q[1])/2, dx=q[0]-p[0], dy=q[1]-p[1];
   return 'M'+p[0].toFixed(1)+','+p[1].toFixed(1)+' Q'+(mx-dy*0.12).toFixed(1)+','+(my+dx*0.12).toFixed(1)+' '+q[0].toFixed(1)+','+q[1].toFixed(1); }
 function mapa(D, id, activo){
   var B=D.base, L=D.top.filter(enMapa), mx=L.length?L[0].v:1;
-  var h='<svg id="'+id+'" class="ma-mapa" viewBox="0 0 '+MW+' '+MH+'"><polygon class="pt" points="'+pts(PT)+'"/><polygon class="es" points="'+pts(ES)+'"/>'+ISL.map(function(i){ return '<polygon class="es" points="'+pts(i)+'"/>'; }).join('');
+  encuadre(D); var h='<svg id="'+id+'" class="ma-mapa" viewBox="0 0 '+MW+' '+MH+'" style="overflow:hidden"><polygon class="pt" points="'+pts(FRA)+'"/><polygon class="pt" points="'+pts(PT)+'"/><polygon class="es" points="'+pts(ES)+'"/>'+ISL.map(function(i){ return '<polygon class="es" points="'+pts(i)+'"/>'; }).join('');
   if(B&&B.lon!=null){
     L.forEach(function(d){ var w=1.4+5*d.v/mx; h+='<path id="'+id+'-r-'+n0(d.n).replace(/ /g,'_')+'" class="ru'+(d.n===activo?' on':'')+'" stroke-width="'+w.toFixed(1)+'" d="'+curva(B,d)+'"/>'; });
     L.forEach(function(d){ var p=XY(d.lon,d.lat), on=d.n===activo, der=p[0]>MW*0.72;
@@ -41516,10 +41519,23 @@ function tarjetas(D){ var c=[], ch=function(l){ return '<div class="ma-ch">'+l.f
   if(D.top[0]) c.push('<div class="k">TU DESTINO FAVORITO</div><div class="gg" style="font-size:54px">📍 '+limpia(D.top[0].n)+'</div><div class="gs">'+D.top[0].v+' veces'+(D.top[0].noches?' · '+D.top[0].noches+' noche'+(D.top[0].noches===1?'':'s')+' allí':'')+'</div>'+
     (D.top[1]?'<div class="ma-rk">'+D.top.slice(1,4).map(function(d,i){ return '<div><i>'+(i+2)+'</i><span>'+limpia(d.n)+'</span><b>'+d.v+'</b></div>'; }).join('')+'</div>':''));
   if(D.mesTop) c.push('<div class="k">TU MES MÁS FUERTE</div><div class="gg" style="font-size:54px">'+MES[D.mesTop.m]+'</div><div class="gs">'+D.mesTop.h+' horas</div>'+barras(D));
+  var cu=curios(D); if(cu.length) c.push('<div class="k">TU INSIGNIA DEL AÑO</div><div class="gg" style="font-size:40px">'+insignia(D)+'</div><div class="ma-cur">'+cu.slice(0,4).map(function(x){ return '<div>'+x+'</div>'; }).join('')+'</div>');
   if(D.trenTop) c.push('<div class="k">TU TREN</div><div class="gg" style="font-size:64px">🚂 '+limpia(D.trenTop.n)+'</div><div class="gs">el que más hiciste · '+D.trenTop.v+' veces</div>'+(D.libres?'<div class="sub" style="margin-top:22px">Y también descansaste: 🏖️ '+D.libres+' días libres y vacaciones</div>':''));
   c.push('<div class="k">¡GRACIAS POR ESTE '+D.anio+'!</div><div class="gg" style="font-size:46px">Buen viaje en '+(D.anio+1)+' 🚆</div><button class="ma-big" onclick="maResumen()">Ver mi año entero ›</button>');
   return c; }
-function fuera(D){ var F=D.top.filter(function(d){ return !enMapa(d); }).map(function(d){ return limpia(d.n); }); return F.length?'🌍 Fuera del mapa: '+F.join(', '):''; }
+function fuera(D){ var t=[]; if(D.fr) t.push('🇫🇷 '+D.fr+' viaje'+(D.fr===1?'':'s')+' a Francia'); if(D.ptg) t.push('🇵🇹 '+D.ptg+' a Portugal'); return t.join(' · '); }
+function insignia(D){ var t=D.top[0];
+  if(D.fr+D.ptg>=5) return '🌍 Trotamundos sobre raíles'; if(D.madr>=40) return '🐓 Despertador humano'; if(D.pern>=30) return '🧳 Coleccionista de hoteles';
+  if(t&&t.v>=20) return '📍 '+limpia(t.n)+' ya es tu segunda casa'; if(D.horas>=1200) return '🚆 Más horas en el tren que en el sofá'; return '🚆 Pura vía'; }
+function curios(D){ var c=[], d=Math.floor(D.horas/24), t=D.top[0];
+  if(d>=1) c.push('🚆 Pasaste <b>'+d+' días enteros</b> dentro de un tren. Sin contar los retrasos 😅');
+  if(D.km>=100){ var a=D.km/40/365; c.push('🥾 Andando habrías tardado <b>'+(a>=1?(Math.round(a*10)/10).toString().replace('.',',')+' años':Math.round(D.km/40)+' días')+'</b>. Mejor en tren.'); }
+  if(D.madr) c.push('🐓 Te levantaste antes que el sol <b>'+D.madr+' veces</b>. El gallo te pide autógrafos.');
+  if(D.pern) c.push('🧳 Dormiste <b>'+D.pern+' noche'+(D.pern===1?'':'s')+'</b> fuera de casa. Tu maleta ya tiene más viajes que mucha gente.');
+  if(D.fr) c.push('🥐 <b>'+D.fr+' viaje'+(D.fr===1?'':'s')+' a Francia</b>. Ya casi pides el café en francés.');
+  if(t&&t.v>=5) c.push('👋 En '+limpia(t.n)+' ya te saludan por tu nombre ('+t.v+' visitas).');
+  if(D.madr) c.push('☕ Unos <b>'+D.madr*2+' cafés</b> solo para los madrugones.');
+  return c; }
 function barras(D){ var mx=Math.max.apply(null,D.meses)||1; return '<div class="ma-bar">'+D.meses.map(function(h,i){ return '<div class="'+(D.mesTop&&i===D.mesTop.m?'top':'')+'"><u style="height:'+Math.max(2,Math.round(h/mx*80))+'px"></u>'+MES[i][0]+'</div>'; }).join('')+'</div>'; }
 var ST={c:[], i:0};
 window.maAbrir=function(){ try{
@@ -41541,10 +41557,11 @@ window.maResumen=function(){ try{ cancelAnimationFrame(MA.raf); var D=MA.D||dato
   var cc=function(e,v,s,w){ return '<div class="c'+(w?' w':'')+'"><div class="e">'+e+'</div><b>'+v+'</b><small>'+s+'</small></div>'; };
   var h='<div class="ma-res"><div class="ma-hd"><b>🎉 Mi año '+D.anio+'</b><button onclick="maCerrar()">✕</button></div><div class="ma-gr">'+
     cc('⏱️',f0(D.horas)+' h','trabajadas · '+D.dias+' días')+cc('🚆',D.viajes,'viajes')+cc('🌙',D.pern,'pernoctas fuera')+cc('🏖️',D.libres,'días libres y vacaciones')+
-    (D.total>0?cc('💶','+'+f0(D.total)+' €','de más, estimado: '+[['HTDL',D.eur.htdl],['nocturnidad',D.eur.noc],['Art. 51/52',D.eur.art],['pluses',D.eur.plus]].filter(function(x){ return Math.round(x[1])>0; }).map(function(x){ return x[0]+' '+f0(x[1])+' €'; }).join(' · '),1):'')+'</div>';
+    (D.total>0?cc('💶','+'+f0(D.total)+' €','<b style="display:block;font-size:13px;color:#E5E7EB;margin:2px 0">Lo que has ganado de más</b>No es tu sueldo: es lo que sumaste además del salario base y las pagas. Bruto y aproximado. '+[['HTDL',D.eur.htdl],['nocturnidad',D.eur.noc],['Art. 51/52',D.eur.art],['pluses',D.eur.plus]].filter(function(x){ return Math.round(x[1])>0; }).map(function(x){ return x[0]+' '+f0(x[1])+' €'; }).join(' · '),1):'')+'</div>';
   if(enMapa(D.base)&&D.top.some(enMapa))
     h+='<div class="ma-h2">🗺️ Dónde has ido <small>≈ '+f0(D.km)+' km</small></div><div class="c ma-mc">'+mapa(D,'ma-m2')+'<div class="ma-info" id="ma-m2-info">🚆 Toca un sitio y el tren va hasta allí</div>'+(fuera(D)?'<div class="ma-info">'+fuera(D)+'</div>':'')+'</div>';
   if(D.top.length){ var mx=D.top[0].v; h+='<div class="ma-h2">📍 Dónde más fuiste</div><div class="c">'+D.top.slice(0,5).map(function(d,i){ return '<div class="ma-rk2"><i>'+(i+1)+'</i><span>'+limpia(d.n)+'</span><div class="b"><u style="width:'+Math.round(d.v/mx*100)+'%"></u></div><b>'+d.v+'</b></div>'; }).join('')+'</div>'; }
+  var cu2=curios(D); if(cu2.length) h+='<div class="ma-h2">😄 Curiosidades de tu año</div><div class="c ma-cur2"><div class="ma-ins">Tu insignia: <b>'+insignia(D)+'</b></div>'+cu2.map(function(x){ return '<div>'+x+'</div>'; }).join('')+'</div>';
   h+='<div class="ma-h2">📊 Horas por mes</div><div class="c">'+barras(D)+'</div><div class="ma-gr" style="margin-top:8px">'+cc('⏰',D.madr,'madrugones (antes de las 6:00)')+(D.trenTop?cc('🚂','Tren '+limpia(D.trenTop.n),'el que más hiciste · '+D.trenTop.v+' veces'):cc('🏆',D.hHTDL+' h','de HTDL'))+'</div>'+
     '<button class="ma-big" onclick="maCompartir()">📤 Compartir mi año (sin dinero)</button><button class="ma-sec" onclick="maAbrir()">▶ Ver las historias otra vez</button>'+
     '<div class="ma-nota">Sale solo de tu calendario en este móvil; no se envía a ningún sitio. El dinero es la misma estimación de la Nómina. Los km son aproximados.</div></div>';
@@ -41558,11 +41575,12 @@ window.maCompartir=function(){ try{ var D=MA.D; if(!D) return; var W=1080, H=135
   // mapa
   var s=1.9, ox=150, oy=400; function P(lon,lat){ var q=XY(lon,lat); return [ox+q[0]*s, oy+q[1]*s]; }
   function poly(L,f,st){ x.beginPath(); L.forEach(function(p,i){ var q=P(p[0],p[1]); if(i) x.lineTo(q[0],q[1]); else x.moveTo(q[0],q[1]); }); x.closePath(); x.fillStyle=f; x.fill(); if(st){ x.strokeStyle=st; x.lineWidth=2; x.stroke(); } }
-  poly(PT,'#141B47'); poly(ES,'#1E2A5A','#4F5FB0'); ISL.forEach(function(i){ poly(i,'#1E2A5A','#4F5FB0'); });
+  encuadre(D); x.save(); x.beginPath(); x.rect(ox,oy,MW*s,MH*s); x.clip(); poly(FRA,'#141B47'); poly(PT,'#141B47'); poly(ES,'#1E2A5A','#4F5FB0'); ISL.forEach(function(i){ poly(i,'#1E2A5A','#4F5FB0'); });
   if(enMapa(D.base)){ var b=P(D.base.lon,D.base.lat), L=D.top.filter(enMapa), mx=L.length?L[0].v:1;
     L.forEach(function(d){ var q=P(d.lon,d.lat), mx_=(b[0]+q[0])/2-(q[1]-b[1])*0.12, my=(b[1]+q[1])/2+(q[0]-b[0])*0.12; x.beginPath(); x.moveTo(b[0],b[1]); x.quadraticCurveTo(mx_,my,q[0],q[1]);
       x.strokeStyle=d===L[0]?'#FBBF24':'rgba(96,165,250,.75)'; x.lineWidth=3+9*d.v/mx; x.lineCap='round'; x.stroke(); x.fillStyle='#fff'; x.beginPath(); x.arc(q[0],q[1],7,0,7); x.fill(); });
     x.fillStyle='#F472B6'; x.beginPath(); x.arc(b[0],b[1],12,0,7); x.fill(); }
+  x.restore();
   x.fillStyle='#fff'; x.font='800 42px Inter,sans-serif';
   var lin=[D.viajes+' viajes  ·  '+D.pern+' pernoctas', (D.top[0]?'📍 Destino favorito: '+D.top[0].n+' ('+D.top[0].v+')':''), '≈ '+f0(D.km)+' km recorridos'];
   lin.forEach(function(t,i){ if(t) x.fillText(t,70,1080+i*64); });
@@ -41610,7 +41628,7 @@ var s=document.createElement('style'); s.textContent=
  '.ma-h2{font-size:14px;font-weight:900;margin:14px 2px 8px;display:flex;justify-content:space-between}.ma-h2 small{color:#94A3B8;font-weight:700}.ma-mc{padding:6px!important}.ma-info{font-size:12.5px;color:#CBD5E1;padding:4px 6px 2px}'+
  '.ma-rk2{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #1E3350;font-size:13.5px}.ma-rk2:last-child{border:0}.ma-rk2 i{font-style:normal;width:16px;color:#94A3B8;font-weight:800}.ma-rk2 span{flex:1}'+
  '.ma-rk2 .b{height:8px;border-radius:4px;background:#1E3350;flex:1;position:relative;overflow:hidden}.ma-rk2 .b u{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#3B82F6,#A855F7)}'+
- '.ma-nota{font-size:11px;color:#64748B;margin-top:10px;line-height:1.45}.ma-vacio{padding:30px 10px;text-align:center;color:#94A3B8;font-size:14px;line-height:1.5}'+
+ '.ma-cur{margin-top:20px;display:flex;flex-direction:column;gap:9px}.ma-cur div{background:rgba(255,255,255,.1);border-radius:13px;padding:10px 12px;font-size:14.5px;line-height:1.4}.ma-cur2 div{font-size:13px;line-height:1.45;padding:7px 0;border-bottom:1px solid #1E3350}.ma-cur2 div:last-child{border:0}.ma-ins{color:#FDE68A}.ma-nota{font-size:11px;color:#64748B;margin-top:10px;line-height:1.45}.ma-vacio{padding:30px 10px;text-align:center;color:#94A3B8;font-size:14px;line-height:1.5}'+
  '.ma-img{position:absolute;inset:0;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;z-index:2}.ma-img img{max-width:100%;max-height:80vh;border-radius:12px}.ma-img span{color:#CBD5E1;font-size:13px;text-align:center}';
 document.head.appendChild(s);
 function arranca(){ aviso(); botonStats(); }
