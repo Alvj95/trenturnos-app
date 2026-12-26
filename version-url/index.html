@@ -42642,7 +42642,8 @@ function responder(texto, ctx){
   // Madrid sin decir estación
   if(!cs.length && / madrid /.test(T)) cs=H.filter(function(h){ return /^Madrid/.test(h[0]); });
   if(cs.length){ var foco=/ (lejos|distancia|metros|cerca|andando|transfer) /.test(T)?'dist':null;
-    return R(cs.map(function(h){ return ficha(h, foco); }).join('')+PIE, cs.length===1?['¿Qué hoteles tienen transfer?']:[]); }
+    var pre=(/ (transfer|transfers) /.test(T)&&cs.length===1)?'<div class="agt-txt">'+(cs[0][7]?'<b style="color:#FBBF24">Sí</b>, en '+E(cs[0][0])+' hay transfer: el hotel está a '+dist(cs[0][6])+' de la estación 🚐':'<b>No</b>, en '+E(cs[0][0])+' no hay transfer: el hotel está a '+dist(cs[0][6])+' de la estación 🚶')+'</div>':'';
+    return R(pre+cs.map(function(h){ return ficha(h, foco); }).join('')+PIE, cs.length===1?['¿Qué hoteles tienen transfer?']:[]); }
   // Sin ciudad: tu pernocta (próxima o la del día que digas)
   if(/ (mi|tengo|duermo|dormimos|toca|me toca|voy|alojo|hospedo|esta noche|manana|hoy|el \d|proxima|siguiente|donde) /.test(T)){
     var P=pernoctaDe(T, ctx);
