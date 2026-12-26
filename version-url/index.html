@@ -3723,7 +3723,8 @@ window.NAV_HASTA = '01-06';
     var reducir=!!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     if(!reducir) st.classList.add('run');
     // ── Sonido (Web Audio, sin archivos): hielo que cruje y se rompe, campanillas y el «It's tiiime!» cantado ──
-    if(reducir || sessionStorage.getItem('dingDongSonado')) return;
+    // QUITADO — Confirmado por Alex: la pantalla de inicio ya no suena (ni la música de Navidad). La animación sigue igual.
+    return;
     var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
     var ctx=new AC(), hecho=false, t0=performance.now(), M=ctx.createGain(); M.connect(ctx.destination);
     // al irse la pantalla de inicio (empieza a desvanecerse o desaparece) el sonido se apaga: en el calendario, silencio
@@ -3919,6 +3920,7 @@ function megafoniaDingDong(ctx, t){
 
 (function(){
   try{
+    return; // QUITADO — Confirmado por Alex: al abrir la app ya no suena el ding-dong.
     if(window.LUTO_ACTIVO || window.NAVIDAD_ACTIVO || sessionStorage.getItem('dingDongSonado')) return; // en luto, sin sonido; en Navidad, su música
     var AC = window.AudioContext || window.webkitAudioContext;
     if(!AC) return;
