@@ -42274,14 +42274,26 @@ document.head.appendChild(st);
 if(window.__agtImg) return; window.__agtImg=true;
 var MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 var NO={de:1,del:1,la:1,el:1,los:1,las:1,y:1,a:1,en:1,este:1,mes:1,su:1,que:1,tiene:1,hace:1,me:1,ensename:1,muestrame:1,pasame:1,dame:1,manda:1,imagen:1,foto:1,captura:1,completo:1,entero:1,todo:1,diciembre:1,enero:1,febrero:1,marzo:1,abril:1,mayo:1,junio:1,julio:1,agosto:1,septiembre:1,octubre:1,noviembre:1};
+var ULT=null; // el último compañero del que se ha hablado
+var GEN={quien:1,quienes:1,que:1,hace:1,hacen:1,tiene:1,tienen:1,como:1,cual:1,cuales:1,horario:1,horarios:1,calendario:1,turnos:1,turno:1,cuadrante:1,grafico:1,planilla:1,servicios:1,mes:1,entero:1,completo:1,todo:1,toda:1,imagen:1,foto:1,captura:1,dame:1,pasame:1,ensename:1,muestrame:1,manda:1,mandame:1,quiero:1,ver:1,saber:1,este:1,esta:1,del:1,de:1,la:1,el:1,los:1,las:1,su:1,sus:1,mi:1,mis:1,y:1,a:1,en:1,con:1,para:1,va:1,trabaja:1,libra:1,dia:1,dias:1,hoy:1,manana:1,favor:1,por:1,me:1,lo:1,le:1,es:1,esta:1,hay:1,semana:1,ano:1,tren:1,trenes:1};
+function personaEn(T, ctx){ // compañero nombrado en cualquier parte de la frase
+  var pal=T.trim().split(' ').filter(function(w){ return w.length>=3 && !GEN[w] && !NO[w] && !/^\d+$/.test(w); }); if(!pal.length) return null;
+  var best=0, hits=[];
+  ctx.personas.forEach(function(p){ if(p===ctx.yo) return; var toks=agtNorm(String(p.nombre).replace(/,/g,' ')).trim().split(' '), sc=0;
+    pal.forEach(function(w){ var i=toks.indexOf(w); if(i>=0){ sc++; toks.splice(i,1); } });
+    if(sc>best){ best=sc; hits=[p]; } else if(sc===best && sc>0) hits.push(p); });
+  if(!best) return null; return {pal:pal, hits:hits}; }
 function quien(texto, ctx){
   var T=' '+agtNorm(texto)+' ';
-  if(/ (mi horario|mis turnos|mi calendario|mi mes|mi cuadrante) /.test(T)) return null;
-  var m=T.match(/ (?:horario|calendario|turnos|cuadrante|grafico|planilla|mes|servicios) (?:de|del) (.+?) $/) || T.match(/ (?:como tiene|que tiene|como va) (?:el mes|su mes|su horario) (.+?) $/);
-  if(!m) return null;
-  var pal=m[1].split(' ').filter(function(w){ return w.length>=2 && !NO[w] && !/^\d+$/.test(w); }); if(!pal.length) return null;
-  var hits=ctx.personas.filter(function(p){ var toks=agtNorm(String(p.nombre).replace(/,/g,' ')).trim().split(' '); return pal.every(function(w){ var i=toks.indexOf(w); if(i<0) return false; toks.splice(i,1); return true; }); });
-  return {pal:pal, hits:hits}; }
+  if(/ (mi horario|mis turnos|mi calendario|mi mes|mi cuadrante) /.test(T)){ if(ctx.yo && / (mes|imagen|foto|captura|completo|entero|todo) /.test(T) && !/ (el|dia|del) \d{1,2} /.test(T)) return {pal:[], hits:[ctx.yo], yo:true}; return null; }
+  var pide=/ (horario|horarios|calendario|turnos|cuadrante|grafico|planilla|imagen|foto|captura) /.test(T) || / (mes entero|todo el mes|el mes completo|mes completo|todo su mes|su mes|el mes de|como tiene el mes|que hace (este|todo el|en el) mes|todo (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)) /.test(T);
+  if(!pide) return null;
+  if(/ (el|dia|del) \d{1,2} /.test(T) && !/ (mes|horario|calendario|imagen|foto) /.test(T)) return null;
+  var P=personaEn(T, ctx);
+  if(P) return P;
+  if(ULT && / (mes entero|todo el mes|mes completo|su mes|su horario|imagen|foto|captura|el horario|horario completo|entero|completo) /.test(T)) return {pal:[], hits:[ULT]};
+  var m=T.match(/ (?:horario|calendario|turnos|cuadrante) (?:de|del) (.+?) $/); if(m) return {pal:m[1].trim().split(' '), hits:[]};
+  return null; }
 function dibujar(p, ctx){
   var W=1080, cw=W/7, top=170, filas=Math.ceil((ctx.diaSem(1)===0?6:ctx.diaSem(1)-1)+ctx.nDias)/7, ch=150, H=top+Math.ceil(filas)*ch+90;
   var c=document.createElement('canvas'); c.width=W; c.height=H; var g=c.getContext('2d');
@@ -42321,13 +42333,15 @@ function responder(texto, ctx){
   var Q=quien(texto, ctx); if(!Q) return null;
   if(!Q.hits.length) return {html:'No encuentro a «'+agtEsc(Q.pal.join(' '))+'» en el Horario General de '+MES[ctx.mes-1].toLowerCase()+' de tu base 🤔 ¿Lo escribes con su apellido?', chips:[]};
   if(Q.hits.length>1) return {html:'Hay <b>'+Q.hits.length+'</b> compañeros que encajan con «'+agtEsc(Q.pal.join(' '))+'» 🤔 ¿De cuál?', chips:Q.hits.slice(0,4).map(function(p){ return '¿Cuál es el horario de '+agtNombreLargo(p.nombre)+'?'; })};
-  var p=Q.hits[0], c=dibujar(p, ctx); c._nombre='Horario_'+agtNombreLargo(p.nombre).replace(/\s+/g,'_')+'_'+MES[ctx.mes-1]+'.png'; window._agtImg=c;
-  return {html:'<div class="agt-txt">Este es el horario de <b>'+agtEsc(agtNombreLargo(p.nombre))+'</b> en '+MES[ctx.mes-1].toLowerCase()+' 👇</div><img src="'+c.toDataURL('image/png')+'" alt="Horario" style="width:100%;border-radius:12px;margin-top:6px;display:block">'
+  var p=Q.hits[0]; if(!Q.yo) ULT=p; var c=dibujar(p, ctx); c._nombre='Horario_'+agtNombreLargo(p.nombre).replace(/\s+/g,'_')+'_'+MES[ctx.mes-1]+'.png'; window._agtImg=c;
+  return {html:'<div class="agt-txt">'+(Q.yo?'Este es <b>tu horario</b>':'Este es el horario de <b>'+agtEsc(agtNombreLargo(p.nombre))+'</b>')+' en '+MES[ctx.mes-1].toLowerCase()+' 👇</div><img src="'+c.toDataURL('image/png')+'" alt="Horario" style="width:100%;border-radius:12px;margin-top:6px;display:block">'
     +'<div style="display:flex;gap:6px;margin-top:8px"><button onclick="agtImgCompartir()" style="flex:1;border:0;border-radius:12px;padding:10px;background:#7C3AED;color:#fff;font-weight:800">📤 Compartir</button><button onclick="agtImgGuardar()" style="flex:1;border:1px solid #334155;border-radius:12px;padding:10px;background:none;color:inherit;font-weight:800">💾 Guardar</button></div>'
     +'<span class="agt-ex">💡 Sale del Horario General de tu base. Azul: tren (🌙 pernocta) · Verde: libre · Naranja: reserva · Morado: vacaciones o baja.</span>',
-    chips:['¿Quién va con '+agtNombreLargo(p.nombre).split(' ')[0]+' el '+(ctx.hoyDia||1)+'?']}; }
+    chips:Q.yo?['¿Con quién voy mañana?']:['¿Quién va con '+agtNombreLargo(p.nombre).split(' ')[0]+' el '+(ctx.hoyDia||1)+'?']}; }
 var _r=agtResponder;
-agtResponder=async function(texto, ctx){ var r=null; try{ r=responder(texto, ctx); }catch(e){ r=null; } if(r) return r; return _r(texto, ctx); };
+agtResponder=async function(texto, ctx){ var r=null; try{ r=responder(texto, ctx); }catch(e){ r=null; } if(r) return r;
+  try{ if(ctx&&ctx.personas){ var P=personaEn(' '+agtNorm(texto)+' ', ctx); if(P&&P.hits.length===1) ULT=P.hits[0]; } }catch(e){}
+  return _r(texto, ctx); };
 })();
 </script>
 
