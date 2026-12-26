@@ -8316,6 +8316,49 @@ var CONCEPTOS_FIJOS_ROL = {
   auxiliar:   { salarioBase:1212.77, pagaMarzo:995.26,  plusTransporte:123.62, plusManutencion:158.26 },
   jefe:       { salarioBase:1958.42, pagaMarzo:1135.91, plusTransporte:123.62, plusManutencion:158.26 }
 };
+// NUEVO — Tabla salarial por año (cartel UGT 2026 y cartel UGT 2027).
+// Confirmado por Alex: lo trabajado hasta el 31/12/2026 va con la tabla
+// 2026 y lo trabajado desde el 1/1/2027 con la 2027 (los fijos, por el
+// mes que se cobra). Art. 51/52 no sale en el cartel: es 1,5 × HTDL,
+// igual que en 2026 (29,65 = 1,5 × 19,77). El Plus Traslación se queda
+// igual. TARIFAS_ROL / CONCEPTOS_FIJOS_ROL / PLUS_DEF llevan siempre la
+// tabla del año que toca (ttPonAnio, más abajo): por defecto la de hoy.
+var TT_SAL = {
+  2026: {
+    t: { tripulante:{ vh:19.77, nocturnidad:2.62, art5152Monto:29.65, horaExtra:21.39, presencia:11.49, rebase:11.49, plusTrasl:1.00 },
+         auxiliar:  { vh:14.82, nocturnidad:1.97, art5152Monto:22.23, horaExtra:16.06, presencia:8.60,  rebase:8.60,  plusTrasl:1.00 },
+         jefe:      { vh:19.77, nocturnidad:2.62, art5152Monto:29.65, horaExtra:21.39, presencia:11.49, rebase:11.49, plusTrasl:1.00 } },
+    f: { tripulante:{ salarioBase:1614.15, pagaMarzo:1070.96, plusTransporte:123.62, plusManutencion:158.26 },
+         auxiliar:  { salarioBase:1212.77, pagaMarzo:995.26,  plusTransporte:123.62, plusManutencion:158.26 },
+         jefe:      { salarioBase:1958.42, pagaMarzo:1135.91, plusTransporte:123.62, plusManutencion:158.26 } },
+    p: { tripulante:{ activacion:44.31, internacional:16.00, jt:16.73 },
+         auxiliar:  { activacion:44.31, internacional:16.00, jt:16.73 },
+         jefe:      { activacion:44.31, internacional:16.00, jt:16.73 } },
+    pmd: 95.53
+  },
+  2027: {
+    t: { tripulante:{ vh:20.56, nocturnidad:2.73, art5152Monto:30.84, horaExtra:22.24, presencia:11.95, rebase:11.95, plusTrasl:1.00 },
+         auxiliar:  { vh:15.42, nocturnidad:2.04, art5152Monto:23.13, horaExtra:16.71, presencia:8.95,  rebase:8.95,  plusTrasl:1.00 },
+         jefe:      { vh:20.56, nocturnidad:2.73, art5152Monto:30.84, horaExtra:22.24, presencia:11.95, rebase:11.95, plusTrasl:1.00 } },
+    f: { tripulante:{ salarioBase:1678.71, pagaMarzo:1113.80, plusTransporte:128.56, plusManutencion:164.59 },
+         auxiliar:  { salarioBase:1261.28, pagaMarzo:1035.07, plusTransporte:128.56, plusManutencion:164.59 },
+         jefe:      { salarioBase:2036.76, pagaMarzo:1181.34, plusTransporte:128.56, plusManutencion:164.59 } },
+    p: { tripulante:{ activacion:44.31, internacional:16.55, jt:17.40 },
+         auxiliar:  { activacion:44.31, internacional:16.55, jt:17.40 },
+         jefe:      { activacion:44.31, internacional:16.55, jt:17.40 } },
+    pmd: 99.35
+  }
+};
+function ttAnioSal(a){ a = parseInt(a,10); if(!isFinite(a)) return null; return a >= 2027 ? 2027 : 2026; }
+function ttAnioHoy(){ return ttAnioSal(new Date().getFullYear()) || 2026; }
+var TT_SAL_ACT = ttAnioHoy(); // año de la tabla puesta ahora mismo
+function ttPonTablas(Y){ var N = TT_SAL[Y]; if(!N) return;
+  ['tripulante','auxiliar','jefe'].forEach(function(r){
+    if(TARIFAS_ROL[r]) Object.assign(TARIFAS_ROL[r], N.t[r]);
+    if(CONCEPTOS_FIJOS_ROL[r]) Object.assign(CONCEPTOS_FIJOS_ROL[r], N.f[r]);
+    if(PLUS_DEF[r]) Object.assign(PLUS_DEF[r], N.p[r]);
+  }); }
+try{ ttPonTablas(TT_SAL_ACT); }catch(e){}
 
 
 var AJ=Object.assign({
@@ -11340,6 +11383,29 @@ var _a5152SaltarAvisoMensual = false;
    Una pernocta cuenta como UN solo P.M.D. Los límites solo AVISAN.
 ═══════════════════════════════════════════════════════════ */
 var PMD_IMPORTE_DEF = 95.53;
+// NUEVO — Tabla salarial por año: el PMD y lo guardado en Ajustes.
+// Un importe de Ajustes que sea el de la tabla (2026 o 2027) se cambia
+// solo al del año que toca; si el usuario puso uno suyo, NUNCA se toca.
+function ttEsDeTabla(v, grupo, rol, campo){ v = parseFloat(v); if(!isFinite(v)) return false;
+  return [2026,2027].some(function(Y){ var x = grupo==='pmd' ? TT_SAL[Y].pmd : (TT_SAL[Y][grupo][rol]||{})[campo];
+    return x!=null && Math.abs(v-x) < 0.005; }); }
+function ttPonAnio(Y, forzar){ Y = ttAnioSal(Y); if(!Y || (!forzar && Y===TT_SAL_ACT)) return;
+  var N = TT_SAL[Y], rol = (AJ && AJ.rol && N.t[AJ.rol]) ? AJ.rol : 'tripulante';
+  ttPonTablas(Y); PMD_IMPORTE_DEF = N.pmd;
+  if(AJ){
+    ['vh','nocturnidad','art5152Monto'].forEach(function(c){ if(ttEsDeTabla(AJ[c],'t',rol,c)) AJ[c] = N.t[rol][c]; });
+    if(ttEsDeTabla(AJ.pmdImporte,'pmd')) AJ.pmdImporte = N.pmd;
+    var p = AJ.pluses && AJ.pluses[rol];
+    if(p) ['activacion','internacional','jt'].forEach(function(c){ if(ttEsDeTabla(p[c],'p',rol,c)) p[c] = N.p[rol][c]; });
+  }
+  TT_SAL_ACT = Y; }
+// Hace una cuenta con la tabla de un año y luego deja todo como estaba.
+function ttConAnio(anio, fn, ctx, args){ var Y = ttAnioSal(anio), antes = TT_SAL_ACT;
+  if(!Y || Y===antes) return fn.apply(ctx, args||[]);
+  try{ ttPonAnio(Y); }catch(e){ return fn.apply(ctx, args||[]); }
+  try{ return fn.apply(ctx, args||[]); }
+  finally{ try{ ttPonAnio(antes); }catch(e){} } }
+try{ ttPonAnio(ttAnioHoy(), true); }catch(e){}
 var PMD_MAX_ANUAL = 4;
 var PMD_MAX_DIAS_SEGUIDOS = 5;
 var _pmdSaltarAviso = false;
@@ -41202,5 +41268,125 @@ agtSugerencias = function(ctx){
 };
 })();
 </script>
+<script>
+/* ═══ NUEVO — Tabla salarial 2027 ═══
+   Confirmado por Alex con la maqueta: hasta el 31/12/2026 todo va con la
+   tabla 2026 y desde el 1/1/2027 con la 2027. Cada cuenta usa la tabla
+   del año de lo que se calcula (los días trabajados; los fijos, por el mes
+   que se cobra), aunque se mire otro día. Se avisa en el inicio, en la
+   Nómina («calculada con la tabla…») y en Ajustes («desde el 1 de enero…»).
+   Las tablas están en TT_SAL; ttConAnio() hace la cuenta con la de un año. */
+(function(){
+if(typeof TT_SAL==='undefined' || typeof ttConAnio!=='function') return;
+function anioDeKs(ks){ try{ var l=[].concat(ks||[]); for(var i=0;i<l.length;i++){ var m=String(l[i]).match(/^(\d{4})-/); if(m) return +m[1]; } }catch(e){} return null; }
+function anioSel(){ try{ return selDay&&selDay.k ? +String(selDay.k).slice(0,4) : null; }catch(e){ return null; } }
+function anioTrabajado(fecha){ try{ var d=new Date(fecha.getFullYear(), fecha.getMonth()-1, 1); return d.getFullYear(); }catch(e){ return null; } }
+function envolver(nombre, anioDe){ var f=window[nombre]; if(typeof f!=='function' || f.__tt) return;
+  var w=function(){ var a=null; try{ a=anioDe.apply(this, arguments); }catch(e){} return ttConAnio(a, f, this, arguments); };
+  w.__tt=true; window[nombre]=w; }
+// Cuentas por días: el año de los días
+['calculateEarnings','calcularImpactoEnlacesEconomico','_nominaPMD','_nominaArt5152Importe'].forEach(function(n){ envolver(n, function(ks){ return anioDeKs(ks); }); });
+envolver('mostrarDetalleArt5152', function(k){ return anioDeKs([k]); });
+// Fijos: el mes que se cobra
+envolver('_nominaConceptosFijos', function(rol, anio){ return anio; });
+// Tarjetas de nómina: las horas son del mes anterior (mes vencido)
+envolver('_nominaCompararConReal', function(anio, mes){ var m=_nominaMesAnterior(anio, mes); return m&&m.anio; });
+envolver('_construirCardExcel', function(){ return anioTrabajado(statsM); });
+envolver('_construirCardCalendario', function(){ return anioTrabajado(statsM); });
+envolver('renderNominaPublica', function(){ return anioTrabajado(nomM); });
+// Formularios y ventanas de un día: el año de ese día
+['guardarTurno','actualizarCalculo','secReservaHTDL','secReservaArt5152','secArt5152Flow','secPlusesViaje','secDescFlow'].forEach(function(n){ envolver(n, anioSel); });
+
+/* ── Textos ── */
+var ROLES=[['tripulante','Tripulante'],['auxiliar','Auxiliar'],['jefe','Jefe/a']];
+function eur(x){ var s=(Math.round(x*100)/100).toFixed(2).split('.'); return s[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.')+','+s[1]; }
+function rolAct(){ try{ return TT_SAL[2027].t[AJ.rol] ? AJ.rol : 'tripulante'; }catch(e){ return 'tripulante'; } }
+function antesDe2027(){ return new Date() < new Date(2027,0,1); }
+var FILAS=[['f','CONCEPTOS FIJOS (al mes)'],['f','salarioBase','Salario base'],['f','salarioBase','Pagas extra y Otoño'],['f','pagaMarzo','Paga de marzo'],['f','plusTransporte','Plus transporte'],['f','plusManutencion','Plus manutención'],
+  ['t','POR HORA / SERVICIO'],['t','vh','HTDL (valor hora)'],['t','horaExtra','Hora extra'],['t','nocturnidad','Nocturnidad'],['t','presencia','Presencia'],['t','rebase','Rebase'],['t','art5152Monto','Art. 51/52'],['t','plusTrasl','Plus traslación'],
+  ['pmd','pmd','PMD'],['p','jt','Plus JT'],['p','internacional','Plus internacional'],['p','activacion','Plus activación (PTVP)']];
+function val(Y,g,r,c){ return g==='pmd'?TT_SAL[Y].pmd:TT_SAL[Y][g][r][c]; }
+var TTV={rol:null};
+window.ttSalAbrir=function(rol){ try{
+  TTV.rol=rol||TTV.rol||rolAct(); var r=TTV.rol, ov=document.getElementById('ttsal-ov');
+  if(!ov){ ov=document.createElement('div'); ov.id='ttsal-ov'; document.body.appendChild(ov); }
+  var h='<div class="ttsal-fondo" onclick="ttSalCerrar()"></div><div class="ttsal-hoja"><div class="ttsal-hd"><b>📊 Tabla salarial</b><button onclick="ttSalCerrar()">✕</button></div>'+
+    '<div class="ttsal-sub">Cartel UGT · Servicios a bordo · 2026 → 2027</div><div class="ttsal-seg">'+ROLES.map(function(x){ return '<button class="'+(x[0]===r?'on':'')+'" onclick="ttSalAbrir(\''+x[0]+'\')">'+x[1]+'</button>'; }).join('')+'</div>'+
+    '<table class="ttsal-tb"><tr><th>Concepto</th><th>2026</th><th>2027</th><th>Sube</th></tr>';
+  FILAS.forEach(function(f){ if(f.length===2){ h+='<tr><td colspan="4" class="sec">'+f[1]+'</td></tr>'; return; }
+    var a=val(2026,f[0],r,f[1]), b=val(2027,f[0],r,f[1]), d=Math.round((b-a)*100)/100;
+    h+='<tr><td>'+f[2]+'</td><td>'+eur(a)+'</td><td class="n">'+eur(b)+'</td><td class="'+(d>0?'up':'eq')+'">'+(d>0?'+'+eur(d):'igual')+'</td></tr>'; });
+  h+='</table><div class="ttsal-nota">Hasta el 31/12/2026 se usa la tabla 2026 y desde el 1/1/2027, la 2027. Lo trabajado en diciembre se cobra en enero con la tabla 2026; los fijos de enero ya van con la 2027.<br>Art. 51/52 es 1,5 × el valor hora. Si pusiste en Ajustes un importe tuyo, se respeta.</div></div>';
+  ov.innerHTML=h; ov.className='on'; }catch(e){} };
+window.ttSalCerrar=function(){ var ov=document.getElementById('ttsal-ov'); if(ov) ov.className=''; };
+
+/* ── Aviso en el inicio (diciembre de 2026 y enero de 2027) ── */
+function clave(){ return antesDe2027()?'tt_sal27_aviso_dic':'tt_sal27_aviso_ene'; }
+window.ttSalAvisoCerrar=function(){ try{ localStorage.setItem(clave(),'1'); }catch(e){} var b=document.getElementById('ttsal-aviso'); if(b) b.remove(); };
+function aviso(){ try{
+  var vie=document.getElementById('ttsal-aviso'); if(vie) vie.remove();
+  var hoy=new Date(), dic=hoy>=new Date(2026,11,1)&&hoy<new Date(2027,0,1), ene=hoy>=new Date(2027,0,1)&&hoy<new Date(2027,1,1);
+  if(!dic&&!ene) return; var visto=null; try{ visto=localStorage.getItem(clave()); }catch(e){} if(visto) return;
+  var p=document.getElementById('p-cal'), z=document.getElementById('notifBannerZona'); if(!p) return;
+  var r=rolAct(), a=TT_SAL[2026].f[r].salarioBase, b=TT_SAL[2027].f[r].salarioBase, pc=(b/a-1)*100;
+  var h='<div id="ttsal-aviso"><button class="x" onclick="ttSalAvisoCerrar()" aria-label="Cerrar">✕</button><small>📢 NUEVA TABLA SALARIAL</small>'+
+    (dic?'<b>Desde el 1 de enero, tabla 2027</b><p>Diciembre se sigue calculando con la de 2026; enero en adelante, con la nueva. Tu salario base sube <b>+'+eur(b-a)+' €/mes</b> (+'+pc.toFixed(1).replace('.',',')+' %).</p>'
+        :'<b>Ya se aplica la tabla 2027</b><p>Lo trabajado desde el 1 de enero va con la tabla nueva. Diciembre, que se cobra en enero, va con la de 2026. Tu salario base: <b>'+eur(b)+' €/mes</b>.</p>')+
+    '<button class="ver" onclick="ttSalAbrir()">Ver qué cambia ›</button></div>';
+  if(z) z.insertAdjacentHTML('afterend',h); else p.insertAdjacentHTML('afterbegin',h);
+}catch(e){} }
+
+/* ── En la Nómina: con qué tabla está calculada ── */
+function nominaEtiqueta(){ try{
+  var p=document.getElementById('p-nomina'), body=document.getElementById('nomina-pub-body'); if(!p||!body||typeof nomM==='undefined') return;
+  var vie=document.getElementById('ttsal-nom'); if(vie) vie.remove();
+  var Yf=ttAnioSal(nomM.getFullYear()), Yv=ttAnioSal(anioTrabajado(nomM)), mt=new Date(nomM.getFullYear(), nomM.getMonth()-1, 1);
+  var txt=Yf===Yv?'Calculada con la tabla '+Yf:'Fijos con la tabla '+Yf+' · lo trabajado en '+MESES[mt.getMonth()].toLowerCase()+', con la de '+Yv;
+  body.insertAdjacentHTML('beforebegin','<div id="ttsal-nom" class="'+(Yf>=2027?'n27':'')+'"><span>'+(Yf>=2027?'✨':'📋')+' '+txt+'</span><button onclick="ttSalAbrir()">Ver tabla ›</button></div>');
+}catch(e){} }
+var _ttNom=window.renderNominaPublica;
+if(typeof _ttNom==='function'){ window.renderNominaPublica=function(){ var r=_ttNom.apply(this, arguments); nominaEtiqueta(); return r; }; window.renderNominaPublica.__tt=true; }
+
+/* ── En Ajustes: «desde el 1 de enero…» ── */
+var CAMPOS=[['aj-vh','t','vh'],['aj-noc','t','nocturnidad'],['aj-art5152-monto','t','art5152Monto'],['aj-pmd-importe','pmd','pmd']];
+function ajustes(){ try{
+  document.querySelectorAll('.ttsal-hint').forEach(function(e){ e.remove(); });
+  var r=rolAct(), Y=TT_SAL_ACT, antes=antesDe2027();
+  CAMPOS.forEach(function(c){ var inp=document.getElementById(c[0]); if(!inp) return; var fila=inp.closest('.aj-num-row')||inp.parentNode; if(!fila) return;
+    var v=parseFloat(inp.value), suyo=isFinite(v)&&!ttEsDeTabla(v,c[1],r,c[2]), n=val(2027,c[1],r,c[2]), a=val(2026,c[1],r,c[2]), h;
+    if(suyo) h='✏️ Importe tuyo (se respeta) · tabla '+Y+': '+eur(val(Y,c[1],r,c[2]))+' €';
+    else if(antes) h='✨ Desde el 1 de enero: <b>'+eur(n)+' €</b>'+(n>a?' (+'+eur(n-a)+' €)':'')+' · se pone solo';
+    else h='✨ Tabla 2027'+(n>a?' · antes '+eur(a)+' €':'');
+    fila.insertAdjacentHTML('afterend','<div class="ttsal-hint">'+h+'</div>'); });
+  var vh=document.getElementById('aj-vh'), card=vh&&vh.closest('.aj-card-body');
+  if(card&&!document.getElementById('ttsal-ajbtn')) card.insertAdjacentHTML('afterbegin','<button id="ttsal-ajbtn" onclick="ttSalAbrir()">📊 Tabla salarial '+(antes?'2026 · ver la de 2027':'2027')+' ›</button>');
+}catch(e){} }
+['loadAjUI','setRol'].forEach(function(n){ var f=window[n]; if(typeof f!=='function') return; window[n]=function(){ var r=f.apply(this, arguments); ajustes(); return r; }; });
+document.addEventListener('input', function(e){ if(e.target&&/^aj-(vh|noc|art5152-monto|pmd-importe)$/.test(e.target.id)) ajustes(); });
+
+var s=document.createElement('style'); s.textContent=
+ '#ttsal-aviso{position:relative;margin:10px 12px 0;border-radius:16px;padding:12px 38px 12px 13px;background:linear-gradient(135deg,#9D174D,#DB2777);color:#fff;font-family:inherit}'+
+ '#ttsal-aviso small{display:block;font-weight:800;font-size:11px;opacity:.85;letter-spacing:.3px}#ttsal-aviso>b{display:block;font-size:16px;margin:3px 0}#ttsal-aviso p{margin:0;font-size:12.5px;line-height:1.4}'+
+ '#ttsal-aviso .ver{margin-top:9px;border:0;border-radius:10px;padding:8px 12px;background:#fff;color:#9D174D;font-weight:900;font-size:13px;font-family:inherit;cursor:pointer}'+
+ '#ttsal-aviso .x{position:absolute;top:8px;right:8px;border:0;background:rgba(0,0,0,.18);color:#fff;border-radius:50%;width:26px;height:26px;font-size:13px;cursor:pointer}'+
+ '#ttsal-nom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 12px 0;padding:8px 11px;border-radius:12px;background:#1E293B;color:#CBD5E1;font-size:12px;font-weight:700}'+
+ '#ttsal-nom.n27{background:#3B0A24;color:#FBCFE8}#ttsal-nom button{flex:none;border:0;background:none;color:inherit;font:inherit;font-weight:900;text-decoration:underline;cursor:pointer}'+
+ '.ttsal-hint{font-size:11.5px;color:#F9A8D4;margin:-2px 0 8px 44px;line-height:1.35}.ttsal-hint b{color:#FBCFE8}'+
+ '#ttsal-ajbtn{width:100%;margin:0 0 8px;border:1px solid #DB2777;background:rgba(219,39,119,.12);color:#FBCFE8;border-radius:10px;padding:9px 10px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;text-align:left}'+
+ '#ttsal-ov{display:none;position:fixed;inset:0;z-index:9990}#ttsal-ov.on{display:block}.ttsal-fondo{position:absolute;inset:0;background:rgba(0,0,0,.6)}'+
+ '.ttsal-hoja{position:absolute;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;max-height:90vh;overflow:auto;background:#0B1120;color:#E5E7EB;border-radius:20px 20px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));font-family:Inter,system-ui,sans-serif}'+
+ '.ttsal-hd{display:flex;justify-content:space-between;align-items:center}.ttsal-hd b{font-size:18px}.ttsal-hd button{border:0;background:#1E293B;color:#fff;border-radius:50%;width:30px;height:30px;cursor:pointer}'+
+ '.ttsal-sub{color:#94A3B8;font-size:12px;margin:2px 0 10px}.ttsal-seg{display:flex;gap:6px;margin-bottom:10px}.ttsal-seg button{flex:1;padding:8px 0;border:0;border-radius:10px;background:#1B2540;color:#E5E7EB;font:800 12.5px Inter,sans-serif;cursor:pointer}.ttsal-seg button.on{background:#DB2777;color:#fff}'+
+ '.ttsal-tb{width:100%;border-collapse:collapse;background:#111A2E;border-radius:12px;overflow:hidden}.ttsal-tb th{font-size:10.5px;color:#94A3B8;text-align:right;padding:6px;text-transform:uppercase}.ttsal-tb th:first-child{text-align:left}'+
+ '.ttsal-tb td{font-size:12.5px;padding:6px;border-bottom:1px solid #1B2742;text-align:right;white-space:nowrap}.ttsal-tb td:first-child{text-align:left;white-space:normal}.ttsal-tb td.n{font-weight:900;color:#fff}.ttsal-tb td.up{color:#86EFAC;font-weight:800}.ttsal-tb td.eq{color:#64748B}'+
+ '.ttsal-tb td.sec{background:#16213A;font-size:11px;font-weight:900;color:#F9A8D4;text-align:left;letter-spacing:.3px}.ttsal-nota{font-size:11.5px;color:#94A3B8;line-height:1.45;margin-top:10px}';
+document.head.appendChild(s);
+function arranca(){ aviso(); try{ if(document.getElementById('p-nomina')) nominaEtiqueta(); }catch(e){} }
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', arranca); else arranca();
+// Si la app se queda abierta y cambia el día (31/12 → 1/1), el aviso y la tabla de hoy se ponen al día
+setInterval(function(){ try{ var Y=ttAnioHoy(); if(Y!==TT_SAL_ACT){ ttPonAnio(Y, true); aviso(); } }catch(e){} }, 60000);
+})();
+</script>
+
 </body>
 </html>

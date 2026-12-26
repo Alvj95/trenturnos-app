@@ -405,7 +405,12 @@
     var wgPuestos = {}, wgCq = null, wgCqT = 0, wgCqEnCurso = false;
     function wgR2(x) { return Math.round(x * 100) / 100; }
     // Nómina neta estimada del mes (la misma cuenta que la pantalla «Nómina»).
+    // Tabla salarial por año: las horas (mes anterior) con la tabla de su año; los fijos, con la del mes que se cobra.
     function wgNeto(y, m) {
+      try { if (typeof ttConAnio === 'function') { var mt0 = _nominaMesAnterior(y, m); return ttConAnio(mt0 && mt0.anio, wgNeto0, null, [y, m]); } } catch (x) {}
+      return wgNeto0(y, m);
+    }
+    function wgNeto0(y, m) {
       var TV = window.TV || {}, rol = AJ.rol || 'tripulante', t = TARIFAS_ROL[rol] || TARIFAS_ROL.tripulante;
       var fijos = _nominaConceptosFijos(rol, y, m);
       if (AJ.tieneCAPH && parseFloat(AJ.caphImporte) > 0) fijos.push({ val: wgR2(parseFloat(AJ.caphImporte)) });
