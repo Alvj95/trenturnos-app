@@ -41678,6 +41678,15 @@ function eur(x){ return (Math.round(x*100)/100).toFixed(2).replace('.',',')+' �
 function col(m){ return m>45?'p2':(m>10?'p1':'p0'); }
 var TRAB={ordinario:1,trabajado:1,art5152:1,'vuelta-pernocta':1,'pernocta3-intermedio':1};
 // Retrasos de un mes, con el día, el recorrido y el dinero (misma regla que «Información adicional»)
+// Tipo de día de cada retraso (aclarado por Alex):
+//  · HTDL / Art. 51-52 por dinero → va por dinero (con su €) · por día → «lo pediste por día» (sin €)
+//  · tren grafiado (jornada normal) → sale con su retraso · cambio de turno → solo el retraso
+function etiq(k, cambio){ if(cambio) return {e:'🔄 Cambio', c:'cb'};
+  var t=TV[k]; if(!t) return {e:'', c:''}; var o=t.origenPernocta&&TV[t.origenPernocta]?TV[t.origenPernocta]:t;
+  if(o.tipo==='trabajado'||o.tipo==='art5152'){ var n=o.tipo==='art5152'?'Art. 51/52':'HTDL', cp=o.tipo==='art5152'?o.compensacion:o.comp;
+    if(cp==='dias') return {e:n+' · lo pediste por día', c:'di'}; if(cp==='mix') return {e:n+' · mitad dinero, mitad día', c:'mx'}; return {e:n+' · por dinero', c:'de'}; }
+  return {e:'Grafiado', c:'gr'}; }
+function tramoAB(t, tramo){ if(!t) return ['','']; return (tramo===2&&t.sal2)?[t.sal2,t.lle2]:[t.sal,t.lle]; }
 function delMes(y,m){
   var pref=y+'-'+p2(m), ks=Object.keys(TV||{}).filter(function(k){ return k.indexOf(pref)===0; }).sort(), L=[], e=null;
   if(!ks.length) return {L:L, ks:ks};
@@ -41686,14 +41695,21 @@ function delMes(y,m){
   (e.retrasos||[]).forEach(function(r){ var mi=parseInt(r.minutos,10)||0; if(mi<=0) return; var k=porLbl[r.fecha]||null, t=k?TV[k]:null, a='', b='';
     if(t){ if(r.tramo===2&&t.sal2){ a=t.sal2; b=t.lle2; } else { a=t.sal; b=t.lle; } }
     var imp=!!(r.esHTDL&&(r.tramo===2||(r.tramo===1&&r.esEnlacePernocta))), ee=imp?Math.round(mi/60*(+e.HTDL||0)*100)/100:0;
-    L.push({k:k, dia:k?parseInt(k.slice(8),10):0, min:mi, tren:String(r.tren||r.numTren||'').replace(/^#/,''), tramo:r.tramo, a:corto(a), b:corto(b), eur:ee, imp:imp}); });
+    var et=etiq(k,false); L.push({et:et.e, ec:et.c, k:k, dia:k?parseInt(k.slice(8),10):0, min:mi, tren:String(r.tren||r.numTren||'').replace(/^#/,''), tramo:r.tramo, a:corto(a), b:corto(b), eur:ee, imp:imp}); });
+  // Los que solo se apuntan (no suman): HTDL por día, la ida de un HTDL por dinero… y los de un cambio de turno
+  ks.forEach(function(k){ var t=TV[k], ab;
+    (t&&t.retrasosAnotados||[]).forEach(function(r){ var mi=parseInt(r.minutos,10)||0; if(mi<=0) return; ab=tramoAB(t,r.tramo); var et=etiq(k,false);
+      L.push({et:et.e+(et.c==='de'?' · esta no suma':''), ec:et.c, k:k, dia:parseInt(k.slice(8),10), min:mi, tren:String(r.tren||'').replace(/^#/,''), tramo:r.tramo, a:corto(ab[0]), b:corto(ab[1]), eur:0, imp:false}); });
+    ((typeof TV2!=='undefined'&&TV2[k])||[]).forEach(function(ref){ if(!ref||!ref.turno_referencia_externa) return;
+      (ref.retrasosAnotados||[]).forEach(function(r){ var mi=parseInt(r.minutos,10)||0; if(mi<=0) return; ab=tramoAB(ref,r.tramo);
+        L.push({et:'🔄 Cambio', ec:'cb', k:k, dia:parseInt(k.slice(8),10), min:mi, tren:String(r.tren||'').replace(/^#/,''), tramo:r.tramo, a:corto(ab[0]), b:corto(ab[1]), eur:0, imp:false}); }); }); });
   L.sort(function(x,y_){ return (x.k||'').localeCompare(y_.k||'') || x.tramo-y_.tramo; });
   return {L:L, ks:ks}; }
 function trenesHechos(ks){ var n=0, c={}; ks.forEach(function(k){ var t=TV[k]; if(!t||!TRAB[t.tipo]) return; [t.numTren,t.numTrenVuelta].forEach(function(x){ x=String(x||'').replace(/\D/g,''); if(x){ n++; c[x]=(c[x]||0)+1; } }); }); return {n:n, c:c}; }
 function ranking(L){ var R={}; L.forEach(function(r){ if(!r.tren) return; var o=R[r.tren]||(R[r.tren]={tren:r.tren, v:0, min:0}); o.v++; o.min+=r.min; });
   return Object.keys(R).map(function(k){ return R[k]; }).sort(function(a,b){ return b.min-a.min; }); }
 function filaRet(r, conDia){ return '<div class="rt-row">'+(conDia?'<span class="d">'+r.dia+' '+MESES_C[(statsM.getMonth())]+'</span>':'')+'<span class="t">'+(r.tren?'#'+esc(r.tren):'—')+'</span>'+
-  '<span class="s">'+(r.a?esc(r.a)+(r.b?' → '+esc(r.b):''):'')+(r.tramo?' · '+(r.tramo===2?'vuelta':'ida'):'')+(r.imp?' <b class="eur">+'+eur(r.eur)+'</b>':(conDia?'':' · informativo'))+'</span><span class="pill '+col(r.min)+'">+'+r.min+'′</span></div>'; }
+  '<span class="s">'+(r.a?esc(r.a)+(r.b?' → '+esc(r.b):''):'')+(r.tramo?' · '+(r.tramo===2?'vuelta':'ida'):'')+(r.et?'<br><em class="et '+r.ec+'">'+esc(r.et)+'</em>':'')+(r.imp?' <b class="eur">+'+eur(r.eur)+'</b>':'')+'</span><span class="pill '+col(r.min)+'">+'+r.min+'′</span></div>'; }
 function barras(R,max,lbl){ return R.map(function(o){ var w=Math.max(6,Math.round(o.min/max*100)); return '<div class="rt-row"><span class="t" style="width:58px">#'+esc(o.tren)+'</span><div class="bar"><u style="width:'+w+'%;background:'+(w>=90?'#EF4444':'#F59E0B')+'"></u></div><span class="s" style="flex:none;text-align:right;min-width:98px">'+lbl(o)+'</span></div>'; }).join(''); }
 function seg(){ return '<div class="rt-seg"><span class="'+(RS.vista==='mes'?'on':'')+'" onclick="rtVista(\'mes\')">Mes</span><span class="'+(RS.vista==='anio'?'on':'')+'" onclick="rtVista(\'anio\')">Año</span></div>'; }
 function cab(t,sub,big){ return '<div class="rt-hd"><div class="ico">⏱️</div><div><b>'+t+'</b><small>'+sub+'</small></div><div class="r"><div class="big">'+big+'</div></div></div>'; }
@@ -41703,7 +41719,7 @@ function vistaMes(){ var y=statsM.getFullYear(), m=statsM.getMonth()+1, D=delMes
   var tot=0, ee=0, nImp=0, peor=L[0]; L.forEach(function(r){ tot+=r.min; ee+=r.eur; if(r.imp) nImp++; if(r.min>peor.min) peor=r; });
   h+=cab('Retrasos de '+MES[m-1],'De los trenes que has hecho',hm(tot));
   h+='<div class="rt-g3"><div><b>'+L.length+'</b><small>tren'+(L.length===1?'':'es')+' con retraso</small></div><div><b>'+Math.round(tot/L.length)+' min</b><small>de media</small></div><div><b style="color:#FCA5A5">'+peor.min+' min</b><small>el peor'+(peor.tren?' (#'+esc(peor.tren)+')':'')+'</small></div></div>';
-  h+='<div class="rt-din">💶 '+(ee>0?'Te han dado <b>+'+eur(ee)+'</b> de HTDL':'Este mes no te han dado dinero')+' <span>· '+nImp+' cuenta'+(nImp===1?'':'n')+' para el dinero, '+(L.length-nImp)+' '+(L.length-nImp===1?'es informativo':'son informativos')+'</span></div>';
+  h+='<div class="rt-din">💶 '+(ee>0?'Te han dado <b>+'+eur(ee)+'</b> de HTDL':'Este mes no te han dado dinero')+'</div><div class="rt-tipos">'+[['de','por dinero','por dinero'],['di','por día','por día'],['mx','mitad y mitad','mitad y mitad'],['gr','grafiado','grafiados'],['cb','cambio','cambios']].map(function(x){ var n=L.filter(function(r){ return r.ec===x[0]; }).length; return n?'<span class="et '+x[0]+'">'+n+' '+(n===1?x[1]:x[2])+'</span>':''; }).join('')+'</div>';
   // calendario
   var porDia={}; L.forEach(function(r){ if(r.k) (porDia[r.k]=porDia[r.k]||[]).push(r); });
   var n=new Date(y,m,0).getDate(), off=(new Date(y,m-1,1).getDay()+6)%7;
@@ -41716,7 +41732,7 @@ function vistaMes(){ var y=statsM.getFullYear(), m=statsM.getMonth()+1, D=delMes
     h+='<div class="rt-dia"><div class="mut">'+['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][dd.getDay()]+' '+dd.getDate()+'</div>'+porDia[RS.dia].map(function(r){ return filaRet(r,false); }).join('')+'</div>'; }
   else h+='<div class="mut" style="text-align:center;margin-top:6px">Toca un día marcado para ver sus retrasos</div>';
   h+='<div class="rt-h2">📋 Cada retraso</div>'+L.map(function(r){ return filaRet(r,true); }).join('');
-  var Rk=ranking(L).slice(0,3); if(Rk.length) h+='<div class="rt-h2">🐢 El que más se retrasó este mes</div>'+barras(Rk,Rk[0].min,function(o){ return o.v+' vez'+(o.v===1?'':'es')+' · '+o.min+'′'; });
+  var Rk=ranking(L).slice(0,3); if(Rk.length) h+='<div class="rt-h2">🐢 El que más se retrasó este mes</div>'+barras(Rk,Rk[0].min,function(o){ return o.v+(o.v===1?' vez':' veces')+' · '+o.min+'′'; });
   return h+'<div class="mut" style="margin-top:8px">👉 Toca «Año» arriba para ver todo '+y+'</div>'; }
 
 function vistaAnio(){ var y=statsM.getFullYear(), A=[], porMes=[], ksAll=[], h=seg();
@@ -41729,7 +41745,7 @@ function vistaAnio(){ var y=statsM.getFullYear(), A=[], porMes=[], ksAll=[], h=s
   h+='<div class="rt-h2">📈 Minutos por mes <small>toca un mes para verlo</small></div><div class="rt-ch">'+porMes.map(function(v,i){ return '<div onclick="rtIrMes('+i+')"><u style="height:'+Math.max(2,Math.round(v/mx*80))+'px;background:'+(i===pm?'#EF4444':'#F59E0B')+'"></u>'+MES[i][0].toUpperCase()+'</div>'; }).join('')+'</div>';
   h+='<div class="mut" style="margin:4px 0 2px">El peor mes: <b style="color:#FCA5A5">'+MES[pm]+'</b> · '+hm(mx)+'</div>';
   var Rk=ranking(A); if(Rk.length){ var R5=Rk.slice(0,5).map(function(o){ o.media=Math.round(o.min/o.v); return o; });
-    h+='<div class="rt-h2">🐢 Tus trenes más impuntuales</div>'+barras(R5,R5[0].min,function(o){ return o.v+' vez'+(o.v===1?'':'es')+' · '+o.media+'′ de media'; }); }
+    h+='<div class="rt-h2">🐢 Tus trenes más impuntuales</div>'+barras(R5,R5[0].min,function(o){ return o.v+(o.v===1?' vez':' veces')+' · '+o.media+'′ de media'; }); }
   // el más puntual: el que más hiciste (5 o más) con menos retrasos
   var conR={}; A.forEach(function(r){ if(r.tren){ var o=conR[r.tren]||(conR[r.tren]={v:0,min:0}); o.v++; o.min+=r.min; } });
   var best=Object.keys(TH.c).filter(function(t){ return TH.c[t]>=5; }).map(function(t){ var o=conR[t]||{v:0,min:0}; return {t:t, n:TH.c[t], v:o.v, min:o.min, ratio:o.v/TH.c[t]}; })
@@ -41761,7 +41777,8 @@ var s=document.createElement('style'); s.textContent=
  '#rt-sec .rt-row .d{width:44px;flex:none;color:var(--tx3,#94A3B8);font-weight:700;font-size:11.5px}#rt-sec .rt-row .t{font-weight:800;flex:none}#rt-sec .rt-row .s{flex:1;color:var(--tx3,#94A3B8);font-size:11px;min-width:0}#rt-sec .eur{color:#4ADE80;font-weight:800}'+
  '#rt-sec .bar{height:8px;border-radius:5px;background:rgba(255,255,255,.08);flex:1;position:relative;overflow:hidden}#rt-sec .bar u{position:absolute;inset:0 auto 0 0;border-radius:5px}'+
  '#rt-sec .rt-ch{display:flex;align-items:flex-end;gap:5px;height:96px}#rt-sec .rt-ch div{flex:1;text-align:center;font-size:9.5px;color:var(--tx3,#64748B);cursor:pointer}#rt-sec .rt-ch u{display:block;border-radius:4px 4px 0 0;margin-bottom:3px}'+
- '#rt-sec .mut{color:var(--tx3,#94A3B8);font-size:11.5px}#rt-sec .rt-vacio{text-align:center;padding:16px 6px 6px;font-size:13px;color:var(--tx2,#CBD5E1);line-height:1.5}#rt-sec .rt-vacio small{color:var(--tx3,#94A3B8)}';
+ '#rt-sec .et{font-style:normal;font-size:10.5px;font-weight:800;border-radius:6px;padding:1px 6px;display:inline-block;margin-top:3px}#rt-sec .et.de{background:rgba(34,197,94,.14);color:#86EFAC}#rt-sec .et.di{background:rgba(59,130,246,.16);color:#93C5FD}#rt-sec .et.mx{background:rgba(168,85,247,.16);color:#D8B4FE}#rt-sec .et.gr{background:rgba(148,163,184,.14);color:#CBD5E1}#rt-sec .et.cb{background:rgba(249,115,22,.16);color:#FDBA74}'+
+ '#rt-sec .rt-tipos{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#rt-sec .rt-tipos .et{font-size:11px;padding:3px 8px;margin:0}#rt-sec .mut{color:var(--tx3,#94A3B8);font-size:11.5px}#rt-sec .rt-vacio{text-align:center;padding:16px 6px 6px;font-size:13px;color:var(--tx2,#CBD5E1);line-height:1.5}#rt-sec .rt-vacio small{color:var(--tx3,#94A3B8)}';
 document.head.appendChild(s);
 var _rtRS=window.renderStats; if(typeof _rtRS==='function') window.renderStats=function(){ var r=_rtRS.apply(this, arguments); pinta(); return r; };
 })();
