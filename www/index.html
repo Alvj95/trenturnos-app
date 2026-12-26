@@ -42249,6 +42249,7 @@ var IDEAS=[
  ['⏱️ Horas y descansos',['¿Me faltan horas para las 163?','¿Cuántos DOP me quedan?','¿Cumplo el descanso si llego a las 23:40 y entro a las 7?']],
  ['🚆 Retrasos y cómputo',['¿Cuánto retraso llevo este mes?','¿Qué tren se retrasa más?','¿Me cuadra el Excel?']],
  ['📋 Secuencia operativa',['¿Cuántas veces paso el bar móvil?','¿Toca bienvenida?','¿Dónde hago la despedida?','¿Qué fichas tienes?']],
+ ['🔄 Cambios',['¿Qué tren puedo hacer que llegue antes de las 17 a base?','¿Con quién cambio mi próximo viaje por uno que llegue antes?']],
  ['👥 Compañeros',['¿Quién libra el viernes?','¿Con quién voy mañana?','¿Quién va con (nombre) el 21?','¿Cuál es el horario de (nombre)?']],
  ['🎉 Mi año',['¿Cuántos km he hecho este año?','¿Dónde he ido más?']]];
 function ideasHtml(){ return '<div class="agt-ideas">'+IDEAS.map(function(g){ return '<b>'+g[0]+'</b><div>'+g[1].map(function(q){ var tx=q.indexOf('(nombre)')>=0; return '<span'+(tx?' data-rellenar="1"':'')+'>'+agtEsc(q)+'</span>'; }).join('')+'</div>'; }).join('')+'</div>'; }
@@ -42342,6 +42343,56 @@ var _r=agtResponder;
 agtResponder=async function(texto, ctx){ var r=null; try{ r=responder(texto, ctx); }catch(e){ r=null; } if(r) return r;
   try{ if(ctx&&ctx.personas){ var P=personaEn(' '+agtNorm(texto)+' ', ctx); if(P&&P.hits.length===1) ULT=P.hits[0]; } }catch(e){}
   return _r(texto, ctx); };
+})();
+</script>
+
+<script>
+/* ═══ NUEVO — Mi agente: «¿qué tren puedo hacer que llegue antes de las 17 a base?» y
+   «¿con quién cambio mi Vigo por uno que llegue antes?» (pedido por Alex) ═══
+   Mira tus próximos viajes y, para cada uno, quién tiene ese día un viaje que vuelve antes a base.
+   Usa la misma búsqueda y las mismas comprobaciones de los cambios de siempre (descansos, dos turnos…). Solo lee. */
+(function(){
+if(window.__agtAntes) return; window.__agtAntes=true;
+function hora(T){ var m=T.match(/ antes de (?:las |la )?(\d{1,2})(?:[:h.](\d{2}))?h? /); if(!m) return null; var H=parseInt(m[1],10); if(H>24) return null; return H*60+parseInt(m[2]||'0',10); }
+function aBase(v){ return v.co; } // hora a la que vuelves a base (último día del viaje)
+function responder(texto, ctx){
+  if(!ctx||ctx.error||!ctx.yo) return null;
+  var T=' '+agtNorm(texto)+' ';
+  var llegar=/ (llegue|llegar|llego|llegara|acabe|acabar|termine|terminar|vuelva|volver|regrese|regresar|este en (casa|base)|estar en (casa|base)|plegue|plegar)( a (base|casa))? (antes|pronto|mas pronto|temprano|primero)/.test(T) || / (llegue|llegar|vuelva|volver|acabe|termine)( a (base|casa))? antes de (las |la )?\d/.test(T) || / (llegue|llegar|vuelva|volver) antes a (base|casa) /.test(T);
+  var miTurno=/ (puedo hacer|puedo coger|puedo cambiar|podria hacer|podria cambiar|cambiar|cambio|cambiarme|cambiarlo|con quien|algun tren|algun turno|algun viaje|otro tren|otro turno|por uno|por otro|que tren|que trenes|que turno|que turnos|que viaje) /.test(T);
+  if(!llegar || !miTurno) return null;
+  var q=agtEntender(texto, ctx, null);
+  if(q.mesNombrado && q.mesNombrado!==ctx.mes) return null;
+  var lim=hora(T), mio=/ (mi|mis) /.test(T) && q.destinos && q.destinos.length;
+  if(q.dias.length && !mio) return null; // con día concreto ya lo resuelve la búsqueda de siempre
+  var desde=ctx.hoyDia||1, yo=ctx.yo;
+  var mios=yo.viajes.filter(function(v){ return !v.reserva && v.dias[0]>=desde && (!q.dias.length || q.dias.indexOf(v.dias[0])>=0) && (!mio || q.destinos.some(function(c){ return v.ruta.indexOf(c)>=0; })); });
+  var dn=mio?(q.destinoTxt||agtNombreEst(q.destino)):'';
+  if(!mios.length) return {html: mio?'En lo que queda de '+AGT.MESES[ctx.mes-1]+' no tienes ningún viaje a <b>'+agtEsc(dn)+'</b> 🤷':'En lo que queda de '+AGT.MESES[ctx.mes-1]+' no tienes viajes que cambiar 😊', chips:[]};
+  AGT_RES=[];
+  var h='', total=0, yaBien=[], sin=[], mostrados=0;
+  mios.slice(0,6).forEach(function(A){
+    var tope=lim!=null?lim:(aBase(A)!=null?aBase(A)-1:null), x=agtViajeTxt(A, ctx);
+    if(tope==null) return;
+    if(lim!=null && aBase(A)!=null && aBase(A)<=lim){ yaBien.push(ctx.diaCorto(A.dias[0])+' ('+agtHora(aBase(A))+')'); return; }
+    var R=agtBuscarCambios({accion:'cambio', dias:[A.dias[0]], ofrece:[], horas:{}, explica:[], texto:texto}, ctx);
+    var ok=R.res.filter(function(r){ return r.estado!=='no' && !r.B.reserva && aBase(r.B)!=null && aBase(r.B)<=tope && (r.B.ci==null || aBase(r.B)>=r.B.ci || r.B.dias.length>1); })
+      .sort(function(a,b){ return ({ok:0,ojo:1}[a.estado]-{ok:0,ojo:1}[b.estado]) || aBase(a.B)-aBase(b.B); });
+    if(!ok.length){ sin.push(ctx.diaCorto(A.dias[0])); return; }
+    total+=ok.length;
+    if(mostrados>=4) return; mostrados++;
+    h+='<div class="agt-txt" style="margin-top:8px">📅 <b>'+ctx.diaTxt(A.dias[0])+'</b> · tú tienes el <b>'+agtEsc(x.nums)+'</b>'+(A.destino?' a '+agtEsc(agtNombreEst(A.destino)):'')+(A.pernocta?' (pernocta)':'')+', vuelves a base a las <b>'+agtHora(aBase(A))+'</b>. Hay <b>'+ok.length+'</b> que '+(ok.length===1?'vuelve':'vuelven')+' antes:</div>';
+    ok.slice(0,2).forEach(function(r){ h+=agtTarjeta(r, A, ctx); });
+    if(ok.length>2) h+='<div class="agt-txt" style="opacity:.75">…y '+(ok.length-2)+' más ese día. Pregúntame «¿qué turnos llegan antes de las '+agtHora(tope).replace(':00','')+' el '+A.dias[0]+'?»</div>'; });
+  var cab='<div class="agt-txt">'+(lim!=null?'Busco viajes que <b>vuelvan a base antes de las '+agtHora(lim)+'</b>':'Busco viajes que <b>vuelvan a base antes que el tuyo</b>')+(mio?' para cambiar <b>tu '+agtEsc(dn)+'</b>':' para cambiar tus próximos viajes')+'.</div>';
+  if(!total) h='<div class="agt-txt" style="margin-top:6px">No he encontrado a nadie con un viaje que vuelva antes y encaje 😕</div>';
+  var pie='';
+  if(yaBien.length) pie+='<div class="agt-txt">✅ Ya vuelves antes de las '+agtHora(lim)+' el '+yaBien.join(', ')+'.</div>';
+  if(sin.length && total) pie+='<div class="agt-txt" style="opacity:.75">Sin opciones el '+sin.join(', ')+'.</div>';
+  return {html:cab+h+pie+agtExplica('Comparo la hora de deje del último día del viaje (cuando vuelves a base) en el Horario General. El cambio es de viaje entero y te aviso si algo choca ⚠️.'),
+    chips: lim==null?['¿Y que llegue antes de las 16?']:['¿Y que llegue antes de las '+Math.min(23, Math.floor(lim/60)+2)+'?']}; }
+var _r=agtResponder;
+agtResponder=async function(texto, ctx){ var r=null; try{ r=responder(texto, ctx); }catch(e){ try{ console.log('agtAntes', e); }catch(x){} r=null; } if(r) return r; return _r(texto, ctx); };
 })();
 </script>
 
