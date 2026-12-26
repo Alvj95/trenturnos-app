@@ -42243,6 +42243,7 @@ agtEnviar=async function(texto){ var ctx=_agtCtx;
 var SIN_HG=['¿Cuánto voy a cobrar este mes?','¿Me faltan horas para las 163?','¿Qué fichas tienes?'];
 var IDEAS=[
  ['📅 Mis turnos',['¿Qué hago mañana?','¿Cuándo es mi próximo libre?','¿Cuántas pernoctas tengo?']],
+ ['🏖️ Vacaciones y libres',['¿Cuándo son mis vacaciones?','¿Cuándo vuelvo de vacaciones?','¿Libro este finde?','¿Cuántos libres me quedan este mes?','¿Libro en Nochevieja?','¿Cuándo libramos (nombre) y yo?']],
  ['💶 Dinero',['¿Cuánto voy a cobrar este mes?','¿Cuánto llevo de HTDL?','¿Cuánto me sube el sueldo?','¿Cuánto vale la hora extra?']],
  ['⏱️ Horas y descansos',['¿Me faltan horas para las 163?','¿Cuántos DOP me quedan?','¿Cumplo el descanso si llego a las 23:40 y entro a las 7?']],
  ['🚆 Retrasos y cómputo',['¿Cuánto retraso llevo este mes?','¿Qué tren se retrasa más?','¿Me cuadra el Excel?']],
@@ -42252,7 +42253,7 @@ var IDEAS=[
  ['🎉 Mi año',['¿Cuántos km he hecho este año?','¿Dónde he ido más?']]];
 function ideasHtml(){ return '<div class="agt-ideas">'+IDEAS.map(function(g){ return '<b>'+g[0]+'</b><div>'+g[1].map(function(q){ var tx=q.indexOf('(nombre)')>=0; return '<span'+(tx?' data-rellenar="1"':'')+'>'+agtEsc(q)+'</span>'; }).join('')+'</div>'; }).join('')+'</div>'; }
 document.addEventListener('click', function(e){ var s=e.target&&e.target.closest&&e.target.closest('.agt-ideas span'); if(!s) return;
-  if(s.getAttribute('data-rellenar')){ var i=document.getElementById('agt-inp'); if(i){ var hor=/horario/.test(s.textContent); i.value=hor?'¿Cuál es el horario de ?':'¿Quién va con  el 21?'; i.focus(); try{ var pz=hor?23:14; i.setSelectionRange(pz,pz); }catch(x){} } return; }
+  if(s.getAttribute('data-rellenar')){ var i=document.getElementById('agt-inp'); if(i){ var tx=s.textContent, v=tx.replace('(nombre)',''), pz=tx.indexOf('(nombre)'); i.value=v.replace('  ',' '); i.focus(); try{ i.setSelectionRange(pz,pz); }catch(x){} } return; }
   agtEnviar(s.textContent); });
 var _ab=agtAbrir;
 agtAbrir=function(){ var r=_ab.apply(this, arguments);
@@ -42391,6 +42392,133 @@ function responder(texto, ctx){
     chips: lim==null?['¿Y que llegue antes de las 16?']:['¿Y que llegue antes de las '+Math.min(23, Math.floor(lim/60)+2)+'?']}; }
 var _r=agtResponder;
 agtResponder=async function(texto, ctx){ var r=null; try{ r=responder(texto, ctx); }catch(e){ try{ console.log('agtAntes', e); }catch(x){} r=null; } if(r) return r; return _r(texto, ctx); };
+})();
+</script>
+
+<script>
+/* ═══ NUEVO — Mi agente: vacaciones y días libres (pedido por Alex) ═══
+   · Tus vacaciones del año (de tu calendario), cuándo vuelves, cuántos días llevas.
+   · Libres: cuántos te quedan, findes libres, días libres seguidos, cuántos días trabajas seguidos, cuánto falta para librar.
+   · Fiestas: Nochebuena, Navidad, Nochevieja, Año Nuevo y Reyes se entienden como su día.
+   · «¿Cuándo libramos Lucía y yo?», «¿quién está de vacaciones esta semana?». Solo lee. */
+(function(){
+if(window.__agtLib) return; window.__agtLib=true;
+var MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'], DS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'], DC=['dom','lun','mar','mié','jue','vie','sáb'];
+var FIESTAS=[[/ (noche ?buena) /,24,12,'Nochebuena'],[/ (navidad|navidades|dia de navidad) /,25,12,'Navidad'],[/ (noche ?vieja|fin de ano|ultimo dia del ano) /,31,12,'Nochevieja'],[/ (ano nuevo|primero de ano|primer dia del ano) /,1,1,'Año Nuevo'],[/ (reyes|dia de reyes) /,6,1,'Reyes']];
+function N(s){ return ' '+agtNorm(s)+' '; }
+function p2(n){ return (n<10?'0':'')+n; }
+function R(h,c){ return {html:h, chips:c||[]}; }
+function exp(t){ return '<span class="agt-ex">💡 '+t+'</span>'; }
+function fecha(k){ var d=new Date(k+'T00:00:00'); return DC[d.getDay()]+' '+d.getDate()+(d.getMonth()!==new Date().getMonth()?' de '+MES[d.getMonth()]:''); }
+function fiesta(T){ for(var i=0;i<FIESTAS.length;i++) if(FIESTAS[i][0].test(T)) return FIESTAS[i]; return null; }
+// En el Horario General: ¿qué es ese día para una persona?
+function trabaja(p,d){ return !!(p.porDia&&p.porDia[d]); }
+function libre(p,d){ var c=p.dias[d]; return !trabaja(p,d) && c && (c.tipo==='libre'||c.tipo==='ausente'); }
+function vac(p,d){ var c=p.dias[d]; return c && c.tipo==='ausente' && /vacaciones/.test(AGT.AUSENTE[c.cod]||''); }
+function lista(ds, ctx){ return ds.map(function(d){ return ctx.diaCorto(d); }).join(', '); }
+function tramos(ds){ var o=[]; ds.forEach(function(d){ var u=o[o.length-1]; if(u && d===u[1]+1) u[1]=d; else o.push([d,d]); }); return o; }
+// Tus vacaciones en el calendario de la app (todo el año)
+var TVAC={vacaciones:1}, TLIB={descanso:1,libre:1,dop:1,comp:1};
+function misDias(tipos, y){ return Object.keys(window.TV||{}).filter(function(k){ return k.indexOf(y+'-')===0 && TV[k] && tipos[TV[k].tipo]; }).sort(); }
+function bloquesK(ks){ var o=[]; ks.forEach(function(k){ var u=o[o.length-1], d=new Date(k+'T00:00:00'); if(u){ var a=new Date(u[1]+'T00:00:00'); a.setDate(a.getDate()+1); if(a.getTime()===d.getTime()){ u[1]=k; return; } } o.push([k,k]); }); return o; }
+function txtBloque(b){ return b[0]===b[1]?fecha(b[0]):fecha(b[0])+' al '+fecha(b[1]); }
+function hoyK(){ var h=new Date(); return h.getFullYear()+'-'+p2(h.getMonth()+1)+'-'+p2(h.getDate()); }
+
+function vacaciones(T, ctx){
+  if(!/ (vacaciones|vacas|vacaciones?) /.test(T)) return null;
+  var quien=/ (quien|quienes|alguien|companeros|gente) /.test(T) || / cuantos (estan|hay|companeros|se van) /.test(T);
+  // ¿Quién está de vacaciones el 29?
+  if(quien && ctx && ctx.personas && / (el|dia|del) \d{1,2} /.test(T) && !/ (semana|quincena| al \d) /.test(T)){ var q0=agtEntender(T, ctx, null), d0=q0.dias&&q0.dias[0];
+    if(d0 && !q0.mesOtro){ var L0=ctx.personas.filter(function(p){ return p!==ctx.yo && vac(p,d0); });
+      return R(L0.length?'El <b>'+ctx.diaTxt(d0)+'</b> '+(L0.length===1?'está':'están')+' de vacaciones '+L0.length+' compañero'+(L0.length===1?'':'s')+' 🏖️<div class="agt-nombres">'+L0.map(function(p){ return '<span>'+agtEsc(agtNombreCorto(p.nombre))+'</span>'; }).join('')+'</div>':'El <b>'+ctx.diaTxt(d0)+'</b> nadie de tu base está de vacaciones 🙂'); } }
+  // ¿Quién está de vacaciones esta semana / la semana que viene?
+  if(quien && ctx && ctx.personas && / (esta semana|semana que viene|proxima semana|siguiente semana) /.test(T)){
+    var h=ctx.hoyDia||1, a=h, b;
+    if(/ (que viene|proxima|siguiente) /.test(T) || ctx.diaSem(h)===0){ a=h; while(a<=ctx.nDias && ctx.diaSem(a)!==1) a++; if(ctx.diaSem(h)===1 && !/ (que viene|proxima|siguiente) /.test(T)) a=h; }
+    b=a; while(b<ctx.nDias && ctx.diaSem(b)!==0) b++;
+    if(a>ctx.nDias) return R('Esa semana ya cae en el mes que viene. Cuando cargues ese Horario General en Compañeros, te lo digo 😉');
+    var L=ctx.personas.filter(function(p){ if(p===ctx.yo) return false; for(var d=a; d<=b; d++) if(vac(p,d)) return true; return false; });
+    return R(L.length?'Del <b>'+ctx.diaCorto(a)+'</b> al <b>'+ctx.diaCorto(b)+'</b> '+(L.length===1?'está':'están')+' de vacaciones '+L.length+' compañero'+(L.length===1?'':'s')+' 🏖️'+L.map(function(p){ var ds=[]; for(var d=a; d<=b; d++) if(vac(p,d)) ds.push(d); return '<div class="agt-txt">'+agtEsc(agtNombreCorto(p.nombre))+' · '+tramos(ds).map(function(t){ return t[0]===t[1]?t[0]:t[0]+'–'+t[1]; }).join(', ')+'</div>'; }).join(''):'Del <b>'+ctx.diaCorto(a)+'</b> al <b>'+ctx.diaCorto(b)+'</b> nadie de tu base está de vacaciones 🙂'); }
+  if(quien) return null;
+  if(/ (mis|tengo|me quedan|llevo|he cogido|he gastado|cojo|vuelvo|me tocan|mi) /.test(T) || / cuando (son|tengo|empiezan|empiezo|me voy|acaban|termino) /.test(T)){
+    var y=new Date().getFullYear(), ks=misDias(TVAC, y), hk=hoyK(), B=bloquesK(ks), fut=B.filter(function(b){ return b[1]>=hk; });
+    if(/ (vuelvo|acaban|termino|se acaban|me reincorporo) /.test(T)){
+      var cur=fut[0]; if(!cur) return R('No tienes vacaciones apuntadas a partir de hoy 🙃');
+      var f=new Date(cur[1]+'T00:00:00'); f.setDate(f.getDate()+1); var k2=f.getFullYear()+'-'+p2(f.getMonth()+1)+'-'+p2(f.getDate()), t2=TV[k2];
+      return R((cur[0]<=hk?'Estás de vacaciones hasta el <b>':'Tus próximas vacaciones acaban el <b>')+fecha(cur[1])+'</b>. Vuelves el <b>'+fecha(k2)+'</b>'+(t2&&t2.numTren?' con el <b>'+agtEsc(t2.numTren)+'</b>'+(t2.hF?' (tomas a las '+t2.hF+')':''):(t2&&TLIB[t2.tipo]?', que además libras 😄':''))+'.'); }
+    if(!ks.length) return R('En '+y+' no tienes vacaciones apuntadas en tu calendario 🙃'+exp('Las cuento desde el calendario de la app (días puestos como «vacaciones»).'));
+    var pas=ks.filter(function(k){ return k<hk; }).length, prox=ks.length-pas;
+    return R('En <b>'+y+'</b> tienes <b>'+ks.length+' días</b> de vacaciones en tu calendario: '+pas+' ya disfrutados'+(prox?' y <b>'+prox+'</b> por delante':'')+' 🏖️'+B.map(function(b){ return '<div class="agt-txt">'+(b[1]<hk?'✔️ ':'📅 ')+txtBloque(b)+'</div>'; }).join('')
+      +(/ (quedan|me tocan|cuantos me) /.test(T)?'<div class="agt-txt">Cuántos te tocan al año depende de tu contrato; revísalo con la empresa.</div>':'')+exp('Lo cuento con los días que tienes puestos como «vacaciones» en el calendario.'), ['¿Cuándo vuelvo de vacaciones?']); }
+  return null; }
+
+function libres(T, ctx){
+  var yo=ctx&&ctx.yo; if(!yo) return null;
+  var h=ctx.hoyDia||1;
+  // ¿Cuántos libres me quedan este mes?
+  if(/ (cuantos|cuantas) (dias )?(libres|descansos) (me quedan|quedan|tengo|me faltan) | libres me quedan | descansos me quedan /.test(T)){
+    var ds=[]; for(var d=h; d<=ctx.nDias; d++) if(libre(yo,d) && !vac(yo,d)) ds.push(d);
+    return R(ds.length?'Te '+(ds.length===1?'queda':'quedan')+' <b>'+ds.length+' día'+(ds.length===1?'':'s')+' libre'+(ds.length===1?'':'s')+'</b> en '+MES[ctx.mes-1]+': '+lista(ds,ctx)+' 🙌':'En lo que queda de '+MES[ctx.mes-1]+' no te queda ningún día libre 😓'); }
+  // Findes libres
+  if(/ (findes|fines de semana|finde) /.test(T) && / (libro|libres|tengo libre|descanso|libre) /.test(T) && !/ (quien|quienes) /.test(T)){
+    var este=/ (este|el|proximo|que viene|siguiente) finde /.test(T) && !/ findes /.test(T), out=[], d0=h;
+    for(var s=d0; s<=ctx.nDias; s++){ if(ctx.diaSem(s)!==6 && !(s===d0 && ctx.diaSem(s)===0)) continue; var sab=ctx.diaSem(s)===6?s:null, dom=sab?(s+1<=ctx.nDias?s+1:null):s;
+      out.push({sab:sab, dom:dom, ls:sab&&libre(yo,sab), ld:dom&&libre(yo,dom)}); if(este) break; if(sab) s++; }
+    if(este){ var f=out[0]; if(!f) return R('El próximo finde ya cae en el mes que viene 😉');
+      var t=function(d,l){ return d?ctx.diaTxt(d)+': '+(l?'<b style="color:#4ADE80">libras</b> 😄':agtDiaDe(yo,d,ctx,true).txt):''; };
+      return R((f.ls&&f.ld?'¡Sí! Libras el finde entero 🎉':f.ls||f.ld?'Medio finde libre 🙂':'No 😓 este finde trabajas')+'<div class="agt-txt">'+[t(f.sab,f.ls),t(f.dom,f.ld)].filter(Boolean).join('<br>')+'</div>', f.ls&&f.ld?[]:['¿Quién me hace el '+(f.ls?f.dom:f.sab)+'?']); }
+    var ent=out.filter(function(f){ return f.ls&&f.ld; }), med=out.filter(function(f){ return (f.ls||f.ld)&&!(f.ls&&f.ld); });
+    return R('En lo que queda de '+MES[ctx.mes-1]+': '+(ent.length?'<b>'+ent.length+' finde'+(ent.length===1?'':'s')+' entero'+(ent.length===1?'':'s')+'</b> libre'+(ent.length===1?'':'s')+' ('+ent.map(function(f){ return (f.sab||'')+'-'+(f.dom||''); }).join(', ')+') 🎉':'ningún finde entero libre 😓')+(med.length?'<br>Medio finde: '+med.map(function(f){ return f.ls?'sáb '+f.sab:'dom '+f.dom; }).join(', ')+'.':'')); }
+  // Días libres seguidos
+  if(/ (dias libres seguidos|libres seguidos|descansos seguidos|mas dias libres|mas dias seguidos libres|puente) /.test(T)){
+    var best=null, cur=null; for(var d1=h; d1<=ctx.nDias; d1++){ if(libre(yo,d1)){ if(!cur) cur=[d1,d1]; else cur[1]=d1; if(!best||cur[1]-cur[0]>best[1]-best[0]) best=cur.slice(); } else cur=null; }
+    if(!best) return R('En lo que queda de '+MES[ctx.mes-1]+' no tienes días libres 😓');
+    var n=best[1]-best[0]+1; return R('Tu tramo más largo libre en lo que queda de '+MES[ctx.mes-1]+' es de <b>'+n+' día'+(n===1?'':'s')+'</b>: '+(n===1?'el '+ctx.diaTxt(best[0]):'del '+ctx.diaTxt(best[0])+' al '+ctx.diaTxt(best[1]))+(vac(yo,best[0])?' (vacaciones)':'')+' 😎'); }
+  // Días trabajando seguidos / cuánto falta para librar
+  if(/ (dias trabajo seguidos|trabajo seguidos|dias seguidos trabajo|dias seguidos trabajando|cuantos dias seguidos|dias me quedan para librar|cuanto me queda para librar|cuanto falta para librar|cuantos dias hasta librar|cuando descanso por fin|hasta cuando trabajo) /.test(T)){
+    var ini=h, hoyL=libre(yo,h); if(hoyL){ while(ini<=ctx.nDias && libre(yo,ini)) ini++; }
+    if(ini>ctx.nDias) return R('Libras hasta final de '+MES[ctx.mes-1]+' 😎');
+    var k=ini; while(k<=ctx.nDias && !libre(yo,k)) k++;
+    var tr=0; for(var d2=ini; d2<k; d2++) if(trabaja(yo,d2)) tr++;
+    if(hoyL) return R('Hoy libras 😄 Desde el <b>'+ctx.diaTxt(ini)+'</b> trabajas <b>'+tr+' día'+(tr===1?'':'s')+'</b> seguidos'+(k<=ctx.nDias?' y vuelves a librar el <b>'+ctx.diaTxt(k)+'</b>.':' hasta final de mes.'), ['¿Cuántos libres me quedan este mes?']);
+    if(k>ctx.nDias) return R('Trabajas <b>'+tr+' día'+(tr===1?'':'s')+'</b> seguidos hasta final de '+MES[ctx.mes-1]+' y no veo ningún libre más este mes 😓');
+    return R('Te '+(tr===1?'queda':'quedan')+' <b>'+tr+' día'+(tr===1?'':'s')+'</b> de trabajo seguidos. Libras el <b>'+ctx.diaTxt(k)+'</b> 😄', ['¿Cuántos libres me quedan este mes?']); }
+  // ¿Cuándo libramos Lucía y yo? / ¿coincidimos libres?
+  if(/ (libramos|descansamos|coincidimos libres|libres juntos|libres los dos|libramos juntos|libramos los dos) /.test(T)){
+    var pal=T.trim().split(' ').filter(function(w){ return w.length>=3 && !/^(cuando|libramos|descansamos|coincidimos|libres|juntos|los|dos|que|dias|este|mes|con|tengo|yo|mi)$/.test(w); });
+    var best2=0, hits=[]; ctx.personas.forEach(function(p){ if(p===yo) return; var toks=agtNorm(String(p.nombre).replace(/,/g,' ')).trim().split(' '), sc=0; pal.forEach(function(w){ var i=toks.indexOf(w); if(i>=0){ sc++; toks.splice(i,1); } }); if(sc>best2){ best2=sc; hits=[p]; } else if(sc&&sc===best2) hits.push(p); });
+    if(!hits.length) return R('¿Con quién? Dímelo así: «¿cuándo libramos Lucía y yo?»');
+    if(hits.length>1) return R('Hay <b>'+hits.length+'</b> compañeros que encajan 🤔 ¿Cuál?', hits.slice(0,4).map(function(p){ return '¿Cuándo libramos '+agtNombreLargo(p.nombre)+' y yo?'; }));
+    var p=hits[0], ds2=[]; for(var d3=h; d3<=ctx.nDias; d3++) if(libre(yo,d3) && libre(p,d3)) ds2.push(d3);
+    return R(ds2.length?'Con <b>'+agtEsc(agtNombreCorto(p.nombre))+'</b> libráis los dos el '+lista(ds2,ctx)+' 😎':'En lo que queda de '+MES[ctx.mes-1]+' no coincidís ningún día libre con <b>'+agtEsc(agtNombreCorto(p.nombre))+'</b> 😕'); }
+  return null; }
+
+function anio(T){ // ¿Cuántos libres llevo este año? (calendario)
+  if(!/ (este ano|en el ano|del ano|en \d{4}) /.test(T) || !/ (libres|descansos|dop|dias libres) /.test(T) || / (quien|quienes) /.test(T)) return null;
+  var y=new Date().getFullYear(), ks=misDias(TLIB, y), hk=hoyK(), pas=ks.filter(function(k){ return k<=hk; }).length, c={descanso:0,libre:0,dop:0,comp:0};
+  ks.filter(function(k){ return k<=hk; }).forEach(function(k){ c[TV[k].tipo]++; });
+  if(!ks.length) return R('En '+y+' no tengo días libres apuntados en tu calendario 🤔');
+  return R('En <b>'+y+'</b> llevas <b>'+pas+' días libres</b> hasta hoy'+(ks.length>pas?' y tienes '+(ks.length-pas)+' más apuntados':'')+'.'+'<div class="agt-txt" style="opacity:.8">'+[c.descanso+c.libre?(c.descanso+c.libre)+' descansos':'',c.dop?c.dop+' DOP':'',c.comp?c.comp+' compensatorios':''].filter(Boolean).join(' · ')+'</div>'+exp('Con lo que tienes apuntado en el calendario de la app.')); }
+
+function responder(texto, ctx){ var T=N(texto), r=null;
+  try{ r=vacaciones(T, ctx); }catch(e){} if(r) return r;
+  try{ r=anio(T); }catch(e){} if(r) return r;
+  try{ r=libres(T, ctx); }catch(e){} return r; }
+var _r=agtResponder;
+agtResponder=async function(texto, ctx){ var r=null; try{ r=responder(texto, ctx); }catch(e){ r=null; } if(r) return r;
+  // Fiestas: «Nochevieja» = el 31 de diciembre, etc.
+  try{ var T=N(texto), F=fiesta(T); if(F && ctx && !ctx.error){
+      var t2=texto.replace(/noche ?buena|navidad(es)?|noche ?vieja|fin de año|fin de ano|año nuevo|ano nuevo|d[ií]a de reyes|reyes/i, 'el '+F[1]+' de '+MES[F[2]-1]);
+      if(F[2]!==ctx.mes) return R(F[3]+' es el '+F[1]+' de '+MES[F[2]-1]+' y ahora tengo cargado el Horario General de <b>'+MES[ctx.mes-1]+'</b>. Cárgalo en Compañeros y te lo digo 😉');
+      if(ctx.yo && !/ (quien|quienes) /.test(T) && / (libro|trabajo|curro|tengo|descanso|me toca|estoy|que hago) /.test(T)){ var d=F[1], x=agtDiaDe(ctx.yo, d, ctx, true);
+        var pregTrab=/ (trabajo|curro|me toca) /.test(T), L1=libre(ctx.yo,d), W1=!!ctx.yo.porDia[d];
+        return R((L1?(pregTrab?'<b style="color:#4ADE80">No, libras</b> 🎉 ':'<b style="color:#4ADE80">¡Sí, libras!</b> 🎉 '):W1?(pregTrab?'<b>Sí, trabajas</b> 🚆 ':'<b>No, trabajas</b> 🚆 '):'')+'En '+F[3]+' ('+ctx.diaTxt(d)+') '+String(x.txt).replace(/\.\s*$/,'')+'.', libre(ctx.yo,d)?['¿Quién libra en '+F[3]+'?']:['¿Quién me hace el '+d+'?','¿Con quién voy el '+d+'?']); }
+      return _r(t2, ctx); } }catch(e){}
+  // «¿Libro el 31?» / «¿trabajo el 24?»: respuesta de sí o no
+  try{ var T3=N(texto); if(ctx && ctx.yo && /^ (libro|trabajo|curro|descanso|tengo libre|estoy libre)( el| dia| este| el dia)? /.test(T3) && !/ (quiero|necesito) /.test(T3)){
+      var q=agtEntender(texto, ctx, null), d4=q.dias&&q.dias[0]; if(d4 && !q.mesOtro){ var x4=agtDiaDe(ctx.yo, d4, ctx, true), lib=libre(ctx.yo,d4);
+        return R((/^ (libro|descanso|tengo libre|estoy libre)/.test(T3)?(lib?'<b style="color:#4ADE80">Sí</b> 😄 ':'<b>No</b> 😓 '):(ctx.yo.porDia[d4]?'<b>Sí</b> 🚆 ':'<b>No</b> 😄 '))+'El '+ctx.diaTxt(d4)+' '+String(x4.txt).replace(/\.\s*$/,'')+'.', lib?[]:['¿Quién me hace el '+d4+'?']); } } }catch(e){}
+  return _r(texto, ctx); };
 })();
 </script>
 
