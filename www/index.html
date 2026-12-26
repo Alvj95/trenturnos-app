@@ -41855,6 +41855,7 @@ function datos(){
   var solo={Trasl:0,TpTrans:0,PlusInter:0}; Object.keys(D.porDia).forEach(function(k){ Object.keys(solo).forEach(function(x){ solo[x]+=D.porDia[k][x]||0; }); });
   return {y:y, m:m, dias:dias, faltan:faltan, tot:tot, reb:reb, tra:tra, euros:euros, solo:solo, mal:dias.filter(function(d){ return d.mal; }).length+faltan.length, total:dias.length+faltan.length}; }
 
+function nomC(c){ return (c==='HTDL'||c==='Plus JT')?c:c.toLowerCase(); }
 function chips(d){ return d.difs.map(function(x){ return '<span class="xc '+(x.dif<0?'r':'a')+'">'+x.c+' '+(x.dia?((x.dif>0?'+':'−')+Math.abs(x.dif)+' día'):dmin(x.dif))+'</span>'; }).join('')+(d.otroTren?'<span class="xc a">Otro tren</span>':''); }
 function filaDia(d){ var f=new Date(+d.k.slice(0,4),+d.k.slice(5,7)-1,d.dd), tr=nums(d.c.trenApp).map(function(n){ return '#'+n; }).join(' / ');
   return '<div class="xd" onclick="xlDia(\''+d.k+'\')"><span class="st '+(d.mal?(d.otroTren&&d.difs.length<=1?'a':'r'):'g')+'"></span><div class="f"><b>'+d.dd+'</b><small>'+DS[f.getDay()]+'</small></div><div class="x"><div class="l1">'+(tr?esc(tr)+' ':'')+esc(recorrido(d.k))+(d.tipo?' · '+esc(d.tipo):'')+'</div>'+
@@ -41885,8 +41886,8 @@ function vista(R){
   return h; }
 function textoReclamo(R){ var L=[MESL[R.m-1].charAt(0).toUpperCase()+MESL[R.m-1].slice(1)+' '+R.y+' · diferencias con el cómputo:'];
   R.dias.filter(function(d){ return d.mal; }).forEach(function(d){ var tr=nums(d.c.trenApp)[0];
-    var q=d.difs.filter(function(x){ return x.dif<0; }).map(function(x){ return x.dia?'falta el '+x.c:'faltan '+(Math.abs(x.dif)>=60?hm(-x.dif):Math.round(-x.dif)+'′')+' de '+x.c.toLowerCase(); });
-    var mas=d.difs.filter(function(x){ return x.dif>0; }).map(function(x){ return x.dia?x.c+' de más':'+'+Math.round(x.dif)+'′ de '+x.c.toLowerCase(); });
+    var q=d.difs.filter(function(x){ return x.dif<0; }).map(function(x){ return x.dia?'falta el '+x.c:'faltan '+(Math.abs(x.dif)>=60?hm(-x.dif):Math.round(-x.dif)+'′')+' de '+nomC(x.c); });
+    var mas=d.difs.filter(function(x){ return x.dif>0; }).map(function(x){ return x.dia?x.c+' de más':'+'+Math.round(x.dif)+'′ de '+nomC(x.c); });
     var extra=d.otroTren?'tren #'+nums(d.c.trenExcel).join('/#')+' en vez de #'+nums(d.c.trenApp).join('/#')+' (revisar)':'';
     if(!TV[d.k]) extra='en el cómputo hay turno, revisar'; 
     L.push('· '+p2(d.dd)+'/'+p2(R.m)+(tr?' #'+tr:'')+': '+q.concat(mas).concat(extra?[extra]:[]).join(', ')+(retrasosDia(d.k)&&d.porque.join(' ').indexOf('retraso')>=0?' (retraso)':'')); });
@@ -41901,7 +41902,7 @@ window.xlDia=function(k){ try{ var d=null; (ULT&&ULT.dias||[]).forEach(function(
   var lado=function(cl,tit,tr,he,htdl,no,hp,jt){ return '<div><div class="xk '+cl+'">'+tit+'</div><div class="r"><span>Tren</span><b>'+(tr?esc('#'+nums(tr).join(' / #')):'—')+'</b></div><div class="r"><span>Efectivas</span><b>'+hm(he)+'</b></div><div class="r"><span>Presencia</span><b>'+hm(hp)+'</b></div><div class="r"><span>HTDL</span><b>'+hm(htdl)+'</b></div><div class="r"><span>Nocturnidad</span><b>'+hm(no)+'</b></div><div class="r"><span>Plus JT</span><b>'+(jt?'Sí':'No')+'</b></div></div>'; };
   var h='<div class="xov-in"><div class="xh" style="font-size:15px">'+DSL[f.getDay()]+' '+d.dd+' de '+MESL[ULT.m-1]+' <small>'+esc(d.tipo)+'</small></div><div class="xcmp">'+
     lado('e','📄 EMPRESA',c.trenExcel,c.HEExcel,c.HTDLExcel,c.NoctExcel,c.HPExcel,c.JTExcel)+lado('a','📱 TÚ',c.trenApp,c.HEApp,c.HTDLApp,c.NoctApp,c.HPApp,c.JTApp)+'</div>'+
-    (d.mal?'<div class="xwhy">'+d.difs.map(function(x){ return (x.dif<0?'❌ <b>Faltan ':'⚠️ <b>Te ponen de más ')+(x.dia?'1 día':(Math.abs(x.dif)>=60?hm(Math.abs(x.dif)):Math.round(Math.abs(x.dif))+' min'))+' de '+x.c.toLowerCase()+'.</b>'; }).join('<br>')+'<br>'+d.porque.join('<br>')+(d.eur>0.5?'<br>💶 Aproximadamente <b class="am">'+eur(d.eur)+'</b>.':'')+'</div>':'<div class="xwhy ok">✅ Este día cuadra.</div>')+
+    (d.mal?'<div class="xwhy">'+d.difs.map(function(x){ return (x.dif<0?'❌ <b>Faltan ':'⚠️ <b>Te ponen de más ')+(x.dia?'1 día':(Math.abs(x.dif)>=60?hm(Math.abs(x.dif)):Math.round(Math.abs(x.dif))+' min'))+' de '+nomC(x.c)+'.</b>'; }).join('<br>')+'<br>'+d.porque.join('<br>')+(d.eur>0.5?'<br>💶 Aproximadamente <b class="am">'+eur(d.eur)+'</b>.':'')+'</div>':'<div class="xwhy ok">✅ Este día cuadra.</div>')+
     '<button class="xbtn" onclick="xlCerrar();_nominaIrAFecha(\''+k+'\')">📅 Ir a este día en el calendario</button><button class="xbtn" onclick="xlCerrar()">Cerrar</button></div>';
   var o=document.getElementById('xl-ov'); if(!o){ o=document.createElement('div'); o.id='xl-ov'; o.onclick=function(e){ if(e.target===o) xlCerrar(); }; document.body.appendChild(o); } o.innerHTML=h; o.style.display='flex'; }catch(e){} };
 window.xlCerrar=function(){ var o=document.getElementById('xl-ov'); if(o) o.style.display='none'; };
