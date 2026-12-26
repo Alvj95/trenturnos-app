@@ -42237,12 +42237,13 @@ agtEnviar=async function(texto){ var ctx=_agtCtx;
   if(ctx && !ctx.error && ctx.yo) return _env(texto);
   // Sin Horario General: aún contesta lo que no lo necesita (tus números y las fichas)
   var inp=document.getElementById('agt-inp'); var t=(texto!=null?texto:inp.value).trim(); if(!t) return;
-  var r=null; try{ r=nuevo(t, null); }catch(e){}
+  var r=null; try{ r=(window.agtNuevo||nuevo)(t, null); }catch(e){}
   if(!r) return _env(texto);
   inp.value=''; agtBurbuja('yo', agtEsc(t)); var b=agtBurbuja('ia', r.html); try{ b.scrollIntoView({behavior:'smooth', block:'start'}); }catch(e){} agtChips(r.chips&&r.chips.length?r.chips:SIN_HG); };
-var SIN_HG=['¿Cuánto voy a cobrar este mes?','¿Me faltan horas para las 163?','¿Qué fichas tienes?'];
+var SIN_HG=['¿Cuánto voy a cobrar este mes?','¿Qué hotel tengo en mi próxima pernocta?','¿Qué fichas tienes?'];
 var IDEAS=[
  ['📅 Mis turnos',['¿Qué hago mañana?','¿Cuándo es mi próximo libre?','¿Cuántas pernoctas tengo?']],
+ ['🏨 Pernoctas y hoteles',['¿Qué hotel tengo en mi próxima pernocta?','¿Dónde duermo mañana?','¿Qué hotel hay en Vigo?','¿Qué hoteles tienen transfer?','¿Cuántas pernoctas llevo este año?']],
  ['🏖️ Vacaciones y libres',['¿Cuándo son mis vacaciones?','¿Cuándo vuelvo de vacaciones?','¿Libro este finde?','¿Cuántos libres me quedan este mes?','¿Libro en Nochevieja?','¿Cuándo libramos (nombre) y yo?']],
  ['💶 Dinero',['¿Cuánto voy a cobrar este mes?','¿Cuánto llevo de HTDL?','¿Cuánto me sube el sueldo?','¿Cuánto vale la hora extra?']],
  ['⏱️ Horas y descansos',['¿Me faltan horas para las 163?','¿Cuántos DOP me quedan?','¿Cumplo el descanso si llego a las 23:40 y entro a las 7?']],
@@ -42519,6 +42520,141 @@ agtResponder=async function(texto, ctx){ var r=null; try{ r=responder(texto, ctx
       var q=agtEntender(texto, ctx, null), d4=q.dias&&q.dias[0]; if(d4 && !q.mesOtro){ var x4=agtDiaDe(ctx.yo, d4, ctx, true), lib=libre(ctx.yo,d4);
         return R((/^ (libro|descanso|tengo libre|estoy libre)/.test(T3)?(lib?'<b style="color:#4ADE80">Sí</b> 😄 ':'<b>No</b> 😓 '):(ctx.yo.porDia[d4]?'<b>Sí</b> 🚆 ':'<b>No</b> 😄 '))+'El '+ctx.diaTxt(d4)+' '+String(x4.txt).replace(/\.\s*$/,'')+'.', lib?[]:['¿Quién me hace el '+d4+'?']); } } }catch(e){}
   return _r(texto, ctx); };
+})();
+</script>
+
+<script>
+/* ═══ NUEVO — Mi agente: pernoctas y hoteles de contrato (pedido por Alex) ═══
+   Lista «Hoteles de contrato 2025» (cartel del 21/05/2025) pasada a mano. Solo teléfonos y correos
+   generales de cada hotel (los correos con nombre de persona no se ponen: la web es pública).
+   «Distancia» es la que pone el cartel; «transfer» cuando el cartel lo indica. Solo lee. */
+(function(){
+if(window.__agtHot) return; window.__agtHot=true;
+// [ciudad, claves para reconocerla, hotel, dirección, teléfono, email, distancia en m, transfer, nota]
+var H=[
+['A Coruña',['coruna','a coruna','la coruna'],'Hotel Avenida Coruña','Ronda de Outeiro 99A, 15007 A Coruña','981 249 466','avenida@hotelavenida.com',190],
+['Algeciras',['algeciras'],'Hotel Mir Octavio','Calle San Bernardo 1, 11207 Algeciras (Cádiz)','856 58 42 24','recepcion.octavio@mirhoteles.com',150],
+['Alicante',['alicante','alacant'],'Estudiotel Alicante','Calle Poeta Vila y Blanco 4, 03003 Alicante','965 063 474','reservas@estudiotelalicante.es',550],
+['Almería',['almeria'],'Gran Hotel Almería','Calle Reina Regente 8, 04001 Almería','950 961 996','recepcion.almeria@ohtels.es',850],
+['Badajoz',['badajoz'],'Hotel Río Badajoz','Av. Adolfo Díaz Ambrona 13, 06006 Badajoz','924 272 600','reservas@hotelriobadajoz.com',950],
+['Barcelona',['barcelona','bcn','sants'],'Hotel Abbot','Av. Roma 23, 08029 Barcelona','934 300 405','reservas@hotelabbotbarcelona.com',290],
+['Bilbao',['bilbao'],'Hotel Ibis Bilbao Centro','Calle General Concha 28, 48010 Bilbao (Vizcaya)','944 433 937','H6141@accor.com',850],
+['Burgos',['burgos'],'Hotel Alda Cardeña','Calle San Pedro de Cardeña 50, 09002 Burgos','947 491 780','aldacardena@aldahotels.com',4800,true],
+['Cádiz',['cadiz'],'Hotel Convento Cádiz','Calle Santo Domingo 2, 11006 Cádiz','956 200 738','info@hotelconventocadiz.com',500],
+['Cartagena',['cartagena'],'Hotel Sercotel Carlos III','Calle Carlos III 49, 30201 Cartagena (Murcia)','968 520 032','',900],
+['Castellón',['castellon','castello'],'Hotel Doña Lola','Calle Lucena 9, 12002 Castellón','964 214 011','info@hoteldonalola.com',650],
+['Ferrol',['ferrol'],'Hotel Alda El Suizo','Rúa Dolores 67, 15402 Ferrol (A Coruña)','981 090 208','elsuizo@aldahotels.com',950],
+['Figueres',['figueras','figueres'],'Hotel Travé','Calle Balmes 70, 17600 Figueres (Girona)','972 500 612','info@hoteltrave.com',950],
+['Gijón',['gijon'],'Hotel Silken Ciudad de Gijón','Calle Bohemia 1, 33207 Gijón (Asturias)','985 176 112','jrecepcion.ciudadgijon@hoteles-silken.com',180],
+['Granada',['granada'],'Hotel Macià Cóndor','Av. de la Constitución 6, 18012 Granada','958 283 711','condor@maciahoteles.com',600],
+['Huelva',['huelva'],'Hotel Familia Conde','Alameda Sundheim 14, 21003 Huelva','959 282 400','recepcion@hotelfamiliaconde.com',300],
+['Huesca',['huesca'],'Apartahotel Huesca','Calle José Gil Cávez 10, 22005 Huesca','974 239 945','info@aparthotelhuesca.com',14],
+['Irún',['irun'],'Ibis Irún','Av. de Letxumborro 77, 20305 Irún (Guipúzcoa)','943 636 232','H3220@accor.com',2100,true],
+['León',['leon'],'Hotel Riosol León','Av. de Palencia 3, 24009 León','987 216 650','recepcion@hotelriosolleon.com',110],
+['Logroño',['logrono'],'Hotel Ciudad de Logroño','Calle Menéndez Pelayo 7, 26002 Logroño (La Rioja)','941 250 244','hotelciudad@pretur.com',850],
+['Lorca',['lorca'],'Hotel Jardines de Lorca','Alameda de Rafael Méndez s/n, 30800 Lorca (Murcia)','968 470 599','reservas@hotelesdemurcia.com',450],
+['Lugo',['lugo'],'Hotel Exe Puerta de San Pedro','Calle Río Neira 29, 27002 Lugo','982 222 381','recepcion@exepuertadesanpedro.com',900],
+['Lyon',['lyon','lion'],'Ibis Lyon Gare Part Dieu','2 Place Pierre Renaudel, 69003 Lyon','+33 (0)4 78 95 42 11','H0618-SB@accor.com',600],
+['Madrid Atocha',['atocha'],'Hotel Mediodía Atocha','Plaza del Emperador Carlos V 8, 28012 Madrid','915 273 060','info@mediodiahotel.com',650],
+['Madrid Chamartín',['chamartin'],'Hotel Chamartín The One','Calle Agustín de Foxá s/n, Estación Chamartín-Clara Campoamor, 28036 Madrid','913 344 900','',0],
+['Málaga',['malaga'],'Hotel Eurostars Málaga','Calle Héroe de Sostoa 17, 29002 Málaga','951 010 150','reservas@eurostarsmalaga.com',300],
+['Marsella',['marsella','marseille'],'Novotel Marseille Centre Gare','15 boulevard Maurice Bourdet, 13001 Marseille','+33 4 91 99 59 93','HC461@accor.com',150],
+['Murcia',['murcia'],'Hotel Pacoche','Calle Cartagena 30, 30002 Murcia','968 213 385','hotelreservas@pacoche.es',700],
+['Ourense',['ourense','orense'],'Hotel Alda Estación Ourense','Calle San Paio 6, 32001 Ourense','988 091 125','estacionourense@aldahotels.com',150],
+['Palencia',['palencia'],'Hotel Alda Centro Palencia','Calle Eduardo Dato 2, 34005 Palencia','979 050 516','aldacentropalencia@aldahotels.com',350],
+['Pamplona',['pamplona','iruna'],'Hotel Pamplona Plaza','Av. Marcelo Celayeta 35, 31014 Pamplona','948 136 012','reservas@hotelpamplonaplaza.com',600],
+['Ponferrada',['ponferrada'],'Hotel Temple Ponferrada','Av. de Portugal 2, 24400 Ponferrada (León)','987 410 058','ponferrada@templehoteles.com',290],
+['Salamanca',['salamanca'],'Hotel Eurostars Las Claras','Calle de la Marquesa de Almarza s/n, 37001 Salamanca','923 128 500','jrecepcion@eurostarslasclaras.com',1900,true],
+['San Sebastián',['san sebastian','donostia','donosti'],'Hotel Silken Amara Plaza','Plaza Pío XII 7, 20010 San Sebastián (Guipúzcoa)','943 464 600','recepcion.amara@hoteles-silken.com',1300,true,'Transfer de salida a las 4:17 h.'],
+['Santander',['santander'],'Hotel Silken Coliseum Santander','Plaza de los Remedios 1, 39001 Santander','942 318 081','recepcion.coliseum@hoteles-silken.com',600],
+['Sevilla',['sevilla','santa justa'],'Hotel Silken Al-Andalus Palace','Avenida de la Palmera s/n, 41012 Sevilla','954 298 858','reservas1.alandalus@hoteles-silken.com',5300,true],
+['Valencia',['valencia','sorolla'],'Hotel Silken Puerta de Valencia','Av. Cardenal Benlloch 28, 46021 Valencia','963 936 395','subdireccion.puertavalencia@hoteles-silken.com',2900,true],
+['Vigo',['vigo','urzaiz'],'Hesperia Vigo','Av. La Florida 60, 36210 Vigo (Pontevedra)','986 296 600','',4100,true]];
+window.AGT_HOTELES=H;
+var MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'], DSEM=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+function N(s){ return ' '+agtNorm(s)+' '; }
+function E(s){ return agtEsc(s); }
+function R(h,c){ return {html:h, chips:c||[]}; }
+function p2(n){ return (n<10?'0':'')+n; }
+function clave(d){ return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()); }
+function dist(m){ return m===0?'en la misma estación':m>=1000?(m/1000).toFixed(1).replace('.',',').replace(',0','')+' km':m+' m'; }
+function ciudades(T){ var out=[]; H.forEach(function(h){ if(h[1].some(function(c){ return T.indexOf(' '+c+' ')>=0; })) out.push(h); }); return out; }
+function deEstacion(nombre){ var T=N(String(nombre||'').replace(/[-\/()]/g,' ')); var c=ciudades(T); if(c.length) return c[0]; if(/ madrid /.test(T)) return null; return null; }
+function ficha(h, foco){
+  var tel=h[4].replace(/[^\d+]/g,''), q=encodeURIComponent(h[2]+', '+h[3]);
+  return '<div class="agt-card ok" style="padding:10px 12px"><div style="font-weight:900;font-size:14px">🏨 '+E(h[2])+'</div><div style="opacity:.75;font-size:12px;margin-bottom:6px">'+E(h[0])+'</div>'
+    +'<div class="agt-txt">📍 '+E(h[3])+'</div>'
+    +'<div class="agt-txt">📞 <a href="tel:'+E(tel)+'" style="color:#93C5FD;font-weight:800">'+E(h[4])+'</a></div>'
+    +(h[5]?'<div class="agt-txt">✉️ <a href="mailto:'+E(h[5])+'" style="color:#93C5FD">'+E(h[5])+'</a></div>':'')
+    +'<div class="agt-txt"'+(foco==='dist'?' style="font-weight:800"':'')+'>'+(h[7]?'🚐 A '+dist(h[6])+' de la estación · <b style="color:#FBBF24">con transfer</b>':'🚶 A '+dist(h[6])+' de la estación')+'</div>'
+    +(h[8]?'<div class="agt-txt">⏰ '+E(h[8])+'</div>':'')
+    +'<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button onclick="agtMapa(\''+q+'\',\'ver\')" style="flex:1 1 45%;border:0;border-radius:12px;padding:10px;background:#2563EB;color:#fff;font-weight:800">🗺️ Abrir en el mapa</button><button onclick="agtMapa(\''+q+'\',\'ir\')" style="flex:1 1 45%;border:0;border-radius:12px;padding:10px;background:#16A34A;color:#fff;font-weight:800">🧭 Cómo llegar</button>'
+    +'<button onclick="agtMapa(\''+q+'\',\'waze\')" style="flex:1 1 45%;border:1px solid #334155;border-radius:12px;padding:8px;background:none;color:inherit;font-weight:800">Waze</button>'+(/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)?'<button onclick="agtMapa(\''+q+'\',\'apple\')" style="flex:1 1 45%;border:1px solid #334155;border-radius:12px;padding:8px;background:none;color:inherit;font-weight:800">Apple Maps</button>':'')+'</div></div>'; }
+// Abre el mapa con la app que tenga el móvil (igual que el botón de WhatsApp de Ayuda)
+window.agtMapa=function(q, modo){ try{ var u=modo==='ir'?'https://www.google.com/maps/dir/?api=1&destination='+q:modo==='waze'?'https://waze.com/ul?q='+q+'&navigate=yes':modo==='apple'?'https://maps.apple.com/?q='+q:'https://www.google.com/maps/search/?api=1&query='+q; window.open(u, '_blank'); }catch(e){} };
+var PIE='<span class="agt-ex">💡 De la lista «Hoteles de contrato 2025» (cartel del 21/05/2025). Si la empresa la ha cambiado, manda la nueva.</span>';
+// Tu pernocta de un día (o la próxima): primero el calendario de la app, si no, el Horario General
+function pernoctaDe(T, ctx){
+  var TV=window.TV||{}, h=new Date(); h.setHours(0,0,0,0);
+  var d1=null; if(/ manana /.test(T)) d1=new Date(h.getTime()+864e5); else if(/ hoy | esta noche /.test(T)) d1=h; else { var m=T.match(/ (?:el|dia|del) (\d{1,2}) /); if(m){ var dd=parseInt(m[1],10); d1=new Date(h.getFullYear(), dd<h.getDate()-7?h.getMonth()+1:h.getMonth(), dd); } }
+  var dias=d1?[d1]:Array.from({length:45},function(_,i){ return new Date(h.getTime()+i*864e5); });
+  for(var i=0;i<dias.length;i++){ var k=clave(dias[i]), t=TV[k];
+    if(t && /pernocta/.test(t.modo||'') && t.tipo!=='vuelta-pernocta' && t.lle) return {d:dias[i], dest:t.lle, tren:t.numTren, fuente:'cal'};
+    if(t && t.tipo==='vuelta-pernocta' && d1){ var a=new Date(dias[i].getTime()-864e5), ta=TV[clave(a)]; if(ta && ta.lle) return {d:a, dest:ta.lle, tren:ta.numTren, fuente:'cal', vuelta:dias[i]}; } }
+  if(ctx && ctx.yo){ var dsel=d1&&d1.getMonth()+1===ctx.mes?d1.getDate():null;
+    var v=ctx.yo.viajes.filter(function(v){ return v.pernocta && (dsel?v.dias.indexOf(dsel)>=0:v.dias[0]>=(ctx.hoyDia||1)); })[0];
+    if(v && v.destino) return {d:new Date(ctx.anio, ctx.mes-1, v.dias[0]), dest:agtNombreEst(v.destino), tren:(v.trenes[0]||{}).num, fuente:'hg'}; }
+  return d1?{d:d1, nada:true}:null; }
+function fechaTxt(d){ var h=new Date(); h.setHours(0,0,0,0); var n=Math.round((d-h)/864e5); return n===0?'hoy':n===1?'mañana':'el '+DSEM[d.getDay()]+' '+d.getDate()+(d.getMonth()!==h.getMonth()?' de '+MES[d.getMonth()]:''); }
+function responder(texto, ctx){
+  var T=N(texto);
+  var hot=/ (hotel|hoteles|alojamiento|alojo|alojamos|hospedo|duermo|dormimos|dormir|duermes|transfer|transfers) /.test(T) || (/ (direccion|como llego|como se llega|como voy al|mapa|ubicacion|donde esta el) /.test(T) && / (hotel|alojamiento) /.test(T));
+  var pern=/ (pernocta|pernoctas|pernocto|pernoctamos) /.test(T);
+  if(!hot && !pern) return null;
+  // Pernoctas del año (calendario)
+  if(pern && !hot && / (cuantas|cuantos) /.test(T) && / (ano|llevo|he hecho|este ano) /.test(T)){
+    var y=new Date().getFullYear(), TV=window.TV||{}, ks=Object.keys(TV).filter(function(k){ var t=TV[k]; return k.indexOf(y+'-')===0 && t && /pernocta/.test(t.modo||'') && t.tipo!=='vuelta-pernocta'; }).sort(), por={};
+    ks.forEach(function(k){ var c=deEstacion(TV[k].lle||''), n=c?c[0]:(TV[k].lle||'?'); por[n]=(por[n]||0)+1; });
+    var top=Object.keys(por).sort(function(a,b){ return por[b]-por[a]; });
+    if(!ks.length) return R('En '+y+' no tienes pernoctas apuntadas en tu calendario 🙂');
+    return R('En <b>'+y+'</b> llevas <b>'+ks.length+' pernocta'+(ks.length===1?'':'s')+'</b> 🌙'+top.slice(0,5).map(function(n){ return '<div class="agt-txt">· '+E(n)+': '+por[n]+'</div>'; }).join('')+'<span class="agt-ex">💡 Con lo apuntado en tu calendario.</span>', top[0]?['¿Qué hotel tengo en '+top[0]+'?']:[]); }
+  // Próxima pernocta y pernoctas del mes, con el calendario de la app (y su hotel)
+  if(pern && !hot && / (proxima|siguiente|cuando) /.test(T)){ var P0=pernoctaDe(' ', ctx);
+    if(P0 && !P0.nada){ var h0=deEstacion(P0.dest); return R('<div class="agt-txt">🌙 Tu próxima pernocta es <b>'+fechaTxt(P0.d)+'</b> en <b>'+E(h0?h0[0]:P0.dest)+'</b>'+(P0.tren?' (tren '+E(P0.tren)+')':'')+'.</div>'+(h0?ficha(h0)+PIE:''), ['¿Con quién voy el '+P0.d.getDate()+'?']); }
+    return null; }
+  if(pern && !hot && / (cuantas|cuantos|que|mis) pernoctas /.test(T) && !/ (quien|quienes) /.test(T)){
+    var y2=new Date().getFullYear(), m2=new Date().getMonth()+1, TVc=window.TV||{}, pre=y2+'-'+p2(m2)+'-', L2=Object.keys(TVc).filter(function(k){ var t=TVc[k]; return k.indexOf(pre)===0 && t && /pernocta/.test(t.modo||'') && t.tipo!=='vuelta-pernocta'; }).sort();
+    if(!L2.length) return null;
+    return R('En '+MES[m2-1]+' tienes <b>'+L2.length+' pernocta'+(L2.length===1?'':'s')+'</b> 🌙'+L2.map(function(k){ var c=deEstacion(TVc[k].lle||''); return '<div class="agt-txt">· '+fechaTxt(new Date(k+'T00:00:00'))+': <b>'+E(c?c[0]:TVc[k].lle)+'</b>'+(c?' · '+E(c[2]):'')+'</div>'; }).join('')+'<span class="agt-ex">💡 Con lo apuntado en tu calendario.</span>'); }
+  if(pern && !hot && !/ (donde|que hotel|en que hotel) /.test(T)) return null; // el resto de pernoctas lo contesta el agente de siempre
+  // Transfer: lista
+  var cs=ciudades(T);
+  if(/ (transfer|transfers) /.test(T) && !cs.length && / (que|cuales|donde|hay|lista|tienen) /.test(T)){
+    var tr=H.filter(function(h){ return h[7]; });
+    return R('Según la lista, hay <b>transfer</b> en '+tr.length+' hoteles 🚐'+tr.map(function(h){ return '<div class="agt-txt">· <b>'+E(h[0])+'</b>: '+E(h[2])+' ('+dist(h[6])+')'+(h[8]?' · '+E(h[8]):'')+'</div>'; }).join('')+PIE); }
+  // Lista completa
+  if(/ (lista|todos los hoteles|que hoteles|cuales son los hoteles|hoteles de contrato) /.test(T) && !cs.length)
+    return R('Hoteles de contrato ('+H.length+'). Pregúntame por una ciudad y te doy su dirección, teléfono y distancia 🏨<div class="agt-txt" style="margin-top:6px">'+H.map(function(h){ return E(h[0]); }).join(' · ')+'</div>'+PIE, ['¿Qué hotel hay en Vigo?','¿Qué hoteles tienen transfer?']);
+  // Ciudad que no está en la lista
+  if(!cs.length && !/ madrid /.test(T)){ var mc=T.match(/ (?:hotel|hoteles|duermo|dormimos|dormir|alojamiento|transfer)(?: [a-z]+){0,3}? (?:en|de|del) ([a-z]{4,}(?: [a-z]{3,})?) $/); if(mc && !/^(mi|tu|la|el|contrato|manana|hoy|esta|este|noche|pernocta|proxima|siguiente|estacion)/.test(mc[1]) && !/ (mi|tengo|manana|hoy|el \d|proxima|siguiente) /.test(T)) return R('En la lista de hoteles de contrato no hay ninguno en <b>'+E(mc[1].replace(/(^| )(\S)/g,function(a,b,c){ return b+c.toUpperCase(); }))+'</b> 🤔<br>Las ciudades que tengo: '+H.map(function(h){ return E(h[0]); }).join(', ')+'.'+PIE); }
+  // Madrid sin decir estación
+  if(!cs.length && / madrid /.test(T)) cs=H.filter(function(h){ return /^Madrid/.test(h[0]); });
+  if(cs.length){ var foco=/ (lejos|distancia|metros|cerca|andando|transfer) /.test(T)?'dist':null;
+    return R(cs.map(function(h){ return ficha(h, foco); }).join('')+PIE, cs.length===1?['¿Qué hoteles tienen transfer?']:[]); }
+  // Sin ciudad: tu pernocta (próxima o la del día que digas)
+  if(/ (mi|tengo|duermo|dormimos|toca|me toca|voy|alojo|hospedo|esta noche|manana|hoy|el \d|proxima|siguiente|donde) /.test(T)){
+    var P=pernoctaDe(T, ctx);
+    if(!P) return R('No veo ninguna pernocta en tu calendario en las próximas semanas 🙂 Dime la ciudad y te digo el hotel: «¿qué hotel hay en Vigo?»', ['¿Qué hoteles tienen transfer?']);
+    if(P.nada) return R(fechaTxt(P.d).charAt(0).toUpperCase()+fechaTxt(P.d).slice(1)+' no tienes pernocta en tu calendario 🙂 Si es otro día, dímelo: «¿qué hotel tengo el 22?»');
+    var hh=deEstacion(P.dest);
+    var cab='<div class="agt-txt">🌙 '+fechaTxt(P.d).charAt(0).toUpperCase()+fechaTxt(P.d).slice(1)+' pernoctas en <b>'+E(P.dest)+'</b>'+(P.tren?' (tren '+E(P.tren)+')':'')+'.</div>';
+    if(!hh) return R(cab+'No tengo hotel de contrato de esa ciudad en la lista 🤔', ['¿Qué hoteles hay?']);
+    return R(cab+ficha(hh)+PIE, ['¿Con quién voy '+(fechaTxt(P.d)==='mañana'?'mañana':'el '+P.d.getDate())+'?']); }
+  return null; }
+var _r=agtResponder;
+agtResponder=async function(texto, ctx){ var r=null; try{ r=responder(texto, ctx); }catch(e){ try{ console.log('agtHot', e); }catch(x){} r=null; } if(r) return r; return _r(texto, ctx); };
+// Sin Horario General también contesta de hoteles
+if(typeof window.agtNuevo==='function'){ var _n=window.agtNuevo; window.agtNuevo=function(t,c){ var r=null; try{ r=responder(t,c); }catch(e){} return r||_n(t,c); }; }
 })();
 </script>
 
