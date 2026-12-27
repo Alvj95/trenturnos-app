@@ -31041,7 +31041,8 @@ function activateBase(key){
   var yaHayDetalleAbierto = (function(){
     var dn = document.getElementById('comp-detalle-nombre');
     var dt = document.getElementById('comp-detalle-tren');
-    return (dn && dn.style.display !== 'none') || (dt && dt.style.display !== 'none');
+    var dh = document.getElementById('comp-detalle-hora');
+    return (dn && dn.style.display !== 'none') || (dt && dt.style.display !== 'none') || (dh && dh.style.display !== 'none');
   })();
   if(!yaHayDetalleAbierto && typeof mostrarSelectorCompaneros==='function') mostrarSelectorCompaneros();
   // NUEVO — Confirmado por Alex: refresca el selector de mes cada vez
@@ -31691,6 +31692,8 @@ function mostrarSelectorCompaneros(){
   document.getElementById('comp-selector').style.display = '';
   document.getElementById('comp-detalle-nombre').style.display = 'none';
   document.getElementById('comp-detalle-tren').style.display = 'none';
+  // ARREGLO — al volver desde «Por hora de salida» su calendario se quedaba visible debajo.
+  var dh = document.getElementById('comp-detalle-hora'); if(dh) dh.style.display = 'none';
 }
 function mostrarDetalleCompaneros(tipo){
   document.getElementById('comp-selector').style.display = 'none';
