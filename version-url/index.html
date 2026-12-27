@@ -42789,13 +42789,28 @@ function nomEst(c){ try{ return (typeof _pdfTraducirEstacion==='function'&&_pdfT
 function hhmm(m){ if(m==null||isNaN(m)) return ''; m=((m%1440)+1440)%1440; return p2(Math.floor(m/60))+':'+p2(m%60); }
 var LIBRE={libre:'Libre',descanso:'Descanso',dop:'DOP',vacaciones:'Vacaciones',comp:'Compensatorio',baja:'Baja',reserva:'Reserva'};
 // ── Tu turno de un día (solo para enseñarlo; nunca se toca) ──
-function miViaje(k){ var r={}; try{ r=buscarTurnoPorFecha(k)||{}; }catch(e){}
+// NUEVO — Confirmado por Alex: si ese día ya tiene un cambio, lo que cuenta para el siguiente cambio es lo que
+// tienes AHORA (el cambio), no tu turno grafiado. Ej.: pernocta → cambiada por libre → ese libre se puede cambiar
+// por una ida y vuelta de un solo día.
+function cambioDe(k){ try{ return ((typeof TV2!=='undefined'&&TV2[k])||[]).filter(function(r){ return r&&r.turno_referencia_externa; })[0]||null; }catch(e){ return null; } }
+function cbLibreDe(cb){ return !!(cb&&(cb.companeroTeniaDescanso||(!cb.numTren&&!cb.numTrenVuelta&&!(cb.tramos||[]).some(function(x){ return x&&x.tren; })))); }
+function miViaje(k){ var cb=cambioDe(k);
+  if(cb){ var tv=(typeof TV!=='undefined'?TV[k]:null)||{};
+    if(cbLibreDe(cb)) return {k0:k, n:1, dias:[k], t:tv, cb:cb, cbLibre:true};
+    if(cb.cambioGrupo&&/pernocta/.test(cb.tipoServicio||'')){ var ds=Object.keys(TV2||{}).filter(function(x){ return (TV2[x]||[]).some(function(r){ return r&&r.cambioGrupo===cb.cambioGrupo; }); }).sort();
+      if(ds.length) return {k0:ds[0], n:ds.length, dias:ds, t:(TV[ds[0]]||tv), cb:cb}; }
+    return {k0:k, n:1, dias:[k], t:tv, cb:cb}; }
+  var r={}; try{ r=buscarTurnoPorFecha(k)||{}; }catch(e){}
   var t=r.t||(typeof TV!=='undefined'?TV[k]:null), k0=r.k||k;
   var n=t&&t.modo==='pernocta3'?3:t&&t.modo==='pernocta'?2:1;
   if(!t||!/^(ordinario|trabajado|art5152|vuelta-pernocta|pernocta3-intermedio)$/.test(t.tipo||'')) n=1;
   var dias=[]; for(var i=0;i<n;i++) dias.push(masDias(k0,i));
   return {k0:k0, n:n, dias:dias, t:t}; }
-function miDia(k){ var t=typeof TV!=='undefined'?TV[k]:null;
+function miDia(k){ var cb=cambioDe(k);
+  if(cb){ if(cbLibreDe(cb)) return '🔄 <b>Libre</b> <span style="color:#94A3B8">(por tu cambio'+(cb.companeroNombre?' con '+E(String(cb.companeroNombre).split(',').pop().trim())+'':'')+')</span>';
+    var trc=[cb.numTren,cb.numTrenVuelta].filter(Boolean).map(E).join(' / ');
+    return '🔄 <b>'+(trc||'Cambio')+'</b>'+(cb.lle?' → '+E(nomEst(cb.lle)):'')+(cb.hF?'<br><span style="color:#94A3B8">'+E(cb.hF)+'–'+E(cb.hL||'')+'</span>':''); }
+  var t=typeof TV!=='undefined'?TV[k]:null;
   if(!t){ var r={}; try{ r=buscarTurnoPorFecha(k)||{}; }catch(e){} var o=r.t;
     if(o&&r.k&&r.k!==k) return (o.numTrenVuelta?'<b>'+E(o.numTrenVuelta)+'</b> ':'')+'vuelta de '+E(nomEst(o.lle||''));
     return '<span style="color:#64748B">Sin turno</span>'; }
@@ -42920,7 +42935,7 @@ function ponBoton(){ ['dia-card-body','dia-area'].forEach(function(id){ try{ var
 // El botón del día: primero pregunta quién
 var _orig=window.tmwCambiaTren;
 if(typeof _orig==='function') window.tmwCambiaTren=function(){ try{ if(typeof selDay==='undefined'||!selDay) return;
-  var vj=miViaje(selDay.k), tt=vj.t||{}, emp=/^(ordinario|trabajado|art5152|vuelta-pernocta|pernocta3-intermedio)$/.test(tt.tipo||'')?'trab':(tt.tipo==='reserva'?'res':'');
+  var vj=miViaje(selDay.k), tt=vj.t||{}, emp=vj.cbLibre?'':(/^(ordinario|trabajado|art5152|vuelta-pernocta|pernocta3-intermedio)$/.test(tt.tipo||'')?'trab':(tt.tipo==='reserva'?'res':''));
   C={k:selDay.k, viaje:vj, quien:emp?null:'comp', que:null, orig:_orig, emp:emp}; paso1(); }catch(e){ console.log('cb',e); return _orig(); } };
 })();
 </script>
