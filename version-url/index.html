@@ -42849,16 +42849,17 @@ function avaSvg(){ n++; var id='av'+n, s=SVG.replace(/ID_/g,id+'_'), m=new Date(
   var i=s.lastIndexOf('</g> </g> </svg>'); if(i<0) i=s.lastIndexOf('</g>');
   return extra?s.replace(/(<\/g>\s*<\/g>\s*<\/svg>)$/, extra+'$1'):s; }
 window.avaSvg=avaSvg;
-var CSS='.ava-w{position:fixed;left:6px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:8999;width:96px;height:112px;cursor:pointer;filter:drop-shadow(0 8px 12px rgba(0,0,0,.45));-webkit-tap-highlight-color:transparent;transition:transform .2s}'
- +'.ava-w{transform-origin:0 100%}.ava-w.mini{transform:scale(.62)}.ava-w:active{transform:scale(.92)}.ava-w.mini:active{transform:scale(.56)}.ava-w svg{width:100%;height:100%;overflow:visible}'
- +'.ava-b{position:fixed;left:92px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:8999;background:#fff;color:#0F172A;font-weight:800;font-size:13px;padding:9px 30px 9px 12px;border-radius:16px 16px 16px 4px;max-width:200px;box-shadow:0 8px 24px rgba(0,0,0,.4);line-height:1.35;font-family:inherit;cursor:pointer;opacity:0;transform:scale(.6);transform-origin:0 100%;transition:opacity .35s,transform .35s;pointer-events:none}'
+var CSS='#hbtn-agente.ava-on{position:relative;overflow:visible;font-size:0}'
+ +'#hbtn-agente .ava-h{position:absolute;left:50%;bottom:-3px;width:44px;height:52px;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))}#hbtn-agente .ava-h svg{width:100%;height:100%;overflow:visible}'
+ +'.ava-b{position:fixed;z-index:9001;background:#fff;color:#0F172A;font-weight:800;font-size:13px;padding:9px 30px 9px 12px;border-radius:4px 16px 16px 16px;max-width:220px;box-shadow:0 8px 24px rgba(0,0,0,.4);line-height:1.35;font-family:inherit;cursor:pointer;opacity:0;transform:scale(.6);transform-origin:0 0;transition:opacity .35s,transform .35s;pointer-events:none}'
  +'.ava-b.on{opacity:1;transform:scale(1);pointer-events:auto}.ava-b small{display:block;color:#7C3AED;font-size:10.5px;font-weight:900;margin-bottom:2px}'
+ +'.ava-b:before{content:"";position:absolute;top:-7px;left:var(--fl,14px);border:7px solid transparent;border-top:0;border-bottom-color:#fff}'
  +'.ava-b i{position:absolute;top:5px;right:8px;font-style:normal;color:#94A3B8;font-size:13px;padding:2px 4px}'
  +'.a-cuerpo{animation:avFlota 3s ease-in-out infinite}@keyframes avFlota{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}'
  +'.a-sombra{animation:avSom 3s ease-in-out infinite;transform-origin:100px 228px}@keyframes avSom{0%,100%{transform:scale(1)}50%{transform:scale(.85)}}'
- +'.a-brazo{transform:rotate(62deg)}.ava-w.saluda .a-brazo,.agt-av.saluda .a-brazo{animation:avSal 1.6s ease-in-out}'
+ +'.a-brazo{transform:rotate(62deg)}.ava-on.saluda .a-brazo,.agt-av.saluda .a-brazo{animation:avSal 1.6s ease-in-out}'
  +'@keyframes avSal{0%,100%{transform:rotate(62deg)}20%{transform:rotate(-8deg)}35%{transform:rotate(12deg)}50%{transform:rotate(-8deg)}65%{transform:rotate(12deg)}85%{transform:rotate(-4deg)}}'
- +'.ava-w.saluda .a-cabeza{animation:avCab 1.6s ease-in-out}@keyframes avCab{0%,100%{transform:rotate(0)}30%{transform:rotate(-6deg)}70%{transform:rotate(5deg)}}'
+ +'.ava-on.saluda .a-cabeza{animation:avCab 1.6s ease-in-out}@keyframes avCab{0%,100%{transform:rotate(0)}30%{transform:rotate(-6deg)}70%{transform:rotate(5deg)}}'
  +'.a-ojos{animation:avOjo 3.7s infinite}@keyframes avOjo{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}'
  +'.habla .a-boca{animation:avBoca .26s ease-in-out infinite;transform-origin:100px 120px}@keyframes avBoca{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.3)}}'
  +'.agt-hdr .agt-av.ava-on{width:46px;height:54px;background:none!important;font-size:0;display:inline-flex;flex:none;margin:-6px 0 -6px -4px}.agt-hdr .agt-av.ava-on svg{width:100%;height:100%;overflow:visible}'
@@ -42866,12 +42867,11 @@ var CSS='.ava-w{position:fixed;left:6px;bottom:calc(72px + env(safe-area-inset-b
 try{ var st=document.createElement('style'); st.textContent=CSS; document.head.appendChild(st); }catch(e){}
 function off(){ try{ return localStorage.getItem('tt_ava_off')==='1'; }catch(e){ return false; } }
 var W=null, B=null, Q=null;
-function crea(){ if(W) return; W=document.createElement('div'); W.className='ava-w'; W.id='ava-w'; W.innerHTML=avaSvg(); W.setAttribute('aria-label','Mi agente');
-  W.onclick=function(){ abrir(null); }; document.body.appendChild(W);
+function crea(){ if(W) return; var h=document.getElementById('hbtn-agente'); if(!h) return; W=h; h.classList.add('ava-on'); h.innerHTML='<span class="ava-h">'+avaSvg()+'</span>';
   B=document.createElement('div'); B.className='ava-b'; B.id='ava-b'; B.innerHTML='';
   B.onclick=function(ev){ if(ev.target&&ev.target.tagName==='I'){ cierraB(); return; } abrir(Q); }; document.body.appendChild(B); }
-function abrir(q){ try{ cierraB(); if(typeof agtAbrir!=='function') return; agtAbrir(); if(q) setTimeout(function(){ try{ agtEnviar(q); }catch(e){} },450); }catch(e){} }
-function cierraB(){ if(B) B.classList.remove('on'); if(W) W.classList.add('mini'); }
+function abrir(q){ try{ cierraB(); if(typeof agtAbrirDesdeInicio==='function') agtAbrirDesdeInicio(); else if(typeof agtAbrir==='function') agtAbrir(); else return; if(q){ var n0=0; (function espera(){ n0++; var o=document.getElementById('agt-ov'), inp=o&&o.querySelector('input,textarea'); if(o&&getComputedStyle(o).display!=='none'&&inp){ setTimeout(function(){ try{ agtEnviar(q); }catch(e){} },300); } else if(n0<20) setTimeout(espera,250); })(); } }catch(e){} }
+function cierraB(){ if(B) B.classList.remove('on'); }
 function p2(x){ return (x<10?'0':'')+x; }
 function kHoy(o){ var d=new Date(); d.setDate(d.getDate()+(o||0)); return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()); }
 function ideas(){ var L=[], TV_=typeof TV!=='undefined'?TV:{}, t=TV_[kHoy(1)], m=new Date().getMonth();
@@ -42883,18 +42883,18 @@ function ideas(){ var L=[], TV_=typeof TV!=='undefined'?TV:{}, t=TV_[kHoy(1)], m
     ['¿Qué hoteles tienen transfer? 🚐','¿Qué hoteles tienen transfer?'],['¿Te faltan horas para las 163? ⏱️','¿Me faltan horas para las 163?'],['¿Cuántos DOP te quedan? 📅','¿Cuántos DOP me quedan?']);
   return L; }
 var iI=0;
-function bocadillo(){ try{ if(!W||W.style.display==='none'||off()) return; var L=ideas(), x=L[iI%L.length]; iI++; Q=x[1];
-  B.innerHTML='<small>MI AGENTE</small>'+x[0].replace(/[<>&]/g,'')+'<i>✕</i>'; B.classList.add('on'); W.classList.remove('mini'); saluda();
+function bocadillo(){ try{ if(!W||!visible()||off()) return; coloca(); var L=ideas(), x=L[iI%L.length]; iI++; Q=x[1];
+  B.innerHTML='<small>MI AGENTE</small>'+x[0].replace(/[<>&]/g,'')+'<i>✕</i>'; coloca(); B.classList.add('on'); saluda();
   setTimeout(cierraB, 7000); }catch(e){} }
 function saluda(){ try{ if(!W) return; W.classList.remove('saluda'); void W.offsetWidth; W.classList.add('saluda'); }catch(e){} }
-function ver(){ try{ if(off()){ if(W){ W.style.display='none'; cierraB(); } return; } crea();
-  var pc=document.getElementById('p-cal');
+function visible(){ try{ var pc=document.getElementById('p-cal');
   var tapado=['portal-perfil','portal-tripulante-acceso','portal-interventor-screen','portal-interventor-acceso'].some(function(id){ var e=document.getElementById(id); return e&&getComputedStyle(e).display!=='none'; });
   var algoAbierto=!!document.querySelector('.ov.on, .tmw-ov.on, #mt-ov.on')||(function(){ var a=document.getElementById('agt-ov'); return a&&getComputedStyle(a).display!=='none'; })();
-  var v=pc&&pc.classList.contains('on')&&!tapado&&!algoAbierto;
-  W.style.display=v?'':'none'; if(!v) cierraB(); }catch(e){} }
+  return !!(W&&W.offsetParent&&pc&&pc.classList.contains('on')&&!tapado&&!algoAbierto); }catch(e){ return false; } }
+function coloca(){ try{ var r=W.getBoundingClientRect(), w=B.offsetWidth||200, l=Math.max(8,Math.min(Math.round(r.left-4), window.innerWidth-w-8)); B.style.top=Math.round(r.bottom+10)+'px'; B.style.left=l+'px'; B.style.setProperty('--fl', Math.max(10,Math.round(r.left+r.width/2-l-7))+'px'); }catch(e){} }
+function ver(){ try{ if(off()){ if(W){ W.classList.remove('ava-on'); W.innerHTML='🤖'; W=null; } cierraB(); return; } crea(); if(!visible()) cierraB(); else if(B&&B.classList.contains('on')) coloca(); }catch(e){} }
 setInterval(ver, 800);
-(function primero(){ setTimeout(function(){ ver(); if(W&&W.style.display!=='none'&&!off()) bocadillo(); else primero(); }, 4000); })();
+(function primero(){ setTimeout(function(){ ver(); if(visible()&&!off()) bocadillo(); else primero(); }, 4000); })();
 setInterval(bocadillo, 28000);
 setInterval(function(){ if(B&&!B.classList.contains('on')) saluda(); }, 9000);
 // Dentro del agente: su cara en la cabecera y mueve la boca al contestar
@@ -42905,10 +42905,10 @@ if(typeof window.agtEnviar==='function'){ var _en=window.agtEnviar; window.agtEn
 // Interruptor en Ajustes
 function ajustes(){ try{ var p=document.getElementById('p-ajustes'); if(!p||!p.classList.contains('on')||document.getElementById('ava-aj')) return;
   var h='<div id="ava-aj" style="display:flex;align-items:center;gap:10px;margin:12px 12px 4px;padding:12px 14px;border-radius:14px;background:var(--s2,#132236);border:1px solid var(--div,#1E3350)">'
-   +'<div style="width:40px;height:46px;flex:none">'+avaSvg()+'</div><div style="flex:1;min-width:0"><b style="font-size:14px">Mostrar a mi agente en el calendario</b><div style="font-size:11.5px;color:var(--tx2,#94A3B8)">Saluda y te sugiere preguntas. Tócalo para hablar con él.</div></div>'
+   +'<div style="width:40px;height:46px;flex:none">'+avaSvg()+'</div><div style="flex:1;min-width:0"><b style="font-size:14px">Mi agente animado</b><div style="font-size:11.5px;color:var(--tx2,#94A3B8)">Arriba, en su botón: saluda y te sugiere preguntas. Si lo quitas, vuelve el 🤖.</div></div>'
    +'<input type="checkbox" id="ava-chk" '+(off()?'':'checked')+' onchange="avaToggle(this.checked)" style="width:22px;height:22px;flex:none"></div>';
   var dentro=p.querySelector('.scroll, .panel-scroll, .ps')||p; dentro.insertAdjacentHTML('afterbegin', h); }catch(e){} }
-window.avaToggle=function(v){ try{ localStorage.setItem('tt_ava_off', v?'0':'1'); ver(); if(typeof toast==='function') toast(v?'🙋 Tu agente vuelve al calendario':'Tu agente ya no sale en el calendario'); }catch(e){} };
+window.avaToggle=function(v){ try{ localStorage.setItem('tt_ava_off', v?'0':'1'); ver(); if(typeof toast==='function') toast(v?'🙋 Tu agente animado vuelve':'Vuelve el botón 🤖 de siempre'); }catch(e){} };
 setInterval(ajustes, 900);
 })();
 </script>
