@@ -42833,5 +42833,87 @@ if(typeof _orig==='function') window.tmwCambiaTren=function(){ try{ if(typeof se
 })();
 </script>
 
+<script>
+/* ═══ NUEVO — Mi agente con cara: un tripulante animado (pedido por Alex, con maqueta) ═══
+   Dibujo SVG dentro de la app (sin internet): flota, parpadea y saluda. En el calendario saca
+   bocadillos con preguntas útiles según tu día; al tocarlo se abre el agente (y si tocas el
+   bocadillo, le pregunta eso). Dentro del agente mueve la boca al contestar.
+   Se viste según la fecha (gorro de Navidad en diciembre, gafas de sol en verano).
+   Se puede quitar en Ajustes (se guarda solo en este móvil). Todo en try/catch. */
+(function(){
+if(window.__ava) return; window.__ava=true;
+var SVG="<svg viewBox=\"-20 -10 250 250\" xmlns=\"http://www.w3.org/2000/svg\"> <defs>  <radialGradient id=\"ID_piel\" cx=\"40%\" cy=\"35%\" r=\"70%\"><stop offset=\"0\" stop-color=\"#FFE1C7\"/><stop offset=\".65\" stop-color=\"#F5B98E\"/><stop offset=\"1\" stop-color=\"#D98B5F\"/></radialGradient>  <radialGradient id=\"ID_traje\" cx=\"35%\" cy=\"25%\" r=\"85%\"><stop offset=\"0\" stop-color=\"#8B5CF6\"/><stop offset=\".6\" stop-color=\"#6D28D9\"/><stop offset=\"1\" stop-color=\"#3B1A7A\"/></radialGradient>  <radialGradient id=\"ID_gorra\" cx=\"35%\" cy=\"30%\" r=\"80%\"><stop offset=\"0\" stop-color=\"#3B82F6\"/><stop offset=\".7\" stop-color=\"#1E3A8A\"/><stop offset=\"1\" stop-color=\"#0F1E4A\"/></radialGradient>  <linearGradient id=\"ID_visera\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#1E293B\"/><stop offset=\"1\" stop-color=\"#020617\"/></linearGradient>  <radialGradient id=\"ID_brillo\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0\" stop-color=\"#fff\" stop-opacity=\".55\"/><stop offset=\"1\" stop-color=\"#fff\" stop-opacity=\"0\"/></radialGradient>  <radialGradient id=\"ID_sombra\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0\" stop-color=\"#000\" stop-opacity=\".45\"/><stop offset=\"1\" stop-color=\"#000\" stop-opacity=\"0\"/></radialGradient> </defs> <ellipse class=\"a-sombra\" cx=\"100\" cy=\"228\" rx=\"52\" ry=\"9\" fill=\"url(#ID_sombra)\"/> <g class=\"a-cuerpo\">    <path d=\"M48 230 Q46 160 100 150 Q154 160 152 230 Z\" fill=\"url(#ID_traje)\"/>  <path d=\"M100 152 L86 176 L100 230 L114 176 Z\" fill=\"#F8FAFC\" opacity=\".95\"/>  <path d=\"M100 160 L94 172 L100 200 L106 172 Z\" fill=\"#F59E0B\"/>  <circle cx=\"128\" cy=\"190\" r=\"6\" fill=\"#FBBF24\" stroke=\"#92400E\" stroke-width=\"1.5\"/>  <text x=\"128\" y=\"193\" font-size=\"8\" text-anchor=\"middle\" fill=\"#7C2D12\" font-weight=\"900\">A</text>    <path d=\"M52 172 Q34 196 44 222\" stroke=\"url(#ID_traje)\" stroke-width=\"20\" fill=\"none\" stroke-linecap=\"round\"/>  <circle cx=\"45\" cy=\"222\" r=\"10\" fill=\"url(#ID_piel)\"/>    <g class=\"a-brazo\" style=\"transform-origin:146px 172px\">   <path d=\"M146 172 Q172 150 170 118\" stroke=\"url(#ID_traje)\" stroke-width=\"20\" fill=\"none\" stroke-linecap=\"round\"/>   <g class=\"a-mano\" style=\"transform-origin:170px 112px\"><circle cx=\"170\" cy=\"110\" r=\"11\" fill=\"url(#ID_piel)\"/>   <rect x=\"163\" y=\"94\" width=\"5\" height=\"12\" rx=\"2.5\" fill=\"#F5B98E\"/><rect x=\"169\" y=\"92\" width=\"5\" height=\"13\" rx=\"2.5\" fill=\"#F5B98E\"/><rect x=\"175\" y=\"95\" width=\"5\" height=\"12\" rx=\"2.5\" fill=\"#EDAA7E\"/></g>  </g>    <g class=\"a-cabeza\" style=\"transform-origin:100px 140px\">   <rect x=\"90\" y=\"132\" width=\"20\" height=\"20\" rx=\"6\" fill=\"#E9A57A\"/>   <ellipse cx=\"100\" cy=\"98\" rx=\"46\" ry=\"48\" fill=\"url(#ID_piel)\"/>   <ellipse cx=\"56\" cy=\"102\" rx=\"8\" ry=\"11\" fill=\"#E9A57A\"/><ellipse cx=\"144\" cy=\"102\" rx=\"8\" ry=\"11\" fill=\"#E9A57A\"/>   <ellipse cx=\"82\" cy=\"78\" rx=\"18\" ry=\"11\" fill=\"url(#ID_brillo)\"/>      <g class=\"a-ojos\" style=\"transform-origin:100px 100px\">    <ellipse cx=\"82\" cy=\"100\" rx=\"7.5\" ry=\"9\" fill=\"#0F172A\"/><ellipse cx=\"118\" cy=\"100\" rx=\"7.5\" ry=\"9\" fill=\"#0F172A\"/>    <circle cx=\"84.5\" cy=\"96.5\" r=\"2.6\" fill=\"#fff\"/><circle cx=\"120.5\" cy=\"96.5\" r=\"2.6\" fill=\"#fff\"/>   </g>   <path d=\"M73 86 Q82 81 90 85\" stroke=\"#7C4A2D\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/>   <path d=\"M110 85 Q118 81 127 86\" stroke=\"#7C4A2D\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/>   <ellipse cx=\"72\" cy=\"114\" rx=\"7\" ry=\"4\" fill=\"#F87171\" opacity=\".35\"/><ellipse cx=\"128\" cy=\"114\" rx=\"7\" ry=\"4\" fill=\"#F87171\" opacity=\".35\"/>      <path class=\"a-boca\" d=\"M88 118 Q100 130 112 118 Q100 124 88 118 Z\" fill=\"#7F1D1D\"/>      <path d=\"M56 70 Q60 34 100 32 Q140 34 144 70 Z\" fill=\"url(#ID_gorra)\"/>   <rect x=\"54\" y=\"64\" width=\"92\" height=\"10\" rx=\"4\" fill=\"#0F1E4A\"/>   <path d=\"M60 72 Q100 92 142 72 Q100 84 60 72 Z\" fill=\"url(#ID_visera)\"/>   <circle cx=\"100\" cy=\"52\" r=\"9\" fill=\"#FBBF24\" stroke=\"#B45309\" stroke-width=\"2\"/>   <text x=\"100\" y=\"56\" font-size=\"11\" text-anchor=\"middle\">\ud83d\ude86</text>   <ellipse cx=\"84\" cy=\"44\" rx=\"14\" ry=\"5\" fill=\"url(#ID_brillo)\"/>  </g> </g> </svg>", n=0;
+function avaSvg(){ n++; var id='av'+n, s=SVG.replace(/ID_/g,id+'_'), m=new Date().getMonth();
+  var extra='';
+  if(m===11) extra='<g class="a-gorro"><path d="M54 66 Q70 6 132 20 Q160 30 150 70 Z" fill="#DC2626"/><path d="M132 20 Q168 22 170 52" stroke="#DC2626" stroke-width="14" fill="none" stroke-linecap="round"/><circle cx="171" cy="58" r="10" fill="#F8FAFC"/><rect x="50" y="60" width="100" height="16" rx="8" fill="#F8FAFC"/></g>';
+  else if(m>=5&&m<=7) extra='<g><rect x="68" y="90" width="28" height="18" rx="7" fill="#0F172A"/><rect x="104" y="90" width="28" height="18" rx="7" fill="#0F172A"/><rect x="95" y="96" width="10" height="3" fill="#0F172A"/><rect x="72" y="93" width="8" height="4" rx="2" fill="#fff" opacity=".35"/></g>';
+  // el extra va dentro de la cabeza, encima de todo
+  var i=s.lastIndexOf('</g> </g> </svg>'); if(i<0) i=s.lastIndexOf('</g>');
+  return extra?s.replace(/(<\/g>\s*<\/g>\s*<\/svg>)$/, extra+'$1'):s; }
+window.avaSvg=avaSvg;
+var CSS='.ava-w{position:fixed;left:6px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:8999;width:96px;height:112px;cursor:pointer;filter:drop-shadow(0 8px 12px rgba(0,0,0,.45));-webkit-tap-highlight-color:transparent;transition:transform .2s}'
+ +'.ava-w{transform-origin:0 100%}.ava-w.mini{transform:scale(.62)}.ava-w:active{transform:scale(.92)}.ava-w.mini:active{transform:scale(.56)}.ava-w svg{width:100%;height:100%;overflow:visible}'
+ +'.ava-b{position:fixed;left:92px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:8999;background:#fff;color:#0F172A;font-weight:800;font-size:13px;padding:9px 30px 9px 12px;border-radius:16px 16px 16px 4px;max-width:200px;box-shadow:0 8px 24px rgba(0,0,0,.4);line-height:1.35;font-family:inherit;cursor:pointer;opacity:0;transform:scale(.6);transform-origin:0 100%;transition:opacity .35s,transform .35s;pointer-events:none}'
+ +'.ava-b.on{opacity:1;transform:scale(1);pointer-events:auto}.ava-b small{display:block;color:#7C3AED;font-size:10.5px;font-weight:900;margin-bottom:2px}'
+ +'.ava-b i{position:absolute;top:5px;right:8px;font-style:normal;color:#94A3B8;font-size:13px;padding:2px 4px}'
+ +'.a-cuerpo{animation:avFlota 3s ease-in-out infinite}@keyframes avFlota{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}'
+ +'.a-sombra{animation:avSom 3s ease-in-out infinite;transform-origin:100px 228px}@keyframes avSom{0%,100%{transform:scale(1)}50%{transform:scale(.85)}}'
+ +'.a-brazo{transform:rotate(62deg)}.ava-w.saluda .a-brazo,.agt-av.saluda .a-brazo{animation:avSal 1.6s ease-in-out}'
+ +'@keyframes avSal{0%,100%{transform:rotate(62deg)}20%{transform:rotate(-8deg)}35%{transform:rotate(12deg)}50%{transform:rotate(-8deg)}65%{transform:rotate(12deg)}85%{transform:rotate(-4deg)}}'
+ +'.ava-w.saluda .a-cabeza{animation:avCab 1.6s ease-in-out}@keyframes avCab{0%,100%{transform:rotate(0)}30%{transform:rotate(-6deg)}70%{transform:rotate(5deg)}}'
+ +'.a-ojos{animation:avOjo 3.7s infinite}@keyframes avOjo{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}'
+ +'.habla .a-boca{animation:avBoca .26s ease-in-out infinite;transform-origin:100px 120px}@keyframes avBoca{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.3)}}'
+ +'.agt-hdr .agt-av.ava-on{width:46px;height:54px;background:none!important;font-size:0;display:inline-flex;flex:none;margin:-6px 0 -6px -4px}.agt-hdr .agt-av.ava-on svg{width:100%;height:100%;overflow:visible}'
+ +'@media (prefers-reduced-motion:reduce){.a-cuerpo,.a-sombra,.a-ojos{animation:none}}';
+try{ var st=document.createElement('style'); st.textContent=CSS; document.head.appendChild(st); }catch(e){}
+function off(){ try{ return localStorage.getItem('tt_ava_off')==='1'; }catch(e){ return false; } }
+var W=null, B=null, Q=null;
+function crea(){ if(W) return; W=document.createElement('div'); W.className='ava-w'; W.id='ava-w'; W.innerHTML=avaSvg(); W.setAttribute('aria-label','Mi agente');
+  W.onclick=function(){ abrir(null); }; document.body.appendChild(W);
+  B=document.createElement('div'); B.className='ava-b'; B.id='ava-b'; B.innerHTML='';
+  B.onclick=function(ev){ if(ev.target&&ev.target.tagName==='I'){ cierraB(); return; } abrir(Q); }; document.body.appendChild(B); }
+function abrir(q){ try{ cierraB(); if(typeof agtAbrir!=='function') return; agtAbrir(); if(q) setTimeout(function(){ try{ agtEnviar(q); }catch(e){} },450); }catch(e){} }
+function cierraB(){ if(B) B.classList.remove('on'); if(W) W.classList.add('mini'); }
+function p2(x){ return (x<10?'0':'')+x; }
+function kHoy(o){ var d=new Date(); d.setDate(d.getDate()+(o||0)); return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()); }
+function ideas(){ var L=[], TV_=typeof TV!=='undefined'?TV:{}, t=TV_[kHoy(1)], m=new Date().getMonth();
+  try{ if(t&&/pernocta/.test(t.modo||'')&&t.lle) L.push(['Mañana duermes en '+String(t.lle).split('-')[0]+'. ¿Te digo el hotel? 🏨','¿Dónde duermo mañana?']);
+    if(t&&/^(ordinario|trabajado|art5152)$/.test(t.tipo||'')) L.push(['¿Quién va contigo mañana? Pregúntame 👋','¿Con quién voy mañana?']);
+    if(t&&t.tipo==='libre') L.push(['¡Mañana libras! 😎 ¿Quieres saber cuándo es el siguiente?','¿Cuándo es mi próximo libre?']); }catch(e){}
+  if(m===11) L.push(['¿Sabes cuánto te sube el sueldo en 2027? 💶','¿Cuánto me sube en 2027?']);
+  L.push(['¿Cuánto vas a cobrar este mes? Te lo calculo 💶','¿Cuánto voy a cobrar este mes?'],['¿Cuándo es tu próximo libre? 🏖️','¿Cuándo es mi próximo libre?'],
+    ['¿Qué hoteles tienen transfer? 🚐','¿Qué hoteles tienen transfer?'],['¿Te faltan horas para las 163? ⏱️','¿Me faltan horas para las 163?'],['¿Cuántos DOP te quedan? 📅','¿Cuántos DOP me quedan?']);
+  return L; }
+var iI=0;
+function bocadillo(){ try{ if(!W||W.style.display==='none'||off()) return; var L=ideas(), x=L[iI%L.length]; iI++; Q=x[1];
+  B.innerHTML='<small>MI AGENTE</small>'+x[0].replace(/[<>&]/g,'')+'<i>✕</i>'; B.classList.add('on'); W.classList.remove('mini'); saluda();
+  setTimeout(cierraB, 7000); }catch(e){} }
+function saluda(){ try{ if(!W) return; W.classList.remove('saluda'); void W.offsetWidth; W.classList.add('saluda'); }catch(e){} }
+function ver(){ try{ if(off()){ if(W){ W.style.display='none'; cierraB(); } return; } crea();
+  var pc=document.getElementById('p-cal');
+  var tapado=['portal-perfil','portal-tripulante-acceso','portal-interventor-screen','portal-interventor-acceso'].some(function(id){ var e=document.getElementById(id); return e&&getComputedStyle(e).display!=='none'; });
+  var algoAbierto=!!document.querySelector('.ov.on, .tmw-ov.on, #mt-ov.on')||(function(){ var a=document.getElementById('agt-ov'); return a&&getComputedStyle(a).display!=='none'; })();
+  var v=pc&&pc.classList.contains('on')&&!tapado&&!algoAbierto;
+  W.style.display=v?'':'none'; if(!v) cierraB(); }catch(e){} }
+setInterval(ver, 800);
+(function primero(){ setTimeout(function(){ ver(); if(W&&W.style.display!=='none'&&!off()) bocadillo(); else primero(); }, 4000); })();
+setInterval(bocadillo, 28000);
+setInterval(function(){ if(B&&!B.classList.contains('on')) saluda(); }, 9000);
+// Dentro del agente: su cara en la cabecera y mueve la boca al contestar
+function cabecera(){ try{ var a=document.querySelector('#agt-ov .agt-hdr .agt-av'); if(a&&!a.classList.contains('ava-on')){ a.classList.add('ava-on'); a.innerHTML=avaSvg(); a.classList.add('saluda'); } }catch(e){} }
+function habla(ms){ try{ var a=document.querySelector('#agt-ov .agt-av'); if(!a) return; a.classList.add('habla'); clearTimeout(habla.t); habla.t=setTimeout(function(){ a.classList.remove('habla'); }, ms||1800); }catch(e){} }
+if(typeof window.agtAbrir==='function'){ var _ab=window.agtAbrir; window.agtAbrir=function(){ var r=_ab.apply(this, arguments); setTimeout(function(){ cabecera(); habla(1400); },60); return r; }; agtAbrir=window.agtAbrir; }
+if(typeof window.agtEnviar==='function'){ var _en=window.agtEnviar; window.agtEnviar=function(){ habla(2200); return _en.apply(this, arguments); }; agtEnviar=window.agtEnviar; }
+// Interruptor en Ajustes
+function ajustes(){ try{ var p=document.getElementById('p-ajustes'); if(!p||!p.classList.contains('on')||document.getElementById('ava-aj')) return;
+  var h='<div id="ava-aj" style="display:flex;align-items:center;gap:10px;margin:12px 12px 4px;padding:12px 14px;border-radius:14px;background:var(--s2,#132236);border:1px solid var(--div,#1E3350)">'
+   +'<div style="width:40px;height:46px;flex:none">'+avaSvg()+'</div><div style="flex:1;min-width:0"><b style="font-size:14px">Mostrar a mi agente en el calendario</b><div style="font-size:11.5px;color:var(--tx2,#94A3B8)">Saluda y te sugiere preguntas. Tócalo para hablar con él.</div></div>'
+   +'<input type="checkbox" id="ava-chk" '+(off()?'':'checked')+' onchange="avaToggle(this.checked)" style="width:22px;height:22px;flex:none"></div>';
+  var dentro=p.querySelector('.scroll, .panel-scroll, .ps')||p; dentro.insertAdjacentHTML('afterbegin', h); }catch(e){} }
+window.avaToggle=function(v){ try{ localStorage.setItem('tt_ava_off', v?'0':'1'); ver(); if(typeof toast==='function') toast(v?'🙋 Tu agente vuelve al calendario':'Tu agente ya no sale en el calendario'); }catch(e){} };
+setInterval(ajustes, 900);
+})();
+</script>
+
 </body>
 </html>
