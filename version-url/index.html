@@ -38053,7 +38053,21 @@ function ahoraMin(){ var d=new Date(); return d.getHours()*60+d.getMinutes(); }
 // vuelta → continuidad de la vuelta. Sin repetir el mismo número.
 function mtHoy(){ return mtDelDia(hoyK()); }
 // ARREGLO — los trenes de un día cualquiera (para «Mi tren» también hacen falta los de ayer).
-function mtDelDia(k){ var t=(typeof TV!=='undefined'&&TV[k])||null, l=[]; if(!t) return l;
+// NUEVO — Confirmado por Alex: si ese día hay un CAMBIO (registro informativo en TV2), «Mi tren» usa los trenes
+// del cambio, no los del turno grafiado. Si con el cambio ese día no hay tren (el compañero libraba), no hay tren.
+function mtDelCambio(k){ try{ var L=(typeof TV2!=='undefined'&&TV2&&TV2[k])||[], r=null;
+  for(var i=0;i<L.length;i++) if(L[i]&&L[i].turno_referencia_externa){ r=L[i]; break; } if(!r) return null;
+  var l=[], tr=(r.tramos||[]).filter(function(x){ return x&&x.tren; });
+  if(r.companeroTeniaDescanso&&!r.numTren&&!r.numTrenVuelta&&!tr.length) return l;
+  var porTramo=tr.length>1&&tr.every(function(x){ return !/[\/,-]/.test(String(x.tren)); });
+  if(porTramo) tr.forEach(function(x){ l.push({n:num(x.tren), sal:x.estacionInicio||'', lle:x.estacionFinal||'', hS:x.horaInicio||'', hL:x.horaFinal||''}); });
+  else { var t0=tr[0]||{};
+    if(r.numTren) l.push({n:num(r.numTren), sal:r.sal||t0.estacionInicio||AJ.base||'', lle:(r.numTrenVuelta?'':(r.lle||t0.estacionFinal||'')), hS:r.hF||t0.horaInicio||'', hL:r.numTrenVuelta?'':(r.hL||t0.horaFinal||'')});
+    if(r.numTrenVuelta) l.push({n:num(r.numTrenVuelta), sal:'', lle:r.lle||t0.estacionFinal||AJ.base||'', hS:'', hL:r.hL2||r.hL||t0.horaFinal||''}); }
+  var visto={}; return l.filter(function(x){ if(!x.n||visto[x.n]) return false; visto[x.n]=1; return true; });
+}catch(e){ return null; } }
+function mtDelDia(k){ var cb=mtDelCambio(k); if(cb) return cb;
+  var t=(typeof TV!=='undefined'&&TV[k])||null, l=[]; if(!t) return l;
   function cont(arr){ (arr||[]).forEach(function(c){ if(c&&c.tren) l.push({n:num(c.tren), sal:c.salida||'', lle:c.llegada||'', hS:c.horaInicio||'', hL:c.horaFin||'', cont:true}); }); }
   if(t.numTren) l.push({n:num(t.numTren), sal:t.sal||AJ.base||'', lle:t.lle||'', hS:t.hF||'', hL:t.hL||''});
   cont(t.continuidad);
@@ -38069,7 +38083,9 @@ function mtInfo(n){ n=num(n); var h=mtHoy().filter(function(x){ return x.n===n; 
 function rK(n){ return hoyK()+'|'+num(n); }
 function mtRet(n){ return (mtG().ret||{})[rK(n)]; }
 function mtRetPon(n,min){ var o=mtG(); o.ret=o.ret||{}; if(min==null) delete o.ret[rK(n)]; else o.ret[rK(n)]={m:min, t:Date.now()}; mtP(o); }
-function mtReciente(n){ var o=mtG(); o.rec=[num(n)].concat((o.rec||[]).filter(function(x){ return x!==num(n); })).slice(0,6); mtP(o); }
+// CAMBIO — Confirmado por Alex: ya no se guardan los últimos trenes mirados (al volver a abrir, va a tu tren del día)
+function mtReciente(n){ try{ var o=mtG(); if(o.rec){ delete o.rec; mtP(o); } }catch(e){} }
+try{ (function(){ var o=mtG(); if(o.rec){ delete o.rec; mtP(o); } })(); }catch(e){}
 // Directo de Renfe (se guarda 25 s para no pedirlo a cada toque)
 var MT_PROXY='https://xoftsdupynwhzxsiusox.supabase.co/functions/v1/renfe-directo';
 function mtPide(url){ var ctl=window.AbortController?new AbortController():null, to=setTimeout(function(){ if(ctl) ctl.abort(); },9000);
@@ -38194,7 +38210,7 @@ function mtComprobarLlegada(n, vueltas){ if(!MT.auto||MT.n!==num(n)||!mtSiguient
     var s=mtSiguiente(n); MT.n=s.n; MT.hoja=false; pinta(); mtCargaDet(s.n,pinta); mtComprobarLlegada(s.n,(vueltas||0)+1); }); }
 window.mtAbrir=function(n, propio){ var auto=!!propio; if(!n){ n=mtElegido(); auto=!!n; } MT.auto=auto; MT.n=n?num(n):''; MT.vista=n?'tren':'buscar'; ov().classList.add('on'); pinta(); mtCargaLive(pinta); if(n) mtCargaDet(n,pinta); if(n&&auto) mtComprobarLlegada(n,0);
   clearInterval(MT.timer); MT.timer=setInterval(function(){ if(!ov().classList.contains('on')) return clearInterval(MT.timer); MT.liveT=0; mtCargaLive(pinta); if(MT.vista==='tren'&&MT.n){ MT.det[MT.n]&&(MT.det[MT.n].t=0); mtCargaDet(MT.n,pinta); } },30000); if(n&&!auto) mtReciente(n); };
-window.mtCerrar=function(){ ov().classList.remove('on'); clearInterval(MT.timer); quitaMapa(); mtTarjeta(); };
+window.mtCerrar=function(){ ov().classList.remove('on'); clearInterval(MT.timer); quitaMapa(); MT.n=''; MT.q=''; MT.vista='buscar'; MT.auto=false; MT.hoja=false; mtTarjeta(); }; // al cerrar se olvida el tren mirado
 window.mtBusca=function(v){ var n=num(v), c=document.getElementById('mt-res'); if(!c) return; if(n.length<3){ c.innerHTML=''; return; }
   var I=mtInfo(n), vv=mtVivo(n);
   c.innerHTML='<button class="mt-tr on" onclick="mtAbrir(\''+n+'\')"><div><b>Tren '+esc(n)+'</b><small>'+(I.sal?esc(I.sal)+(I.hS?' '+I.hS:'')+' → '+esc(I.lle)+(I.hL?' '+I.hL:''):vv?'En circulación ahora':'Toca para ver')+'</small></div>'+chipRet(n)+'</button>'; };
@@ -38202,9 +38218,9 @@ function filaTren(x){ var I=mtInfo(x); return '<button class="mt-tr" onclick="mt
 window.pinta=pinta; function pinta(){
   var o=ov(), h='<div class="mt-in"><div class="mt-barra"><button class="mt-back" onclick="'+(MT.vista==='tren'?'MT_volver()':'mtCerrar()')+'">← Volver</button>'+(MT.vista==='tren'?'<button class="mt-otro" onclick="MT_otro()">🔁 Otro tren</button>':'')+'</div>';
   if(MT.vista==='buscar'){
-    var hoy=mtHoy(), rec=(mtG().rec||[]).filter(function(x){ return !hoy.some(function(y){ return y.n===x; }); });
+    var hoy=mtHoy(), rec=[];
     h+='<div class="mt-tit">¿Qué tren buscas?</div><form class="mt-busca" onsubmit="event.preventDefault();MT_ir();return false"><input id="mt-num" class="mt-inp" inputmode="numeric" enterkeyhint="search" placeholder="Nº de tren" oninput="mtBusca(this.value)"><button type="submit">Buscar</button></form><div id="mt-res"></div>'+
-      (hoy.length?'<div class="mt-lbl">MIS TRENES DE HOY</div>'+hoy.map(function(x){ return filaTren(x.n); }).join(''):'<div class="mt-aviso">📅 <b>Hoy no tienes tren en tu calendario.</b> Escribe el número del tren que quieras ver.</div>')+
+      (hoy.length?'<div class="mt-lbl">MIS TRENES DE HOY</div>'+hoy.map(function(x){ return filaTren(x.n); }).join(''):(mtDelCambio(hoyK())?'<div class="mt-aviso">🔄 <b>Con tu cambio, hoy no tienes tren.</b> Escribe el número del tren que quieras ver.</div>':'<div class="mt-aviso">📅 <b>Hoy no tienes tren en tu calendario.</b> Escribe el número del tren que quieras ver.</div>'))+
       (rec.length?'<div class="mt-lbl">ÚLTIMOS QUE MIRASTE</div>'+rec.map(filaTren).join(''):'')+estado();
     o.innerHTML=h+'</div>'; quitaMapa(); var i=document.getElementById('mt-num'); if(i&&MT.q){ i.value=MT.q; mtBusca(MT.q); } return;
   }
