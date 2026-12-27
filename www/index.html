@@ -22369,8 +22369,20 @@ function renderDiaAreaMulti(){
   // antes el bucle iba al revés (de los adicionales hacia el
   // principal), así que el principal quedaba abajo y era el
   // adicional el que se abría solo.
-  for(var ii=0; ii<all.length; ii++){
-    html += renderAccordionTurno(all[ii], k, ii>0, ii-1, ii===0, tipoHTDLDia);
+  // NUEVO — Confirmado por Alex: si el día tiene un cambio con un compañero, el CAMBIO sale
+  // arriba como principal y tu turno pasa debajo (sigue siendo el que cuenta en tus horas).
+  // Solo cambia el ORDEN en pantalla: los datos y los botones de cada tarjeta son los mismos.
+  var _ordT=[], _cbT=[];
+  for(var ii=0; ii<all.length; ii++) _ordT.push(ii);
+  try{ _cbT=_ordT.filter(function(i){ return i>0&&all[i]&&all[i].turno_referencia_externa; });
+    if(_cbT.length&&all[0]&&!all[0].turno_referencia_externa) _ordT=_cbT.concat([0],_ordT.filter(function(i){ return i>0&&_cbT.indexOf(i)<0; })); else _cbT=[]; }catch(e){ _cbT=[]; }
+  for(var jj=0; jj<_ordT.length; jj++){
+    var ii=_ordT[jj], _hT=renderAccordionTurno(all[ii], k, ii>0, ii-1, jj===0, tipoHTDLDia);
+    if(_cbT.length){ try{
+      if(ii===0) _hT=_hT.replace('>TURNO PRINCIPAL<','>TURNO ADICIONAL 1 · TU TURNO ORIGINAL (CUENTA EN TUS HORAS)<');
+      else if(_cbT.indexOf(ii)>=0) _hT=_hT.replace('>TURNO ADICIONAL '+ii+'<','>TURNO PRINCIPAL · 🔄 CAMBIO<');
+    }catch(e){} }
+    html += _hT;
   }
 
   html += '</div>';
@@ -42726,17 +42738,17 @@ function paso1(){ var v=C.viaje, t=v.t;
   var viajeTxt=v.n===1?'Ida y vuelta · '+diaTxt(v.k0):'Pernocta de '+v.n+' días · '+v.dias.map(diaTxt).join(', ');
   var c='<div class="tmw-mini" style="margin:0 0 6px">Tu turno: <b>'+miDia(C.k).replace(/<br>.*/,'')+'</b></div>'
    +'<div class="tmw-lbl">¿QUIÉN TE LO HA CAMBIADO?</div>'
-   +op(C.quien==='emp','🏢','La empresa','Te ponen otro tren. <span style="font-weight:800;color:#86EFAC">Cuentan las horas del tren nuevo</span>.','cbQuien(\'emp\')')
+   +(C.emp?op(C.quien==='emp','🏢','La empresa',C.emp==='res'?'Te han dado tren en la reserva: «Pinchar». <span style="font-weight:800;color:#86EFAC">Cuentan las horas</span>.':'Te ponen otro tren. <span style="font-weight:800;color:#86EFAC">Cuentan las horas del tren nuevo</span>.','cbQuien(\'emp\')'):'<div class="tmw-mini" style="margin:0 0 8px">Ese día no trabajas, así que solo puede ser un cambio con un compañero.</div>')
    +op(C.quien==='comp','🤝','Un compañero (cambio de turno)','Informativo: <span style="font-weight:800;color:#FDE68A">cobras tu turno original</span>.','cbQuien(\'comp\')');
   if(C.quien==='comp') c+='<div class="tmw-lbl">¿QUÉ HABÉIS CAMBIADO?</div>'
-   +op(C.que==='viaje',v.n>1?'🌙':'📅','Este viaje · '+(v.n>1?'pernocta de '+v.n+' días':'ida y vuelta'),viajeTxt+(v.n>1?'. <span style="font-weight:800;color:#F8FAFC">Es pernocta</span>: cambio sus días juntos.':''),'cbQue(\'viaje\')')
+   +op(C.que==='viaje',v.n>1?'🌙':'📅',C.emp==='trab'?'Este viaje · '+(v.n>1?'pernocta de '+v.n+' días':'ida y vuelta'):'Este día',C.emp==='trab'?viajeTxt:diaTxt(v.k0)+' (si su turno es pernocta, te aviso)'+(v.n>1?'. <span style="font-weight:800;color:#F8FAFC">Es pernocta</span>: cambio sus días juntos.':''),'cbQue(\'viaje\')')
    +op(C.que==='sec','🗓️','Secuencia completa · 4 días','Del '+largoTxt(v.k0)+' al '+largoTxt(masDias(v.k0,3))+'.','cbQue(\'sec\')');
   var ok=C.quien==='emp'||(C.quien==='comp'&&C.que);
   hoja('🔄 Me han cambiado el tren', largoTxt(C.k).toUpperCase(), 1, c,
     '<button class="tmw-b s" onclick="cbCerrar()">Cancelar</button><button class="tmw-b p" '+(ok?'':'disabled style="opacity:.45"')+' onclick="cbSig1()">Siguiente →</button>'); }
 window.cbQuien=function(q){ C.quien=q; if(q==='emp') C.que=null; paso1(); };
 window.cbQue=function(q){ C.que=q; paso1(); };
-window.cbSig1=function(){ try{ if(C.quien==='emp'){ cbCerrar(); return C.orig(); } C.busca=''; C.p=null; paso2(); }catch(e){ console.log('cb',e); } };
+window.cbSig1=function(){ try{ if(C.quien==='emp'){ cbCerrar(); if(C.emp==='res'&&typeof tmwPinchar==='function') return tmwPinchar(); return C.orig(); } C.busca=''; C.p=null; paso2(); }catch(e){ console.log('cb',e); } };
 function paso2(){ var c0=ctx(), b='';
   if(!c0) b='<div class="tmw-warn">Para buscar al compañero necesito el <b>Horario General</b> de tu base. Ábrelo una vez en <b>Compañeros</b> con tu matrícula y vuelve aquí.</div>';
   else { b='<div class="tmw-lbl">¿CON QUIÉN HAS CAMBIADO?</div><div class="tmw-fld"><span style="font-size:16px">🔎</span><input id="cb-busca" placeholder="Escribe su nombre o apellido" value="'+E(C.busca)+'" oninput="cbBusca(this.value)" autocomplete="off"></div><div id="cb-res"></div>'; }
@@ -42804,10 +42816,20 @@ window.cbEtiqueta=function(t){ try{ var h='Cambio'+(t.companeroNombre?' con '+E(
   if(t.cambioLibre) h+='<br><span style="font-weight:600;color:var(--tx2)">Ese día tu compañero tenía '+E(t.cambioLibre==='R'?'reserva':t.cambioLibre)+': no haces tren.</span>';
   if(t.cambioGrupo) h+='<br><button onclick="event.stopPropagation();cbDeshacer(\''+E(t.cambioGrupo)+'\')" style="margin-top:6px;border:1.5px solid var(--div);background:none;color:var(--tx);border-radius:9px;padding:6px 10px;font:inherit;font-weight:800;cursor:pointer">↩️ Deshacer el cambio</button>';
   return h; }catch(e){ return 'Cambio'; } };
+// El botón sale en cualquier día que tenga algo registrado (reserva, libre, vacaciones…), nunca en un día vacío
+function ponBoton(){ ['dia-card-body','dia-area'].forEach(function(id){ try{ var b=document.getElementById(id); if(!b||typeof selDay==='undefined'||!selDay) return;
+  var k=selDay.k, t=selDay.t||(typeof TV!=='undefined'?TV[k]:null), hay=!!t||(((typeof TV2!=='undefined'&&TV2[k])||[]).length>0);
+  if(!hay){ b.querySelectorAll('.tmw-crow').forEach(function(x){ x.remove(); }); return; }
+  if(b.querySelector('.tmw-cambia')) return;
+  var fila=b.querySelector('.dct-foot-v2 .dct-row-main')||b.querySelector('.dct-row-main'); if(!fila) return;
+  fila.insertAdjacentHTML('afterend','<div class="dct-row-main tmw-crow" style="margin-top:0"><button class="dct-btn-edit tmw-cambia" style="grid-column:1/-1;flex:1;width:100%" onclick="tmwCambiaTren()">🔄 Me han cambiado el tren</button></div>'); }catch(e){} }); }
+['dia-card-body','dia-area'].forEach(function(id){ var b=document.getElementById(id); if(!b) return; var o=false;
+  new MutationObserver(function(){ if(o) return; o=true; setTimeout(function(){ try{ ponBoton(); }catch(e){} o=false; },0); }).observe(b,{childList:true,subtree:true}); });
 // El botón del día: primero pregunta quién
 var _orig=window.tmwCambiaTren;
 if(typeof _orig==='function') window.tmwCambiaTren=function(){ try{ if(typeof selDay==='undefined'||!selDay) return;
-  C={k:selDay.k, viaje:miViaje(selDay.k), quien:null, que:null, orig:_orig}; paso1(); }catch(e){ console.log('cb',e); return _orig(); } };
+  var vj=miViaje(selDay.k), tt=vj.t||{}, emp=/^(ordinario|trabajado|art5152|vuelta-pernocta|pernocta3-intermedio)$/.test(tt.tipo||'')?'trab':(tt.tipo==='reserva'?'res':'');
+  C={k:selDay.k, viaje:vj, quien:emp?null:'comp', que:null, orig:_orig, emp:emp}; paso1(); }catch(e){ console.log('cb',e); return _orig(); } };
 })();
 </script>
 
