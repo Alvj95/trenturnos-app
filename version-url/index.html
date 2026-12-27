@@ -8621,7 +8621,7 @@ var TUTORIAL_TEMAS = [
   {
     ico: '🔁', titulo: 'Cambiar el tipo de un turno ya puesto',
     pasos: [
-      'Abre el día y pulsa el botón <b>Cambio</b>.',
+      'Abre el día y pulsa <b>⋯ Opciones</b> → <b>Cambio de turno</b>.',
       'Elige la opción <b>🔁 Cambiar tipo de turno</b> (la otra opción es para solicitar un cambio con un compañero, es distinta).',
       'Elige el nuevo tipo (Ordinario, Art.51/52, o HTDL) y, si aplica, cómo se compensa.',
       'El turno se actualiza en el mismo día, sin borrar ni volver a escribir nada — si era una pernocta, se aplica a la ida y la vuelta juntas.'
@@ -42977,7 +42977,7 @@ window.diaOpciones=function(k, solo){ try{ cerrar();
   try{ var d=new Date(k+'T12:00:00'); f=d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}); }catch(e){}
   h+='<div class="dop-t">Opciones del día</div>'+(f?'<div class="dop-d">'+f+'</div>':'');
   h+='<div class="dop-l">TURNOS</div>';
-  h+=it('🔄','Solicitar cambio','Prepara el correo para pedir el cambio',function(){ abrirCambio(); });
+  h+=it('🔄','Cambio de turno','Pedir un cambio o cambiar el tipo del turno',function(){ abrirCambio(); });
   h+=it('➕','Añadir otro turno','',function(){ guardarTurnoExtra(); });
   if(TRAB.test(tipo)||tipo==='descanso') h+=it('📋','Copiar turno','A otros días',function(){ abrirCopiarTurno(k); });
   if(solo){
@@ -43001,6 +43001,60 @@ function coloca(){ ['dia-card-body','dia-area'].forEach(function(id){ try{ var b
 function obs(){ ['dia-card-body','dia-area'].forEach(function(id){ var b=document.getElementById(id); if(b&&!b.__dopObs){ b.__dopObs=true; new MutationObserver(function(){ setTimeout(coloca,0); }).observe(b,{childList:true,subtree:true}); } }); }
 obs(); setInterval(obs, 1500);
 document.addEventListener('keydown',function(e){ if(e.key==='Escape') cerrar(); });
+})();
+</script>
+
+<script>
+/* ═══ NUEVO — Arriba: se quita «💬 Ayuda» (lo hace Mi agente) y «🍽️ Servicios» pasa a ser animado (Alex, con maqueta) ═══
+   · El botón de Ayuda se oculta; su contenido (los pasos del Tutorial y el WhatsApp de Alex) ahora lo da Mi agente:
+     «¿cómo apunto un retraso?» → los mismos pasos; si no entiende la pregunta → botón de WhatsApp.
+   · Servicios: campana dorada con la tapa que se levanta y vapor. Abre lo mismo que antes y conserva su globito.
+   · El Tutorial sigue en Ajustes → Ayuda y Conceptos. Todo en try/catch. */
+(function(){
+if(window.__icoTop) return; window.__icoTop=true;
+var SV="<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"> <defs><radialGradient id=\"ID_pl\" cx=\"40%\" cy=\"35%\" r=\"70%\"><stop offset=\"0\" stop-color=\"#FFFFFF\"/><stop offset=\".6\" stop-color=\"#E2E8F0\"/><stop offset=\"1\" stop-color=\"#94A3B8\"/></radialGradient> <linearGradient id=\"ID_cl\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#FDE68A\"/><stop offset=\".45\" stop-color=\"#F59E0B\"/><stop offset=\"1\" stop-color=\"#B45309\"/></linearGradient></defs> <g class=\"sv-vapor\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" opacity=\".85\"><path class=\"v1\" d=\"M24 30 q-3 -5 0 -9 q3 -4 0 -8\"/><path class=\"v2\" d=\"M32 28 q-3 -5 0 -9 q3 -4 0 -8\"/><path class=\"v3\" d=\"M40 30 q-3 -5 0 -9 q3 -4 0 -8\"/></g> <ellipse cx=\"32\" cy=\"50\" rx=\"25\" ry=\"6.5\" fill=\"url(#ID_pl)\"/><ellipse cx=\"32\" cy=\"49\" rx=\"17\" ry=\"3.6\" fill=\"#CBD5E1\"/> <g class=\"sv-tapa\"><path d=\"M11 47 Q11 24 32 24 Q53 24 53 47 Z\" fill=\"url(#ID_cl)\"/><path d=\"M17 42 Q18 30 28 27\" stroke=\"#fff\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\" opacity=\".55\"/><rect x=\"9\" y=\"45.5\" width=\"46\" height=\"4\" rx=\"2\" fill=\"#B45309\"/><circle cx=\"32\" cy=\"21.5\" r=\"3.6\" fill=\"url(#ID_cl)\"/></g> </svg>", n=0;
+try{ var st=document.createElement('style'); st.textContent=".sv-tapa{transform-origin:53px 47px;animation:svTapa 3.2s ease-in-out infinite}@keyframes svTapa{0%,55%,100%{transform:rotate(0) translateY(0)}68%,85%{transform:rotate(-24deg) translateY(-3px)}}.sv-vapor path{opacity:0;animation:svVap 3.2s ease-in-out infinite}.sv-vapor .v2{animation-delay:.15s}.sv-vapor .v3{animation-delay:.3s}@keyframes svVap{0%,62%{opacity:0;transform:translateY(4px)}75%{opacity:.9}95%,100%{opacity:0;transform:translateY(-6px)}}.ch-b1{animation:chB1 2.6s ease-in-out infinite;transform-origin:30px 44px}@keyframes chB1{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px) rotate(-2deg)}}.ch-b2{animation:chB2 2.6s ease-in-out infinite;transform-origin:44px 26px}@keyframes chB2{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(2px) scale(.94)}}.ch-b1 circle{animation:chDot 1.2s ease-in-out infinite}.ch-b1 .d2{animation-delay:.15s}.ch-b1 .d3{animation-delay:.3s}@keyframes chDot{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-4px)}}.ch-b1 circle,.sv-vapor path{transform-box:fill-box}"+'#hbtn-servicios.sv-on{background:linear-gradient(135deg,#3B2A10,#1F2937)!important;border:1.5px solid #F59E0B!important;position:relative;overflow:visible}#hbtn-servicios .sv-h{display:block;width:28px;height:28px;pointer-events:none}#hbtn-servicios .sv-h svg{width:100%;height:100%;overflow:visible}@media (prefers-reduced-motion:reduce){.sv-tapa,.sv-vapor path{animation:none}}'; document.head.appendChild(st); }catch(e){}
+function ponIconos(){ try{
+  var c=document.getElementById('hbtn-chatbot'); if(c&&c.style.display!=='none') c.style.display='none';
+  var s=document.getElementById('hbtn-servicios'); if(s&&!s.classList.contains('sv-on')){ n++;
+    var badge=document.getElementById('hbtn-servicios-badge');
+    s.classList.add('sv-on'); s.innerHTML='<span class="sv-h">'+SV.replace(/ID_/g,'sv'+n+'_')+'</span>'; if(badge) s.appendChild(badge); }
+}catch(e){} }
+ponIconos(); setInterval(ponIconos, 1500);
+// Mi agente: preguntas de «cómo se usa la app» → pasos del Tutorial; si no entiende → WhatsApp de Alex
+function norm(t){ return ' '+String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9ñ ]/g,' ').replace(/\s+/g,' ')+' '; }
+var COMO=/ (como|donde) (se |puedo |tengo que |hay que )?(apunt|hag|hace|pong|pone|registr|met|anad|añad|borr|elimin|quit|copi|compart|sub|carg|activ|desactiv|edit|us[oa]r? |configur|export|descarg|guard|pid|pedi|solicit|marc|pinch|import|cre[oa]|busc|encuentr|cambi[oa]r? (el )?tipo)/;
+function pasos(t){ try{
+  if(typeof TUTORIAL_TEMAS==='undefined') return null;
+  // Puntuación propia: raíz de cada palabra (copio→copi), y el título vale el triple
+  var VAC=(typeof CHATBOT_PALABRAS_VACIAS!=='undefined')?CHATBOT_PALABRAS_VACIAS:[];
+  var ws=norm(t).trim().split(' ').filter(function(w){ return w.length>2&&VAC.indexOf(w)<0&&!/^(donde|puedo|tengo|hay|app|aplicacion|trenturnos)$/.test(w); })
+    .map(function(w){ return w.length>5?w.slice(0,w.length-2):w.length>4?w.slice(0,4):w; });
+  if(!ws.length) return null;
+  var esAdm=(typeof perfilAdminActual!=='undefined'&&perfilAdminActual&&perfilAdminActual.rol==='admin'), tm=null, mx=0;
+  TUTORIAL_TEMAS.forEach(function(x){ if(x.admin&&!esAdm) return; var ti=norm(x.titulo), tx=norm(x.pasos.join(' ')).replace(/<[^>]*>/g,' '), p=0;
+    // Los verbos y palabras genéricas (registrar, turno, día, cambiar, cargar…) no bastan para elegir un tema
+    ws.forEach(function(w){ var gen=/^(regi|regist|turn|turno|dia|dias|camb|cambi|carg|pon|pong|hag|hac|apun|apunt|met|sub|ver|uso|usa|activ|mis?|una?|los|las)$/.test(w);
+      if(!gen&&ti.indexOf(w)>=0) p+=3; else if(tx.indexOf(' '+w)>=0) p+=1; else if(!gen&&w.length>=5) p-=2; }); if(p>mx){ mx=p; tm=x; } });
+  if(!tm||mx<3) return null;
+  var h='<div class="agt-txt"><b>'+(tm.ico||'📖')+' '+tm.titulo+'</b></div>'+tm.pasos.map(function(p,i){ return '<div class="agt-txt" style="display:flex;gap:8px"><b style="color:#A78BFA;flex:none">'+(i+1)+'.</b><span>'+p+'</span></div>'; }).join('')
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="agt-ver" onclick="agtCerrar();setTimeout(function(){try{goP(\'ajustes\');abrirTutorial();}catch(e){}},200)" style="border:1.5px solid #7C3AED;background:none;color:#E9D5FF;border-radius:10px;padding:7px 10px;font:inherit;font-weight:800;cursor:pointer">📖 Ver el tutorial</button>'+wa(t,true)+'</div>';
+  return h; }catch(e){ return null; } }
+function wa(t,peq){ try{ var num=(typeof WHATSAPP_SOPORTE!=='undefined'&&WHATSAPP_SOPORTE)||'66660753771';
+  return '<a href="https://wa.me/'+num+'?text='+encodeURIComponent('Hola, tengo una duda con TrenTurnos: '+t)+'" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;border-radius:10px;padding:7px 10px;font-weight:800;text-decoration:none;'+(peq?'border:1.5px solid #16A34A;color:#86EFAC':'background:#16A34A;color:#fff')+'">💬 Escribir a Alex por WhatsApp</a>'; }catch(e){ return ''; } }
+function E(s){ return typeof agtEsc==='function'?agtEsc(s):String(s).replace(/[<>&]/g,''); }
+var _prev=window.agtEnviar||(typeof agtEnviar==='function'?agtEnviar:null);
+if(_prev){ window.agtEnviar=async function(texto){ try{
+    var inp=document.getElementById('agt-inp'), t=(texto!=null?texto:(inp&&inp.value)||'').trim();
+    if(t && COMO.test(norm(t))){ var h=pasos(t);
+      if(!h) h='<div class="agt-txt">No tengo los pasos de eso en el tutorial 🤔 Mira el tutorial completo o pregúntaselo a Alex:</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button onclick="agtCerrar();setTimeout(function(){try{goP(\'ajustes\');abrirTutorial();}catch(e){}},200)" style="border:1.5px solid #7C3AED;background:none;color:#E9D5FF;border-radius:10px;padding:7px 10px;font:inherit;font-weight:800;cursor:pointer">📖 Ver el tutorial</button>'+wa(t,false)+'</div>';
+      if(inp) inp.value=''; agtBurbuja('yo',E(t)); var b=agtBurbuja('ia',h); try{ b.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} return; }
+    var r=await _prev.apply(this, arguments);
+    // ¿No lo ha entendido? → ofrecer WhatsApp
+    try{ var bs=document.querySelectorAll('#agt-chat .agt-msg.ia'), u=bs[bs.length-1];
+      if(t&&u&&/no la he pillado|lo intento de otra forma|me ha fallado al mirarlo/i.test(u.innerText||'')&&!u.querySelector('a[href*="wa.me"]')) u.insertAdjacentHTML('beforeend','<div class="agt-txt" style="margin-top:8px">¿No es eso? Pregúntaselo a Alex:</div><div style="margin-top:4px">'+wa(t,false)+'</div>'); }catch(e){}
+    return r; }catch(e){ return _prev.apply(this, arguments); } };
+  try{ agtEnviar=window.agtEnviar; }catch(e){} }
 })();
 </script>
 
