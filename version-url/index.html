@@ -29396,7 +29396,8 @@ function hgPintarSelectorMes(){
   // VUELVE — Confirmado por Alex: botones con el mes anterior, el actual y el siguiente (solo los subidos).
   var meses = _hgMesesSelector();
   if(meses.length<2){ zona.innerHTML = ''; return; }
-  var actual = (typeof BASES!=='undefined' && BASES.global && BASES.global.mesAnio) ? BASES.global.mesAnio : meses[0];
+  var _hoyD = new Date(), _hoyM = {anio:_hoyD.getFullYear(), mes:_hoyD.getMonth()+1};
+  var actual = (typeof BASES!=='undefined' && BASES.global && BASES.global.mesAnio) ? BASES.global.mesAnio : (meses.filter(function(x){ return x.anio===_hoyM.anio && x.mes===_hoyM.mes; })[0] || meses[0]);
   zona.innerHTML = '<div class="hg-mes-sel-lbl">📅 Buscar en el mes</div>'
     + '<div class="hg-mes-sel-row">'
     + meses.map(function(m, i){
@@ -29730,8 +29731,7 @@ window.abrirBuscadorConHorarioGlobal = async function(){
   // NUEVO — Confirmado por Alex: mientras carga se enseña ya la pantalla de los botones (apagados), no la antigua.
   try{ var csel = document.getElementById('comp-selector');
     if(csel){ showPanel('panel-app'); mostrarSelectorCompaneros(); csel.classList.add('tt-cargando');
-      document.getElementById('hdrTitulo').textContent = 'Horario General';
-      document.getElementById('hdrPill').textContent = '⏳ Cargando el horario…'; } }catch(eCarga){}
+      if(window.__ttCompPintarCargando) __ttCompPintarCargando(); } }catch(eCarga){}
   try{
     var ok = await _cargarHorarioMesActualOSiguiente();
     if(!ok){ try{ document.getElementById('comp-selector').classList.remove('tt-cargando'); showPanel('panel-select');
@@ -31016,6 +31016,7 @@ document.getElementById('go-new').addEventListener('click', async ()=>{
 function activateBase(key){
   activeBaseKey = key;
   try{ var _cs = document.getElementById('comp-selector'); if(_cs) _cs.classList.remove('tt-cargando'); }catch(e){}
+  try{ if(key==='global' && window.__ttCompListo) setTimeout(window.__ttCompListo, 0); }catch(e){}
   // NUEVO — privacidad: quien pidió no aparecer no sale en ningún listado (ver PRIVACIDAD:INICIO)
   if(window.privFiltrarEmpleados && BASES[key] && BASES[key].data) BASES[key].data = window.privFiltrarEmpleados(BASES[key].data);
   activeBase = BASES[key];
@@ -43168,7 +43169,6 @@ if(_prev){ window.agtEnviar=async function(texto){ try{
     + '#comp-selector .c4-card .c4-arr{display:none}'
     + '#comp-selector .c4-card .c4-info-tit{font-size:15px}'
     + '#comp-selector .c4-card .c4-info-sub{font-size:11.5px;line-height:1.3;margin-top:3px}'
-    + '#comp-selector.tt-cargando .c4-card:not(.tt-cc){opacity:.45;pointer-events:none}'
     + '#switchBaseBtn{display:none!important}'
     + '#ttCompCambiosBadge{display:inline-block;background:var(--nar);color:#1a1306;font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:20px;margin-top:4px}';
   document.head.appendChild(css);
@@ -43190,6 +43190,40 @@ if(_prev){ window.agtEnviar=async function(texto){ try{
     var ver = o.style.display !== 'none' && (o.textContent||'').trim();
     n.style.display = ver ? '' : 'none'; if(ver && n.textContent!==o.textContent) n.textContent = o.textContent;
   }, 1500);
+})();
+</script>
+<script>
+/* ═══ NUEVO — Confirmado por Alex: Compañeros sale ya como queda al final (cabecera, meses y tarjetas
+   encendidas) mientras se actualiza el horario por detrás. Si tocas una tarjeta antes de que termine,
+   se abre en cuanto está listo. ═══ */
+(function(){
+  var K = 'ttCompUltimo';
+  function leer(){ try{ return JSON.parse(localStorage.getItem(K)||'null'); }catch(e){ return null; } }
+  window.__ttCompGuardar = function(){ try{
+    var B = BASES && BASES.global; if(!B || !B.data || !B.data.length) return;
+    localStorage.setItem(K, JSON.stringify({t:B.label||'', p:'📍 '+(B.month||''), meses:window._hgMesesDisponibles||[]}));
+  }catch(e){} };
+  // Mientras carga: lo último que se vio
+  window.__ttCompPintarCargando = function(){ try{
+    var u = leer();
+    document.getElementById('hdrTitulo').textContent = (u && u.t) || 'Horario General';
+    document.getElementById('hdrPill').textContent = (u && u.p) || '📍 Actualizando…';
+    if(u && u.meses && u.meses.length && !(window._hgMesesDisponibles||[]).length) window._hgMesesDisponibles = u.meses;
+    if(typeof hgPintarSelectorMes==='function') hgPintarSelectorMes();
+  }catch(e){} };
+  // Toque en una tarjeta antes de tiempo: se apunta y se abre al terminar
+  var pendiente = null;
+  document.addEventListener('click', function(ev){
+    var cs = document.getElementById('comp-selector'); if(!cs || !cs.classList.contains('tt-cargando')) return;
+    var c = ev.target.closest && ev.target.closest('#comp-selector .c4-card'); if(!c || c.classList.contains('tt-cc')) return;
+    var m = String(c.getAttribute('onclick')||'').match(/mostrarDetalleCompaneros\('(\w+)'\)/); if(!m) return;
+    ev.stopPropagation(); ev.preventDefault(); pendiente = m[1];
+    if(typeof toast==='function') toast('⏳ Un segundo, termino de cargar el horario…');
+  }, true);
+  window.__ttCompListo = function(){
+    window.__ttCompGuardar();
+    if(pendiente){ var t = pendiente; pendiente = null; setTimeout(function(){ try{ mostrarDetalleCompaneros(t); }catch(e){} }, 0); }
+  };
 })();
 </script>
 </body>
