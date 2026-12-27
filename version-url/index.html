@@ -8853,7 +8853,10 @@ function _nominaConceptosFijos(rol, anio, mes){
   }
   if(mes===12){
     var fracNavidad = ventanaPaga(12);
-    fijos.push({label:'Paga Extra (Navidad)'+(fracNavidad<1?' · prorrateada':''), val:Math.round(salarioBaseProp*fracNavidad*100)/100});
+    // CAMBIO — Confirmado por Alex: la Paga de Navidad se cobra en una NÓMINA APARTE (las de
+    // Verano y Otoño sí van con la nómina normal). No se suma a los fijos del mes: se guarda
+    // aparte en fijos.pagaAparte para enseñarla separada.
+    fijos.pagaAparte = {label:'Paga Extra (Navidad)'+(fracNavidad<1?' · prorrateada':''), val:Math.round(salarioBaseProp*fracNavidad*100)/100};
   }
   return fijos;
 }
@@ -9911,6 +9914,9 @@ function renderNominaPublica(){
     html += '<div class="ns-row"><span class="ns-row-lbl">'+f.label+'</span><span class="ns-row-val">'+f.val.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €</span></div>';
   });
   html += '</div>';
+  if(fijos.pagaAparte){
+    html += '<div style="margin-top:8px;font-size:12px;color:var(--tx2);line-height:1.45">🎄 La <b>Paga de Navidad</b> no está aquí: se cobra en una <b>nómina aparte</b> (la ves al final).</div>';
+  }
   if(!tieneCAPH){
     html += '<div class="nom-caph-hint" onclick="goP(\'ajustes\');abrirAjEconomia()">'
       + '¿Tienes <b>Complemento Ad Personam (CAPH)</b>? Actívalo y ponlo desde <u>Ajustes → Economía</u> y aparecerá aquí.'
@@ -9954,6 +9960,15 @@ function renderNominaPublica(){
     + '<div class="ns-final-lbl">Vas a cobrar aproximadamente</div>'
     + '<div class="ns-final-val" id="nompub-neto-val">'+neto.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €</div>'
     + '</div></div></div>';
+
+  // NUEVO — Paga de Navidad en nómina aparte (Alex): no entra en el total de arriba
+  if(fijos.pagaAparte){
+    html += '<div style="margin:16px 0 6px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,rgba(220,38,38,.16),rgba(22,163,74,.14));border:1.5px solid rgba(220,38,38,.35)">'
+      + '<div style="font-size:11px;font-weight:900;letter-spacing:.6px;color:#FCA5A5">🎄 NÓMINA APARTE</div>'
+      + '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:4px"><b style="font-size:15px">'+fijos.pagaAparte.label+'</b><b style="font-size:20px;color:#FDE68A">'+fijos.pagaAparte.val.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €</b></div>'
+      + '<div style="font-size:11.5px;color:var(--tx2);margin-top:4px;line-height:1.45">Se cobra en una nómina separada de la de diciembre, por eso no está sumada en «Lo que te queda». Importe bruto, antes de impuestos.</div>'
+      + '</div>';
+  }
 
   // NUEVO — Confirmado por Alex: nota aparte (no el disclaimer legal
   // de arriba, que habla de responsabilidad) explicando POR QUÉ el
@@ -42104,7 +42119,7 @@ function nomina(y,m){ var fn=function(){ var rol=AJ.rol||'tripulante', t=TARIFAS
     if(AJ.tieneCAPH && parseFloat(AJ.caphImporte)>0) fijos.push({val:parseFloat(AJ.caphImporte)});
     var tf=fijos.reduce(function(s,f){ return s+(+f.val||0); },0), mt=_nominaMesAnterior(y,m), ks=ksMes(mt.anio,mt.mes), e=calculateEarnings(ks), ht=_nominaHTDLPuro(ks,t.vh), art=_nominaArt5152Importe(ks), pmd=_nominaPMD(_ksMesNomina(y,m));
     var pl=e.totalAct+e.totalJT+e.totalIntl+e.totalRebase+e.totalPlusTrasl, bruto=tf+ht.importe+art+pmd.importe+e.totalNoc+pl, mv=_nominaValoresManuales;
-    return {fijos:tf, htdl:ht.importe, hHTDL:e.horasHTDL||0, art:art, pmd:pmd.importe, noc:e.totalNoc, pl:pl, bruto:bruto, neto:bruto-bruto*mv.ssPct/100-mv.cuotaSindical-bruto*mv.irpfPct/100, mt:mt, dias:ks.length}; };
+    return {aparte:fijos.pagaAparte||null, fijos:tf, htdl:ht.importe, hHTDL:e.horasHTDL||0, art:art, pmd:pmd.importe, noc:e.totalNoc, pl:pl, bruto:bruto, neto:bruto-bruto*mv.ssPct/100-mv.cuotaSindical-bruto*mv.irpfPct/100, mt:mt, dias:ks.length}; };
   try{ var mt0=_nominaMesAnterior(y,m); return (typeof ttConAnio==='function')?ttConAnio(mt0&&mt0.anio, fn, null, []):fn(); }catch(e){ return null; } }
 function mesPedido(T){ var h=new Date(), y=h.getFullYear(), m=h.getMonth()+1;
   if(/ (mes que viene|proximo mes|siguiente mes) /.test(T)){ m++; if(m>12){ m=1; y++; } return {y:y,m:m}; }
@@ -42126,6 +42141,7 @@ function numeros(texto){
     return R('<div class="agt-txt">Tu nómina de <b>'+MES[P.m-1]+'</b> (lo trabajado en '+MES[n.mt.mes-1]+'), aproximada:</div><div style="font-size:22px;font-weight:900;color:#FBBF24;margin:2px 0">'+eur0(n.bruto)+' brutos</div>'
       +'<div class="agt-txt">Unos <b>'+eur0(n.neto)+' netos</b> con tu IRPF y Seguridad Social de Ajustes.</div>'
       +fil('Fijos (base, pagas, pluses fijos)',n.fijos)+fil('HTDL ('+hm(n.hHTDL)+')',n.htdl)+fil('Art. 51/52',n.art)+fil('Nocturnidad',n.noc)+fil('Pluses (JT, activación, rebase…)',n.pl)+fil('PMD',n.pmd)
+      +(n.aparte?'<div class="agt-txt">🎄 Aparte, en otra nómina: <b>'+n.aparte.label+' · '+eur0(n.aparte.val)+'</b> brutos (no está sumada arriba).</div>':'')
       +(n.dias?'':'<div class="agt-txt">⚠️ No tienes turnos apuntados en '+MES[n.mt.mes-1]+': solo cuento los fijos.</div>')
       +exp('La misma cuenta que la pestaña Nómina. Es una estimación.'), ['¿Y en '+MES[sig.m-1]+'?','¿Cuánto llevo de HTDL?']); }
   // HTDL
