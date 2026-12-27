@@ -14907,32 +14907,13 @@ function renderDiaArea(){
       : '')
     +(selDay?renderTV2Bloque(selDay.k):'')
     +'<div class="dct-foot-v2">'
-    +'<div class="dct-row-main">'
-    +'<button class="dct-btn-cambio" onclick="abrirCambio()">🔄 Cambio</button>'
-    +'<button class="dct-btn-add" onclick="guardarTurnoExtra()">➕ Añadir</button>'
-    +'</div>'
-    +'<div class="dct-row-main" style="margin-top:0">'
+    // NUEVO — Botones agrupados (Alex): a la vista solo Editar y «⋯ Opciones»; el resto va dentro
+    +'<div class="dct-row-main dct-opc-row" style="margin-top:0">'
     +'<button class="dct-btn-edit" onclick="editarTurno()">✏️ Editar</button>'
-    +'<button class="dct-btn-del2" onclick="pedirEliminar()">🗑 Eliminar</button>'
+    +'<button class="dct-btn-opc" onclick="diaOpciones(\''+k+'\',1)">⋯ Opciones</button>'
     +'</div>'
-    +'<div class="dct-row-sec">'
     +((t.tipo==='ordinario'||t.tipo==='trabajado'||t.tipo==='art5152'||t.tipo==='vuelta-pernocta'||t.tipo==='pernocta3-intermedio')
-      ? '<button class="dct-btn-sec sec-amber" onclick="abrirRetraso()">⏱ '+(retrasoMin>0?'+'+retrasoMin+'m':'Retraso')+'</button>'
-      : '')
-    +'<button class="dct-btn-sec sec-cyan" onclick="verDetallesEnHistorial(\''+k+'\')">📋 Detalles</button>'
-    +'<button class="dct-btn-sec sec-green" onclick="compartirTurnoSeleccionado()">📤 Compartir</button>'
-    +((t.tipo==='ordinario'||t.tipo==='trabajado'||t.tipo==='art5152'||t.tipo==='vuelta-pernocta'||t.tipo==='pernocta3-intermedio'||t.tipo==='descanso')
-      ? '<button class="dct-btn-sec" onclick="abrirCopiarTurno(\''+k+'\')">📋 Copiar turno</button>'
-      : '')
-    +'</div>'
-    // NUEVO — Convertir turno existente en Baja Laboral, directamente
-    // desde el historial, sin borrar el día a mano. Solo aplica a
-    // días con un turno real que tenga sentido "pisar" (no se ofrece
-    // sobre baja/vacaciones, que ya son estados especiales).
-    +((t.tipo!=='baja'&&t.tipo!=='vacaciones')
-      ? '<div class="dct-row-sec" style="margin-top:8px">'
-        +'<button class="dct-btn-sec sec-red" style="flex:1" onclick="convertirTurnoEnBaja(\''+k+'\')">🏥 Convertir en Baja Laboral</button>'
-        +'</div>'
+      ? '<div class="dct-row-sec"><button class="dct-btn-sec sec-amber" onclick="abrirRetraso()">⏱ '+(retrasoMin>0?'+'+retrasoMin+'m':'Registrar retraso')+'</button></div>'
       : '')
     +'</div></div>';
   if(selDay) setTimeout(function(){renderTV2DiaCard(selDay.k);},10);
@@ -22392,15 +22373,11 @@ function renderDiaAreaMulti(){
   var t = all[0];
   var retrasoMin = parseInt(t.retrasoMin)||0;
   html += '<div class="dct-foot-v2">'
-    + '<div class="dct-row-main">'
-    + '<button class="dct-btn-cambio" onclick="abrirCambio()">🔄 Cambio</button>'
-    + '<button class="dct-btn-add" onclick="guardarTurnoExtra()">➕ Añadir turno</button>'
+    + '<div class="dct-row-main dct-opc-row" style="margin-top:0">'
+    + '<button class="dct-btn-opc" style="grid-column:1/-1;width:100%" onclick="diaOpciones(\''+k+'\',0)">⋯ Opciones del día</button>'
     + '</div>'
     + ((t.tipo==='ordinario'||t.tipo==='trabajado'||t.tipo==='art5152'||t.tipo==='vuelta-pernocta'||t.tipo==='pernocta3-intermedio')
       ? '<div class="dct-row-sec"><button class="dct-btn-sec sec-amber" onclick="abrirRetraso()">⏱ '+(retrasoMin>0?'+'+retrasoMin+'m':'Registrar retraso')+'</button></div>'
-      : '')
-    + ((t.tipo==='ordinario'||t.tipo==='trabajado'||t.tipo==='art5152'||t.tipo==='vuelta-pernocta'||t.tipo==='pernocta3-intermedio'||t.tipo==='descanso')
-      ? '<div class="dct-row-sec"><button class="dct-btn-sec" onclick="abrirCopiarTurno(\''+k+'\')">📋 Copiar turno</button></div>'
       : '')
     + '</div>';
 
@@ -40814,7 +40791,7 @@ function enTarjeta(){
   }
   if(/^(ordinario|trabajado|art5152|vuelta-pernocta|pernocta3-intermedio)$/.test(t.tipo)&&!(t.tipo!=='ordinario'&&(t.modoTrabajado==='reserva'||t.modoArt5152==='reserva'))){
     b.querySelectorAll('button.dct-btn-edit[onclick="editarTurno()"]').forEach(function(e){
-      var row=e.parentNode; if(row.nextElementSibling&&row.nextElementSibling.classList.contains('tmw-crow')) return;
+      var row=e.parentNode; if((row.nextElementSibling&&row.nextElementSibling.classList.contains('tmw-crow'))||(row.parentNode&&row.parentNode.querySelector('.tmw-crow'))) return;
       row.insertAdjacentHTML('afterend','<div class="dct-row-main tmw-crow" style="margin-top:0"><button class="dct-btn-edit tmw-cambia" style="grid-column:1/-1;flex:1;width:100%" onclick="tmwCambiaTren()">🔄 Me han cambiado el tren</button></div>'); });
   }
 }
@@ -42912,6 +42889,66 @@ function ajustes(){ try{ var p=document.getElementById('p-ajustes'); if(!p||!p.c
   var dentro=p.querySelector('.scroll, .panel-scroll, .ps')||p; dentro.insertAdjacentHTML('afterbegin', h); }catch(e){} }
 window.avaToggle=function(v){ try{ localStorage.setItem('tt_ava_off', v?'0':'1'); ver(); if(typeof toast==='function') toast(v?'🙋 Tu agente animado vuelve':'Vuelve el botón 🤖 de siempre'); }catch(e){} };
 setInterval(ajustes, 900);
+})();
+</script>
+
+<script>
+/* ═══ NUEVO — Botones del día agrupados (pedido por Alex, con maqueta) ═══
+   A la vista: «Me han cambiado el tren», «Editar» y «⋯ Opciones» (más los propios de cada día:
+   «He trabajado este descanso», «Pinchar», «Registrar retraso»). Lo demás va en «⋯ Opciones»:
+   Solicitar cambio, Añadir otro turno, Copiar turno, Detalles, Compartir, Baja y Eliminar.
+   Cada opción llama a la misma función que el botón de antes. Todo en try/catch. */
+(function(){
+if(window.__diaOpc) return; window.__diaOpc=true;
+var CSS='.dct-foot-v2 .dct-btn-opc{background:var(--s2,#132236);border:1.5px solid #334155;color:var(--tx,#E2E8F0);border-radius:12px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;padding:11px 8px}'
+ +'.dct-foot-v2 .dct-btn-opc:active{transform:scale(.96)}'
+ +'#dop-ov{position:fixed;inset:0;z-index:2147480000;background:rgba(2,6,23,.6);display:flex;align-items:flex-end;justify-content:center}'
+ +'#dop-ov .dop-s{width:100%;max-width:520px;background:var(--s1,#0B1628);border-top:1px solid var(--div,#1E3350);border-radius:22px 22px 0 0;padding:10px 14px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -12px 30px rgba(0,0,0,.5);max-height:85%;overflow:auto;animation:dopIn .22s ease-out}'
+ +'@keyframes dopIn{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}'
+ +'#dop-ov .dop-h{width:40px;height:4px;border-radius:3px;background:#334155;margin:0 auto 10px}'
+ +'#dop-ov .dop-t{font-weight:900;font-size:15px;color:var(--tx,#F8FAFC);margin:0 4px 4px}#dop-ov .dop-d{font-size:11.5px;color:var(--tx2,#94A3B8);margin:0 4px 6px}'
+ +'#dop-ov .dop-l{font-size:10px;font-weight:900;color:#64748B;letter-spacing:1px;margin:12px 4px 2px}'
+ +'#dop-ov button.dop-i{display:flex;gap:12px;align-items:center;width:100%;padding:11px 4px;border:0;border-bottom:1px solid var(--div,#1E3350);background:none;color:var(--tx,#F8FAFC);font:inherit;font-size:14px;font-weight:700;text-align:left;cursor:pointer}'
+ +'#dop-ov button.dop-i:active{background:rgba(255,255,255,.04)}#dop-ov .dop-i span{font-size:18px;width:24px;text-align:center;flex:none}#dop-ov .dop-i small{display:block;color:var(--tx2,#94A3B8);font-weight:500;font-size:11.5px}'
+ +'#dop-ov .dop-i.rojo{color:#F87171}#dop-ov .dop-x{width:100%;margin-top:12px;padding:12px;border-radius:12px;border:1.5px solid var(--div,#1E3350);background:none;color:var(--tx,#F8FAFC);font:inherit;font-weight:800;cursor:pointer}';
+try{ var st=document.createElement('style'); st.textContent=CSS; document.head.appendChild(st); }catch(e){}
+var TRAB=/^(ordinario|trabajado|art5152|vuelta-pernocta|pernocta3-intermedio)$/;
+function cerrar(){ var o=document.getElementById('dop-ov'); if(o) o.remove(); }
+window.diaOpcCerrar=cerrar;
+window.diaOpcHaz=function(n){ try{ var a=window.__dopAcc&&window.__dopAcc[n]; cerrar(); if(a) setTimeout(a,60); }catch(e){} };
+// solo: 1 = día con un turno (tarjeta normal); 0 = día con varios turnos (cada tarjeta ya lleva su Editar/Eliminar)
+window.diaOpciones=function(k, solo){ try{ cerrar();
+  var t=(typeof selDay!=='undefined'&&selDay&&selDay.t)||(typeof TV!=='undefined'?TV[k]:null)||{}, tipo=t.tipo||'';
+  var A=[], h='';
+  function it(ic,tx,sub,fn,cls){ A.push(fn); return '<button class="dop-i'+(cls?' '+cls:'')+'" onclick="diaOpcHaz('+(A.length-1)+')"><span>'+ic+'</span><div>'+tx+(sub?'<small>'+sub+'</small>':'')+'</div></button>'; }
+  var f='';
+  try{ var d=new Date(k+'T12:00:00'); f=d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}); }catch(e){}
+  h+='<div class="dop-t">Opciones del día</div>'+(f?'<div class="dop-d">'+f+'</div>':'');
+  h+='<div class="dop-l">TURNOS</div>';
+  h+=it('🔄','Solicitar cambio','Prepara el correo para pedir el cambio',function(){ abrirCambio(); });
+  h+=it('➕','Añadir otro turno','',function(){ guardarTurnoExtra(); });
+  if(TRAB.test(tipo)||tipo==='descanso') h+=it('📋','Copiar turno','A otros días',function(){ abrirCopiarTurno(k); });
+  if(solo){
+    h+='<div class="dop-l">VER Y COMPARTIR</div>';
+    h+=it('🗒️','Detalles','',function(){ verDetallesEnHistorial(k); });
+    h+=it('📤','Compartir','',function(){ compartirTurnoSeleccionado(); });
+    h+='<div class="dop-l">OTRAS</div>';
+    if(tipo!=='baja'&&tipo!=='vacaciones') h+=it('🏥','Convertir en baja laboral','',function(){ convertirTurnoEnBaja(k); });
+    h+=it('🗑️','Eliminar este día','',function(){ pedirEliminar(); },'rojo');
+  }
+  window.__dopAcc=A;
+  var o=document.createElement('div'); o.id='dop-ov'; o.onclick=function(ev){ if(ev.target===o) cerrar(); };
+  o.innerHTML='<div class="dop-s"><div class="dop-h"></div>'+h+'<button class="dop-x" onclick="diaOpcCerrar()">Cerrar</button></div>';
+  document.body.appendChild(o);
+}catch(e){ try{ console.warn('diaOpciones',e); }catch(_){} } };
+// «Me han cambiado el tren» siempre justo encima de «Editar / ⋯ Opciones»
+function coloca(){ ['dia-card-body','dia-area'].forEach(function(id){ try{ var b=document.getElementById(id); if(!b) return;
+  var r=b.querySelector('.dct-foot-v2 .dct-opc-row'), c=b.querySelector('.dct-foot-v2 .tmw-crow');
+  var cs=b.querySelectorAll('.dct-foot-v2 .tmw-crow'); for(var i=1;i<cs.length;i++) cs[i].remove();
+  if(r&&c&&r.previousElementSibling!==c&&r.parentNode===c.parentNode) r.parentNode.insertBefore(c, r); }catch(e){} }); }
+function obs(){ ['dia-card-body','dia-area'].forEach(function(id){ var b=document.getElementById(id); if(b&&!b.__dopObs){ b.__dopObs=true; new MutationObserver(function(){ setTimeout(coloca,0); }).observe(b,{childList:true,subtree:true}); } }); }
+obs(); setInterval(obs, 1500);
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') cerrar(); });
 })();
 </script>
 
