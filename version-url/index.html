@@ -9963,10 +9963,15 @@ function renderNominaPublica(){
 
   // NUEVO — Paga de Navidad en nómina aparte (Alex): no entra en el total de arriba
   if(fijos.pagaAparte){
+    var _pa=fijos.pagaAparte, _paIrpf=Math.round(_pa.val*mv.irpfPct/100*100)/100, _paNeto=Math.round((_pa.val-_paIrpf)*100)/100;
+    var _e2=function(v){ return v.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €'; };
     html += '<div style="margin:16px 0 6px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,rgba(220,38,38,.16),rgba(22,163,74,.14));border:1.5px solid rgba(220,38,38,.35)">'
       + '<div style="font-size:11px;font-weight:900;letter-spacing:.6px;color:#FCA5A5">🎄 NÓMINA APARTE</div>'
-      + '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:4px"><b style="font-size:15px">'+fijos.pagaAparte.label+'</b><b style="font-size:20px;color:#FDE68A">'+fijos.pagaAparte.val.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €</b></div>'
-      + '<div style="font-size:11.5px;color:var(--tx2);margin-top:4px;line-height:1.45">Se cobra en una nómina separada de la de diciembre, por eso no está sumada en «Lo que te queda». Importe bruto, antes de impuestos.</div>'
+      + '<div style="font-size:15px;font-weight:800;margin-top:4px">'+_pa.label+'</div>'
+      + '<div style="display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:13px"><span>Bruto</span><b>'+_e2(_pa.val)+'</b></div>'
+      + '<div style="display:flex;justify-content:space-between;gap:10px;margin-top:4px;font-size:13px"><span id="nompub-navidad-irpf-l">− IRPF ('+String(mv.irpfPct).replace('.',',')+' %)</span><b id="nompub-navidad-irpf">−'+_e2(_paIrpf)+'</b></div>'
+      + '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.15)"><b style="font-size:13px">Vas a cobrar aproximadamente</b><b id="nompub-navidad-neto" style="font-size:20px;color:#FDE68A">'+_e2(_paNeto)+'</b></div>'
+      + '<div style="font-size:11.5px;color:var(--tx2);margin-top:6px;line-height:1.45">Se cobra en una nómina separada de la de diciembre, por eso no está sumada en «Lo que te queda». Se le quita el IRPF que tienes puesto arriba.</div>'
       + '</div>';
   }
 
@@ -9977,6 +9982,7 @@ function renderNominaPublica(){
   html += '<div class="nom-nota-precision">📐 Este cálculo todavía no es 100% exacto: faltan por incorporar algunas variables que tu nómina real ya trae calculadas (por ejemplo Rebase, Plus Traslación u otros pluses puntuales). Usa "Comparar con tu nómina real", más abajo, para comprobarlo.</div>';
 
   window._nominaPubBruto = bruto;
+  window._nominaPubNavidad = fijos.pagaAparte ? fijos.pagaAparte.val : 0;
   body.innerHTML = html;
 
   // MOVIDO — Confirmado por el usuario: Auditoría de Horas, antes en
@@ -10017,6 +10023,10 @@ function _nominaPubActualizarManual(){
   var ssImporte = Math.round(bruto*ssPct/100*100)/100;
   var irpfImporte = Math.round(bruto*irpfPct/100*100)/100;
   var neto = Math.round((bruto-ssImporte-cuota-irpfImporte)*100)/100;
+  // NUEVO — la Paga de Navidad (nómina aparte) también se recalcula con el IRPF
+  try{ var _pv=window._nominaPubNavidad||0, _en=document.getElementById('nompub-navidad-neto');
+    if(_pv>0&&_en){ var _pi=Math.round(_pv*irpfPct/100*100)/100, _f=function(v){ return v.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €'; };
+      document.getElementById('nompub-navidad-irpf').textContent='−'+_f(_pi); document.getElementById('nompub-navidad-irpf-l').textContent='− IRPF ('+String(irpfPct).replace('.',',')+' %)'; _en.textContent=_f(Math.round((_pv-_pi)*100)/100); } }catch(e){}
   document.getElementById('nompub-neto-val').textContent = neto.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
 }
 
@@ -42141,7 +42151,7 @@ function numeros(texto){
     return R('<div class="agt-txt">Tu nómina de <b>'+MES[P.m-1]+'</b> (lo trabajado en '+MES[n.mt.mes-1]+'), aproximada:</div><div style="font-size:22px;font-weight:900;color:#FBBF24;margin:2px 0">'+eur0(n.bruto)+' brutos</div>'
       +'<div class="agt-txt">Unos <b>'+eur0(n.neto)+' netos</b> con tu IRPF y Seguridad Social de Ajustes.</div>'
       +fil('Fijos (base, pagas, pluses fijos)',n.fijos)+fil('HTDL ('+hm(n.hHTDL)+')',n.htdl)+fil('Art. 51/52',n.art)+fil('Nocturnidad',n.noc)+fil('Pluses (JT, activación, rebase…)',n.pl)+fil('PMD',n.pmd)
-      +(n.aparte?'<div class="agt-txt">🎄 Aparte, en otra nómina: <b>'+n.aparte.label+' · '+eur0(n.aparte.val)+'</b> brutos (no está sumada arriba).</div>':'')
+      +(n.aparte?'<div class="agt-txt">🎄 Aparte, en otra nómina: <b>'+n.aparte.label+' · '+eur0(n.aparte.val)+' brutos</b>, unos <b>'+eur0(n.aparte.val*(1-_nominaValoresManuales.irpfPct/100))+' netos</b> después del IRPF (no está sumada arriba).</div>':'')
       +(n.dias?'':'<div class="agt-txt">⚠️ No tienes turnos apuntados en '+MES[n.mt.mes-1]+': solo cuento los fijos.</div>')
       +exp('La misma cuenta que la pestaña Nómina. Es una estimación.'), ['¿Y en '+MES[sig.m-1]+'?','¿Cuánto llevo de HTDL?']); }
   // HTDL
