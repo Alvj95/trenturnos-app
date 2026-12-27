@@ -29379,12 +29379,20 @@ function _hgListarMesesUnicos(filasConMes){
 // borra el código de los chips (mismo criterio que con Novedades): si
 // algún día se quiere volver a este modelo, basta con quitar el
 // "return" de aquí abajo.
+function _hgIdxHoy(){ var d = new Date(); return d.getFullYear()*12 + d.getMonth()+1; }
+function _hgMesesSelector(){
+  var h = _hgIdxHoy();
+  return (window._hgMesesDisponibles || []).filter(function(m){ var i = m.anio*12+m.mes; return i>=h-1 && i<=h+1; })
+    .slice().sort(function(a,b){ return (a.anio*12+a.mes)-(b.anio*12+b.mes); });
+}
+window._hgMesesSelector = _hgMesesSelector;
 var _hgCargandoMes = null; // {anio,mes} mientras esa carga está en curso, o null si no hay ninguna
 function hgPintarSelectorMes(){
   var zona = document.getElementById('hgMesSelectorZona');
-  if(zona) zona.innerHTML = '';
-  return;
-  var meses = window._hgMesesDisponibles || [];
+  if(!zona) return;
+  zona.innerHTML = '';
+  // VUELVE — Confirmado por Alex: botones con el mes anterior, el actual y el siguiente (solo los subidos).
+  var meses = _hgMesesSelector();
   if(meses.length<2){ zona.innerHTML = ''; return; }
   var actual = (typeof BASES!=='undefined' && BASES.global && BASES.global.mesAnio) ? BASES.global.mesAnio : meses[0];
   zona.innerHTML = '<div class="hg-mes-sel-lbl">📅 Buscar en el mes</div>'
@@ -29393,7 +29401,7 @@ function hgPintarSelectorMes(){
         var on = (m.anio===actual.anio && m.mes===actual.mes);
         var cargando = _hgCargandoMes && _hgCargandoMes.anio===m.anio && _hgCargandoMes.mes===m.mes;
         return '<div class="hg-mes-chip '+(on?'on':'')+(cargando?' cargando':'')+'" onclick="hgElegirMes('+m.anio+','+m.mes+')">'
-          + '<div class="hg-mes-chip-mes">'+(cargando?'⏳ ':'')+MESES_CORTO_HG[m.mes-1]+(i===0 && !cargando?'<span class="hg-mes-chip-dot"></span>':'')+'</div>'
+          + '<div class="hg-mes-chip-mes">'+(cargando?'⏳ ':'')+MESES_CORTO_HG[m.mes-1]+((m.anio*12+m.mes)===_hgIdxHoy() && !cargando?'<span class="hg-mes-chip-dot"></span>':'')+'</div>'
           + '<div class="hg-mes-chip-anio">'+m.anio+'</div>'
         + '</div>';
       }).join('')
@@ -39586,7 +39594,7 @@ function agtEntender(texto, ctx, ultima){
   else if(/ (porque|por que) /.test(T) && / (ojo|choca|chocaria|sale|salia|no puede|no encaja|aviso) /.test(T)) q.accion = 'porque';
   else if(/ (no me sirve|no me vale|ninguno|ninguna|no me gusta|no me convence|nada de eso) /.test(T)) q.accion = 'nosirve';
   else if(/^ (mas|mas opciones|otras|otros|ver mas|ensename mas|muestrame mas|siguientes|mas por favor|alguna mas|hay mas) $/.test(T) || / (mas opciones|ver mas|ensename mas|muestrame mas) /.test(T)) q.accion = 'mas';
-  else if(/ con quien (voy|viajo|trabajo|estoy|coincido|me toca|salgo|vuelvo|hago) / .test(T)) q.accion = 'conquien';
+  else if(/ con quien(es)? (voy|viajo|trabajo|estoy|coincido|me toca|salgo|vuelvo|hago|he viajado|he ido|voy a viajar) / .test(T)) q.accion = 'conquien';
   else if(q.tren && !cambio && !yoW) q.accion = 'quientren'; // un número de tren sin pedir cambio = quién va en ese tren
   else if(/ (vacaciones) /.test(T) && (/ mis vacaciones | tengo vacaciones | estoy de vacaciones | me tocan /.test(T) && !quien)) q.accion = 'misvacaciones';
   else if(/ vacaciones /.test(T)) q.accion = 'vacaciones';
@@ -39795,7 +39803,7 @@ function agtRango(q, ctx){
   return [1, ctx.nDias];
 }
 function agtResponderVacaciones(q, ctx){
-  if(q.mesNombrado && q.mesNombrado!==ctx.mes) return 'Las vacaciones las miro en el Horario General que tengo cargado (<b>'+AGT.MESES[ctx.mes-1]+'</b>). Para '+AGT.MESES[q.mesNombrado-1]+', cambia el mes arriba en Compañeros y vuelve a preguntarme 😉';
+  if(q.mesNombrado && q.mesNombrado!==ctx.mes) return 'Las vacaciones las miro en el Horario General que tengo cargado (<b>'+AGT.MESES[ctx.mes-1]+'</b>). Para '+AGT.MESES[q.mesNombrado-1]+', no tengo su Horario General subido (solo miro el mes anterior, el actual y el siguiente) 😉';
   var r = agtRango(q, ctx), lista = [];
   ctx.personas.forEach(function(p){
     var ds = []; for(var d=r[0]; d<=r[1]; d++){ var c = p.dias[d]; if(c && (c.cod==='FE'||c.cod==='CP'||c.cod==='V'||c.cod==='VAC')) ds.push(d); }
@@ -39914,7 +39922,30 @@ function agtResponderMisVacaciones(q, ctx){
   if(!vac.length) return agtR('En '+AGT.MESES[ctx.mes-1]+' no tienes vacaciones en el Horario General 🙃');
   return agtR('Tus vacaciones de '+AGT.MESES[ctx.mes-1]+': <b>'+agtTramos(vac).map(agtTramoTxt).join(', ')+'</b> 🏖️ ¡Que las disfrutes'+(agtNombrePila()?', '+agtEsc(agtNombrePila()):'')+'!');
 }
+// NUEVO — Confirmado por Alex: «¿con quién viajo todo el mes / en enero?» → todos los compañeros con los
+// que coincides en algún tren del mes, cuántas veces y qué días (no solo un día).
+function agtConQuienMes(q, ctx){
+  var yo = ctx.yo, por = {}, nTrenes = 0;
+  for(var d=1; d<=ctx.nDias; d++){
+    var c = yo.dias[d]; if(!c || c.tipo!=='tren') continue;
+    c.trenes.forEach(function(tr){ nTrenes++;
+      ctx.personas.forEach(function(p){ if(p===yo || !p.dias[d] || p.dias[d].tipo!=='tren') return;
+        if(!p.dias[d].trenes.some(function(x){ return x.num===tr.num; })) return;
+        var e = por[p.nombre] || (por[p.nombre] = {p:p, dias:[], trenes:{}});
+        if(e.dias.indexOf(d)===-1) e.dias.push(d); e.trenes[tr.num] = 1; }); }); }
+  var mesTxt = AGT.MESES[ctx.mes-1];
+  if(!nTrenes) return agtR('En <b>'+mesTxt+'</b> no tienes ningún tren en el Horario General, así que no coincides con nadie 😉');
+  var L = Object.keys(por).map(function(k){ return por[k]; }).sort(function(a,b){ return b.dias.length-a.dias.length || String(a.p.nombre).localeCompare(String(b.p.nombre)); });
+  if(!L.length) return agtR('En <b>'+mesTxt+'</b> no coincides en ningún tren con nadie de tu base 🤷');
+  var h = '<div class="agt-txt">En <b>'+mesTxt+'</b> viajas con <b>'+L.length+'</b> compañeros 🚆 (de más a menos veces):</div>';
+  L.forEach(function(e){ h += '<div class="agt-txt">• <b>'+agtEsc(agtNombreCorto(e.p.nombre))+'</b> · '+e.dias.length+(e.dias.length===1?' día':' días')+' <i>('+e.dias.sort(function(a,b){return a-b;}).join(', ')+' · tren '+Object.keys(e.trenes).map(agtEsc).join(', ')+')</i></div>'; });
+  var top = L[0];
+  return agtR(h + agtExplica('Lo he mirado en el Horario General de '+mesTxt+': los días que tienes tren, quién lleva tu mismo número de tren.'), ['¿Con quién voy el '+top.dias[0]+'?']);
+}
 function agtResponderConQuien(q, ctx){
+  var Tm = ' '+agtNorm(q.texto||'')+' ';
+  if(q.mesOtro) return agtR('Ahora tengo cargado el Horario General de <b>'+AGT.MESES[ctx.mes-1]+'</b>. Para '+AGT.MESES[q.mesOtro-1]+', no tengo su Horario General subido (solo miro el mes anterior, el actual y el siguiente) 😉');
+  if(!q.dias.length && !q.finde && / (todo el mes|todo este mes|este mes|en el mes|del mes|el mes|mes entero|en todo el mes|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre) /.test(Tm)) return agtConQuienMes(q, ctx);
   var d = agtDia1(q, ctx), yo = ctx.yo;
   if(!d) return agtR('¿De qué día? Por ejemplo «¿con quién voy el jueves?»');
   var c = yo.dias[d];
@@ -39930,7 +39961,7 @@ function agtResponderConQuien(q, ctx){
   return agtR(h.replace(/<\/div>$/, agtExplica('Lo he mirado en el Horario General: mismo día ('+ctx.diaTxt(d)+') y mismo número de tren que tú.')+'</div>'), ['¿Qué tengo el '+d+'?']);
 }
 function agtResponderQuienTren(q, ctx){
-  if(q.mesOtro) return agtR('Ahora tengo cargado el Horario General de <b>'+AGT.MESES[ctx.mes-1]+'</b>. Para '+AGT.MESES[q.mesOtro-1]+', cambia el mes arriba en Compañeros y vuelve a preguntarme 😉');
+  if(q.mesOtro) return agtR('Ahora tengo cargado el Horario General de <b>'+AGT.MESES[ctx.mes-1]+'</b>. Para '+AGT.MESES[q.mesOtro-1]+', no tengo su Horario General subido (solo miro el mes anterior, el actual y el siguiente) 😉');
   var n = q.tren, dias = q.dias.length ? q.dias : null, lista = [];
   ctx.personas.forEach(function(p){
     for(var d=1; d<=ctx.nDias; d++){
@@ -40436,6 +40467,7 @@ window.agtIaUrl = agtIaUrl;
 
 /* ── Pantalla del chat ── */
 var _agtCtx = null, _agtUltima = null;
+window.agtRefrescarCtx = function(){ _agtCtx = agtContexto(); return _agtCtx; };
 function agtAbrir(){
   var ctx = agtContexto();
   var ov = document.getElementById('agt-ov');
@@ -43074,5 +43106,41 @@ if(_prev){ window.agtEnviar=async function(texto){ try{
 })();
 </script>
 
+<script>
+/* ═══ NUEVO — Confirmado por Alex: Mi agente carga el mes que le digas («horario de Lucía de enero»,
+   «¿con quién viajo en noviembre?»), si es el mes anterior, el actual o el siguiente y está subido. ═══ */
+(function(){
+  var prev = window.agtEnviar; if(typeof prev!=='function') return;
+  window.agtEnviar = async function(texto){
+    try{
+      var inp = document.getElementById('agt-inp');
+      var tx = (texto!=null ? texto : (inp && inp.value) || '');
+      var t = ' '+agtNorm(tx)+' ', m = 0;
+      AGT.MESES.forEach(function(n, i){ if(new RegExp('\\b'+n+'\\b').test(t)) m = i+1; });
+      if(/ setiembre /.test(t)) m = 9;
+      var B = (typeof BASES!=='undefined') && BASES.global, ma = B && B.mesAnio;
+      // Si no dices mes pero sí un día («¿con quién voy el 3?») y estaba mirando otro mes, se vuelve al mes actual.
+      var hoyI = new Date().getFullYear()*12 + new Date().getMonth()+1;
+      var vuelve = !m && ma && (ma.anio*12+ma.mes)!==hoyI
+        && /\b(\d{1,2}|hoy|manana|pasado|lunes|martes|miercoles|jueves|viernes|sabado|domingo|finde)\b/.test(t);
+      if(vuelve){ var hy = new Date(); m = hy.getMonth()+1; }
+      if(m && ma && m!==ma.mes && typeof _hgMesesSelector==='function'){
+        var cand = _hgMesesSelector().filter(function(x){ return x.mes===m; })[0];
+        if(cand){
+          if(typeof toast==='function') toast('📅 Miro el Horario General de '+AGT.MESES[m-1]+'…');
+          var ok = await cargarHorarioGlobalDesdeAdmin(cand);
+          if(ok){
+            if(window.agtRefrescarCtx) agtRefrescarCtx();
+            try{ hgPintarSelectorMes(); }catch(e){}
+            var sub = document.getElementById('agt-sub'); if(sub) sub.textContent = sub.textContent.replace(/· [a-z]+$/, '· '+AGT.MESES[m-1]);
+          }
+        }
+      }
+    }catch(e){ console.log('Mi agente (mes):', e); }
+    return prev.apply(this, arguments);
+  };
+  try{ agtEnviar = window.agtEnviar; }catch(e){}
+})();
+</script>
 </body>
 </html>
