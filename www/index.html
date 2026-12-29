@@ -22017,7 +22017,7 @@ function renderTarjetaTurno(turno, k, esExtra, idxExtra){
   // (que siguen mostrando lo que trabajaste), solo añade el aviso de
   // que este bloque no computa en los contadores.
   if(t.turno_referencia_externa){
-    var tipoServicioLbl = {idaVuelta:'Ida y Vuelta', pernocta2:'Pernocta 2 días', pernocta3:'Pernocta 3 días'}[t.tipoServicio] || '';
+    var tipoServicioLbl = {idaVuelta:'Ida y Vuelta', pernocta2:'Pernocta 2 días', pernocta3:'Pernocta 3 días', dosDias:'2 días seguidos', secuencia:'Secuencia de 4 días'}[t.tipoServicio] || '';
     rows += '<div style="display:flex;align-items:center;gap:8px;padding:9px 14px;'
       + 'background:rgba(245,158,11,.1);border-bottom:1px solid var(--div)">'
       + '<span style="font-size:14px">🔄</span>'
@@ -22228,7 +22228,7 @@ function renderAccordionTurno(turno, k, esExtra, idxExtra, abiertoPorDefecto, ti
         + '<div style="font-size:14px;font-weight:800;color:var(--tx)">'+(t.hF||'—')+' – '+(t.hL||'—')+'</div></div>';
     }
   } else if(t.turno_referencia_externa){
-    var tipoServicioLbl = {idaVuelta:'Ida y Vuelta', pernocta2:'Pernocta 2 días', pernocta3:'Pernocta 3 días'}[t.tipoServicio] || '';
+    var tipoServicioLbl = {idaVuelta:'Ida y Vuelta', pernocta2:'Pernocta 2 días', pernocta3:'Pernocta 3 días', dosDias:'2 días seguidos', secuencia:'Secuencia de 4 días'}[t.tipoServicio] || '';
     cuerpo += '<div style="display:flex;align-items:center;gap:8px;padding:9px 0;'
       + 'border-bottom:1px solid var(--div);margin-bottom:8px">'
       + '<span style="font-size:14px">🔄</span>'
@@ -42854,6 +42854,8 @@ function paso1(){ var v=C.viaje, t=v.t;
    +op(C.quien==='comp','🤝','Un compañero (cambio de turno)','Informativo: <span style="font-weight:800;color:#FDE68A">cobras tu turno original</span>.','cbQuien(\'comp\')');
   if(C.quien==='comp') c+='<div class="tmw-lbl">¿QUÉ HABÉIS CAMBIADO?</div>'
    +op(C.que==='viaje',v.n>1?'🌙':'📅',C.emp==='trab'?'Este viaje · '+(v.n>1?'pernocta de '+v.n+' días':'ida y vuelta'):'Este día',C.emp==='trab'?viajeTxt:diaTxt(v.k0)+' (si su turno es pernocta, te aviso)'+(v.n>1?'. <span style="font-weight:800;color:#F8FAFC">Es pernocta</span>: cambio sus días juntos.':''),'cbQue(\'viaje\')')
+   // NUEVO — Confirmado por Alex: 2 días seguidos (p. ej. dos ida y vuelta el 28 y el 29), en un solo cambio
+   +op(C.que==='dos','📆','2 días seguidos',diaTxt(C.k)+' y '+diaTxt(masDias(C.k,1))+' (cada día con su ida y su vuelta).','cbQue(\'dos\')')
    +op(C.que==='sec','🗓️','Secuencia completa · 4 días','Del '+largoTxt(v.k0)+' al '+largoTxt(masDias(v.k0,3))+'.','cbQue(\'sec\')');
   var ok=C.quien==='emp'||(C.quien==='comp'&&C.que);
   hoja('🔄 Me han cambiado el tren', largoTxt(C.k).toUpperCase(), 1, c,
@@ -42865,7 +42867,7 @@ function paso2(){ var c0=ctx(), b='';
   if(!c0) b='<div class="tmw-warn">Para buscar al compañero necesito el <b>Horario General</b> de tu base. Ábrelo una vez en <b>Compañeros</b> con tu matrícula y vuelve aquí.</div>';
   else { b='<div class="tmw-lbl">¿CON QUIÉN HAS CAMBIADO?</div><div class="tmw-fld"><span style="font-size:16px">🔎</span><input id="cb-busca" placeholder="Escribe su nombre o apellido" value="'+E(C.busca)+'" oninput="cbBusca(this.value)" autocomplete="off"></div><div id="cb-res"></div>'; }
   b+='<div class="tmw-mini">¿No lo encuentras? Puedes escribir sus trenes a mano.</div>';
-  hoja(C.que==='sec'?'🗓️ Secuencia completa':'🤝 Cambio con un compañero', (C.que==='sec'?'4 DÍAS DESDE EL ':'')+largoTxt(C.viaje.k0).toUpperCase(), 2, b,
+  hoja(C.que==='sec'?'🗓️ Secuencia completa':C.que==='dos'?'📆 2 días seguidos':'🤝 Cambio con un compañero', C.que==='dos'?(diaTxt(C.k)+' Y '+diaTxt(masDias(C.k,1))).toUpperCase():(C.que==='sec'?'4 DÍAS DESDE EL ':'')+largoTxt(C.viaje.k0).toUpperCase(), 2, b,
     '<button class="tmw-b s" onclick="cbAtras1()">← Atrás</button><button class="tmw-b s" onclick="cbMano()">✍️ A mano</button>');
   if(c0){ cbBusca(C.busca); setTimeout(function(){ var i=document.getElementById('cb-busca'); if(i){ i.focus(); i.setSelectionRange(i.value.length,i.value.length); } },60); } }
 window.cbAtras1=function(){ paso1(); };
@@ -42883,6 +42885,7 @@ window.cbMano=function(){ try{ cbCerrar(); var v=C.viaje;
   if(C.p){ var el=document.getElementById('reg-interc-nombre'); if(el) el.value=C.p.nombre; var m=document.getElementById('reg-interc-mat'); if(m) m.value=C.p.id||''; }
   }catch(e){ console.log('cb',e); } };
 function diasDe(){ var v=C.viaje, c0=ctx(), dias=v.dias.slice(), aviso='';
+  if(C.que==='dos') v={k0:C.k, n:2, dias:[C.k, masDias(C.k,1)], t:v.t}, dias=v.dias.slice();
   if(C.que==='sec'){ dias=[0,1,2,3].map(function(i){ return masDias(v.k0,i); }); return {dias:dias, aviso:''}; }
   // Este viaje: también los días del viaje del compañero
   var extra={};
@@ -42898,7 +42901,7 @@ function paso3(){ var c0=ctx(), D=diasDe(), nom=E(C.p.nombre); C.dias=D.dias; C.
    +'<div class="tmw-lbl">CAMBIAS CON</div><div class="tmw-op sel" style="cursor:default"><b>'+nom+'</b></div>'
    +'<div class="tmw-lbl">TÚ HARÁS SUS TRENES</div><table style="width:100%;border-collapse:collapse;font-size:12px"><tr style="color:#64748B;font-size:10px;font-weight:900"><td></td><td>DÍA</td><td>TU TURNO</td><td></td><td>EL SUYO</td></tr>'+filas+'</table>'
    +'<div class="tmw-warn" style="margin-top:12px">🤝 Informativo: en el calendario verás <b>sus trenes</b> con la etiqueta <b>🔄 Cambio</b>. <b>Tus horas y tu nómina siguen con tu turno original.</b></div>';
-  hoja(C.que==='sec'?'🗓️ Secuencia completa':'🤝 Cambio con un compañero', 'REVISA Y GUARDA', 3, b,
+  hoja(C.que==='sec'?'🗓️ Secuencia completa':C.que==='dos'?'📆 2 días seguidos':'🤝 Cambio con un compañero', 'REVISA Y GUARDA', 3, b,
     '<button class="tmw-b s" onclick="cbAtras2()">← Atrás</button><button class="tmw-b p" onclick="cbGuardar()">✅ Guardar el cambio</button>'); }
 window.cbAtras2=function(){ paso2(); };
 window.cbMarca=function(k,v){ C.marca[k]=!!v; };
@@ -42982,11 +42985,11 @@ window.cbMigrarCambios=migrarCambios;
 window.cbTramosDe=tramosDe; window.cbInfoTren=infoTren;
 window.cbGuardar=function(){ try{
   var c0=ctx(), p=C.p, ks=C.dias.filter(function(k){ return C.marca[k]; }); if(!ks.length){ toast('Marca al menos un día'); return; }
-  var g='cb'+Date.now(), tipoServ=C.que==='sec'?'secuencia':(ks.length===3?'pernocta3':ks.length===2?'pernocta2':'idaVuelta');
+  var g='cb'+Date.now(), tipoServ=C.que==='sec'?'secuencia':C.que==='dos'?'dosDias':(ks.length===3?'pernocta3':ks.length===2?'pernocta2':'idaVuelta');
   ks=ks.filter(function(k){ var s=suDia(c0,p,k); return !(s.nada||s.sin); }); if(!ks.length){ toast('No tengo sus trenes de esos días: escríbelos a mano'); return; }
   ks.forEach(function(k,i){ var s=suDia(c0,p,k);
     var dd={tipo:'ordinario', notas:'Cambio con '+p.nombre, turno_referencia_externa:true, companeroNombre:p.nombre, companeroMatricula:String(p.id||''),
-      tipoServicio:tipoServ, cambioGrupo:g, cambioConCompanero:true, cambioSecuencia:C.que==='sec', tramos:[]};
+      tipoServicio:tipoServ, cambioGrupo:g, cambioConCompanero:true, cambioSecuencia:C.que==='sec'||C.que==='dos', cambioDosDias:C.que==='dos', tramos:[]};
     if(s.tren) ponTramos(dd, s, ks.length>1?'Día '+(i+1)+' · ':'', ks.length>1);
     else { dd.companeroTeniaDescanso=true; dd.cambioLibre=s.libre?(s.cod||'L'):''; dd.notas='Cambio con '+p.nombre+(s.libre?': ese día tenía '+s.txt:''); }
     if(!TV2[k]) TV2[k]=[]; TV2[k]=TV2[k].filter(function(r){ return !(r&&r.turno_referencia_externa); }); TV2[k].push(dd); });
