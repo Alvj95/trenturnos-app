@@ -22045,7 +22045,7 @@ function renderTarjetaTurno(turno, k, esExtra, idxExtra){
     (t.tramos || t.dias || []).forEach(function(d, idx){
       var trenTxt = d.tren ? '🚆 #'+d.tren : '';
       var rutaTxt = (d.estacionInicio||d.estacionFinal) ? (d.estacionInicio||'—')+' → '+(d.estacionFinal||'—') : '';
-      var horaTxt = (d.horaInicio&&d.horaFinal) ? d.horaInicio+' – '+d.horaFinal : '';
+      var horaTxt = (d.horaInicio||d.horaFinal) ? (d.horaInicio||'—')+' – '+(d.horaFinal||'—') : '';
       var valorTxt = [trenTxt, rutaTxt, horaTxt].filter(Boolean).join(' · ');
       var etiqueta = d.etiqueta || ('DÍA '+(idx+1));
       if(valorTxt) rows += fila(etiqueta, valorTxt, 'var(--tx)');
@@ -42831,6 +42831,9 @@ function suDia(c,p,k){ var d=dtDe(k); if(!c||d.getFullYear()!==c.anio||d.getMont
   return {nada:true}; }
 function suTxt(s){ if(s.sin) return '<span style="color:#64748B">No tengo su horario de ese mes</span>'; if(s.nada) return '<span style="color:#64748B">Sin dato</span>';
   if(s.libre) return '<b>'+E(s.txt)+'</b>';
+  // NUEVO — cada tren con su tramo y sus horas (las que no se encuentran salen «—»)
+  try{ var T=tramosDe(s); if(T.length) return T.map(function(t,j){ return (T.length>1?'<span style="color:#94A3B8">'+(j===0?'Ida':j===T.length-1?'Vuelta':'Tren '+(j+1))+'</span> ':'')+'<b>'+E(t.n)+'</b> '+E(t.sal||'—')+' → '+E(t.lle||'—')
+    +'<br><span style="color:#94A3B8">'+E(t.hS||'—')+'–'+E(t.hL||'—')+'</span>'; }).join('<br>'); }catch(e){}
   return '<b>'+E(s.nums.join(' / '))+'</b>'+(s.ruta.length?' '+E(s.ruta.map(nomEst).join(' → ')):'')+(s.ci?'<br><span style="color:#94A3B8">'+E(s.ci)+'–'+E(s.co)+'</span>':''); }
 // ── Hoja ──
 function ov(){ var o=document.getElementById('cb-ov'); if(!o){ o=document.createElement('div'); o.id='cb-ov'; o.className='tmw-ov'; o.style.zIndex='9991';
@@ -42897,6 +42900,84 @@ function paso3(){ var c0=ctx(), D=diasDe(), nom=E(C.p.nombre); C.dias=D.dias; C.
     '<button class="tmw-b s" onclick="cbAtras2()">← Atrás</button><button class="tmw-b p" onclick="cbGuardar()">✅ Guardar el cambio</button>'); }
 window.cbAtras2=function(){ paso2(); };
 window.cbMarca=function(k,v){ C.marca[k]=!!v; };
+// NUEVO — Confirmado por Alex: separar la ida y la vuelta (y cada tren) del turno del compañero, y buscar la hora
+// de salida y de llegada de cada tren por su número en lo que ya tiene la app: «Estaciones y Horarios» (SF), tu
+// propio calendario y las fichas de Servicios. Si no la encuentra, no se inventa nada: la toma es la salida de la ida,
+// el deje la llegada de la vuelta, y lo demás queda vacío («—»).
+function nT(x){ return String(x||'').replace(/\D/g,'').replace(/^0+/,''); }
+function nE(x){ return norm(x).replace(/\b(estacion|de|del|la|el)\b/g,' ').replace(/\s+/g,' ').trim(); }
+function mismaEst(a,b){ a=nE(a); b=nE(b); if(!a||!b) return false; return a===b||a.indexOf(b)===0||b.indexOf(a)===0||a.split(' ')[0]===b.split(' ')[0]; }
+var _SEC=null;
+function fichasSrv(){ if(_SEC) return _SEC; _SEC={}; try{ var H=window.SERVICIOS_HTML||'', a=H.indexOf('var SECUENCIAS={'); if(a>=0){ var b=H.indexOf('\n};',a); _SEC=new Function('return '+H.slice(a+15,b+2))()||{}; } }catch(e){ _SEC={}; } return _SEC; }
+function infoTren(n, sal, lle){ n=nT(n); if(!n) return null; var r=null;
+  function ok(o){ return o&&(o.hS||o.hL); }
+  try{ (typeof SF!=='undefined'&&SF||[]).some(function(x){ if(!x) return false;
+    if(nT(x.numTren)===n){ r={sal:x.sal||'', lle:x.lle||'', hS:x.hF||'', hL:x.hL||'', de:'tus horarios'}; return ok(r); }
+    if(nT(x.numTrenVuelta)===n){ r={sal:x.sal2||x.lle||'', lle:x.lle2||'', hS:x.hF2||'', hL:x.hL2||'', de:'tus horarios'}; return ok(r); }
+    return false; }); }catch(e){}
+  if(ok(r)) return r; r=null;
+  try{ Object.keys(typeof TV!=='undefined'&&TV||{}).sort().reverse().some(function(k){ var t=TV[k]; if(!t) return false;
+    if(nT(t.numTren)===n&&(t.hF||t.hL)){ r={sal:t.sal||'', lle:t.lle||'', hS:t.hF||'', hL:t.hL||'', de:'tu calendario'}; return true; }
+    if(nT(t.numTrenVuelta)===n&&(t.hF2||t.hL2)){ r={sal:t.sal2||t.lle||'', lle:t.lle2||'', hS:t.hF2||'', hL:t.hL2||'', de:'tu calendario'}; return true; }
+    return false; }); }catch(e){}
+  if(ok(r)) return r; r=null;
+  // En la ficha, solo la hora de las paradas que coinciden con tu tramo (si no coincide, esa hora no se pone)
+  try{ var S=fichasSrv()[n], P=S&&S.paradas; if(P&&P.length>1){ var i0=sal?-1:0, i1=lle?-1:P.length-1;
+      if(sal) P.forEach(function(p,i){ if(i0<0&&i<P.length-1&&mismaEst(p[0],sal)) i0=i; });
+      if(lle) P.forEach(function(p,i){ if(i>Math.max(i0,0)&&mismaEst(p[0],lle)) i1=i; });
+      if(i0>=0||i1>=0) r={sal:i0>=0?P[i0][0]:'', lle:i1>=0?P[i1][0]:'', hS:i0>=0?(P[i0][1]||''):'', hL:i1>=0?(P[i1][1]||''):'', de:'la ficha de Servicios'}; } }catch(e){}
+  return ok(r)?r:null; }
+// Reparte la ruta del Horario General (p. ej. BCN-MAD-BCN) entre sus trenes y pone las horas de cada uno
+function tramosDe(s){ var nums=s.nums.map(function(x){ return x.replace(/ .*$/,''); }).filter(Boolean), ru=(s.ruta||[]).map(nomEst), L=[];
+  if(!nums.length) return L; var m=nums.length;
+  for(var i=0;i<m;i++){ var a='', b='';
+    if(ru.length===m+1){ a=ru[i]; b=ru[i+1]; }
+    else if(m===1){ a=ru[0]||''; b=ru[ru.length-1]||''; }
+    else if(ru.length>=2){ if(i===0){ a=ru[0]; b=ru[1]; } else if(i===m-1){ a=ru.length>2?ru[ru.length-2]:ru[1]; b=ru[ru.length-1]; } }
+    L.push({n:nums[i], sal:a, lle:b, hS:'', hL:''}); }
+  // Si solo hay 2 trenes y más de 3 estaciones: la vuelta sale de donde llegó la ida
+  if(m===2&&ru.length>3){ L[0].lle=ru[1]; L[1].sal=ru[1]; }
+  L.forEach(function(t){ var inf=infoTren(t.n,t.sal,t.lle); if(!inf) return;
+    t.hS=inf.hS||''; t.hL=inf.hL||''; t.de=inf.de; if(!t.sal) t.sal=inf.sal; if(!t.lle) t.lle=inf.lle; });
+  if(!L[0].hS&&s.ci) L[0].hS=s.ci; if(!L[m-1].hL&&s.co) L[m-1].hL=s.co;
+  for(var j=1;j<m;j++) if(!L[j].sal&&L[j-1].lle) L[j].sal=L[j-1].lle;
+  if(m===2&&L[0].lle) L[1].sal=L[0].lle; // ida y vuelta: la vuelta sale de donde llegó la ida
+  return L; }
+// Pone en el registro del cambio la ida, la vuelta y cada tren con sus horas
+function ponTramos(dd, s, pre, varios){ var T=tramosDe(s); if(!T.length) return false;
+  if(s.fbIni&&!T[0].sal) T[0].sal=s.fbIni; if(s.fbFin&&!T[T.length-1].lle) T[T.length-1].lle=s.fbFin;
+  var t0=T[0], tU=T[T.length-1];
+  dd.numTren=t0.n||null; dd.numTrenVuelta=T.length>1?tU.n:null; dd.companeroTren=t0.n||null;
+  // Como tus turnos: sal/lle/hF/hL = ida; sal2/lle2/hF2/hL2 = vuelta (así lo leen Mi tren y los retrasos)
+  dd.sal=t0.sal||null; dd.lle=t0.lle||null; dd.hF=t0.hS||null; dd.hL=t0.hL||null;
+  if(T.length>1){ dd.sal2=tU.sal||null; dd.lle2=tU.lle||null; dd.hF2=tU.hS||null; dd.hL2=tU.hL||null; }
+  else { delete dd.sal2; delete dd.lle2; delete dd.hF2; delete dd.hL2; }
+  dd.tomaCompanero=s.ci||null; dd.dejeCompanero=s.co||null;
+  dd.trenes={ida:dd.numTren, vuelta:dd.numTrenVuelta};
+  dd.tramos=T.map(function(t,j){ return {etiqueta:pre+(T.length===1?(varios?'Tren':'Ida y vuelta'):j===0?'Ida':j===T.length-1?'Vuelta':'Tren '+(j+1)), tren:t.n, estacionInicio:t.sal||null, estacionFinal:t.lle||null, horaInicio:t.hS||null, horaFinal:t.hL||null}; });
+  dd.tramosV2=true; return true; }
+// NUEVO — Confirmado por Alex: los cambios que ya estaban guardados se ponen al día solos (ida y vuelta separadas
+// y horas de cada tren). Solo toca los registros de «cambio con un compañero» (nunca tu turno ni otros registros).
+// Con el Horario General de ese mes saca la ruta completa; si no lo tiene, usa lo guardado y las horas por número
+// de tren, y lo vuelve a intentar cuando el Horario General de ese mes esté cargado.
+function migrarCambios(){ try{ if(typeof TV2==='undefined'||!TV2) return 0; var c0=ctx(), n=0, pend=0;
+  Object.keys(TV2).forEach(function(k){ (TV2[k]||[]).forEach(function(dd){
+    if(!dd||!dd.cambioConCompanero||!dd.turno_referencia_externa||dd.tramosV2||dd.companeroTeniaDescanso||!(dd.numTren||dd.numTrenVuelta)) return;
+    var d=dtDe(k), s=null, tr0=(dd.tramos||[])[0]||{}, m=String(tr0.etiqueta||'').match(/^Día (\d+)/), pre=m?'Día '+m[1]+' · ':'';
+    if(c0&&d.getFullYear()===c0.anio&&d.getMonth()+1===c0.mes&&dd.companeroMatricula){
+      var p=(c0.personas||[]).filter(function(x){ return String(x.id)===String(dd.companeroMatricula); })[0];
+      if(p){ var s0=suDia(c0,p,k); if(s0&&s0.tren) s=s0; } }
+    if(s){ if(ponTramos(dd,s,pre,!!m)) n++; return; }
+    pend++; if(dd.tramosFb) return;
+    var nums=String(tr0.tren||[dd.numTren,dd.numTrenVuelta].filter(Boolean).join(' / ')).split('/').map(function(x){ return x.trim(); }).filter(Boolean);
+    var fb={tren:true, nums:nums, ci:dd.tomaCompanero||tr0.horaInicio||dd.hF||'', co:dd.dejeCompanero||tr0.horaFinal||dd.hL||'', ruta:nums.length===1?[tr0.estacionInicio||dd.sal||'',tr0.estacionFinal||dd.lle||''].filter(Boolean):[], fbIni:tr0.estacionInicio||dd.sal||'', fbFin:tr0.estacionFinal||dd.lle||''};
+    if(ponTramos(dd,fb,pre,!!m)){ dd.tramosV2=false; dd.tramosFb=true; n++; } }); });
+  if(n){ saveTV2(); try{ renderCal(); renderDiaArea(); }catch(e){} }
+  return pend; }catch(e){ console.log('cb mig',e); return 0; } }
+window.cbMigrarCambios=migrarCambios;
+(function(){ var vueltas=0; function paso(){ vueltas++; var pend=migrarCambios(); if(pend&&vueltas<240) setTimeout(paso,15000); }
+  setTimeout(paso,3000); })();
+window.cbTramosDe=tramosDe; window.cbInfoTren=infoTren;
 window.cbGuardar=function(){ try{
   var c0=ctx(), p=C.p, ks=C.dias.filter(function(k){ return C.marca[k]; }); if(!ks.length){ toast('Marca al menos un día'); return; }
   var g='cb'+Date.now(), tipoServ=C.que==='sec'?'secuencia':(ks.length===3?'pernocta3':ks.length===2?'pernocta2':'idaVuelta');
@@ -42904,11 +42985,7 @@ window.cbGuardar=function(){ try{
   ks.forEach(function(k,i){ var s=suDia(c0,p,k);
     var dd={tipo:'ordinario', notas:'Cambio con '+p.nombre, turno_referencia_externa:true, companeroNombre:p.nombre, companeroMatricula:String(p.id||''),
       tipoServicio:tipoServ, cambioGrupo:g, cambioConCompanero:true, cambioSecuencia:C.que==='sec', tramos:[]};
-    if(s.tren){ var nums=s.nums.map(function(x){ return x.replace(/ .*$/,''); });
-      dd.numTren=nums[0]||null; dd.numTrenVuelta=nums.length>1?nums[nums.length-1]:null; dd.companeroTren=nums[0]||null;
-      dd.hF=s.ci||null; dd.hL=s.co||null; dd.sal=s.ruta.length?nomEst(s.ruta[0]):null; dd.lle=s.ruta.length?nomEst(s.ruta[s.ruta.length-1]):null;
-      dd.trenes={ida:dd.numTren, vuelta:dd.numTrenVuelta};
-      dd.tramos=[{etiqueta:ks.length>1?'Día '+(i+1):'Ida y vuelta', tren:s.nums.join(' / '), estacionInicio:dd.sal, estacionFinal:dd.lle, horaInicio:dd.hF, horaFinal:dd.hL}]; }
+    if(s.tren) ponTramos(dd, s, ks.length>1?'Día '+(i+1)+' · ':'', ks.length>1);
     else { dd.companeroTeniaDescanso=true; dd.cambioLibre=s.libre?(s.cod||'L'):''; dd.notas='Cambio con '+p.nombre+(s.libre?': ese día tenía '+s.txt:''); }
     if(!TV2[k]) TV2[k]=[]; TV2[k]=TV2[k].filter(function(r){ return !(r&&r.turno_referencia_externa); }); TV2[k].push(dd); });
   saveTV2(); cbCerrar(); try{ renderCal(); renderDiaArea(); }catch(e){}
