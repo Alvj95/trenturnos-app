@@ -42892,7 +42892,11 @@ function diasDe(){ var v=C.viaje, c0=ctx(), dias=v.dias.slice(), aviso='';
   v.dias.forEach(function(k){ var s=suDia(c0,C.p,k); if(s.v){ s.v.dias.forEach(function(d){ extra[c0.anio+'-'+p2(c0.mes)+'-'+p2(d)]=1; }); } });
   Object.keys(extra).forEach(function(k){ if(dias.indexOf(k)<0) dias.push(k); }); dias.sort();
   if(dias.length!==v.dias.length){ var nom=String(C.p.nombre).split(',').pop().trim().split(' ')[0]||'Tu compañero';
-    var su=Object.keys(extra).sort(); aviso='⚠️ Ojo: tu viaje ocupa '+(v.n===1?'1 día':v.n+' días')+', pero el de <b>'+E(nom)+'</b> ocupa '+(su.length===1?'1 día':su.length+' días')+' ('+su.map(diaTxt).join(', ')+'). Marca los días que de verdad cambiáis.'; }
+    var su=Object.keys(extra).sort();
+    // NUEVO — Confirmado por Alex: si lo suyo es una pernocta más larga que tu viaje, se dice claro que se han cogido sus días
+    if(su.length>v.n) aviso='⚠️ Su turno es una <b>pernocta de '+su.length+' días</b> ('+su.map(diaTxt).join(' y ')+'): he cogido '+(su.length===2?'los dos':'todos')+'. Desmarca alguno si no lo cambiáis.';
+    else aviso='⚠️ Ojo: tu viaje ocupa '+(v.n===1?'1 día':v.n+' días')+', pero el de <b>'+E(nom)+'</b> ocupa '+(su.length===1?'1 día':su.length+' días')+' ('+su.map(diaTxt).join(', ')+'). Marca los días que de verdad cambiáis.'; }
+  if(!aviso&&C.que==='dos'){ var su2=Object.keys(extra).sort(); if(su2.length>1) aviso='🌙 Su turno es una <b>pernocta</b> ('+su2.map(diaTxt).join(' y ')+'): se guarda como pernocta.'; }
   return {dias:dias, aviso:aviso}; }
 function paso3(){ var c0=ctx(), D=diasDe(), nom=E(C.p.nombre); C.dias=D.dias; C.marca={}; D.dias.forEach(function(k){ var s0=suDia(c0,C.p,k); C.marca[k]=!(s0.nada||s0.sin); });
   var filas=D.dias.map(function(k){ var s=suDia(c0,C.p,k), ya=((typeof TV2!=='undefined'&&TV2[k])||[]).some(function(r){ return r&&r.turno_referencia_externa; });
@@ -42985,11 +42989,13 @@ window.cbMigrarCambios=migrarCambios;
 window.cbTramosDe=tramosDe; window.cbInfoTren=infoTren;
 window.cbGuardar=function(){ try{
   var c0=ctx(), p=C.p, ks=C.dias.filter(function(k){ return C.marca[k]; }); if(!ks.length){ toast('Marca al menos un día'); return; }
-  var g='cb'+Date.now(), tipoServ=C.que==='sec'?'secuencia':C.que==='dos'?'dosDias':(ks.length===3?'pernocta3':ks.length===2?'pernocta2':'idaVuelta');
+  // NUEVO — Confirmado por Alex: con «2 días seguidos», si los días del compañero son una pernocta, se guarda como pernocta
+  var suPern=C.que==='dos'&&ks.some(function(k){ var s0=suDia(c0,p,k); return s0&&s0.tren&&s0.v&&s0.v.dias&&s0.v.dias.length>1; });
+  var g='cb'+Date.now(), tipoServ=C.que==='sec'?'secuencia':(C.que==='dos'&&!suPern)?'dosDias':(ks.length===3?'pernocta3':ks.length===2?'pernocta2':'idaVuelta');
   ks=ks.filter(function(k){ var s=suDia(c0,p,k); return !(s.nada||s.sin); }); if(!ks.length){ toast('No tengo sus trenes de esos días: escríbelos a mano'); return; }
   ks.forEach(function(k,i){ var s=suDia(c0,p,k);
     var dd={tipo:'ordinario', notas:'Cambio con '+p.nombre, turno_referencia_externa:true, companeroNombre:p.nombre, companeroMatricula:String(p.id||''),
-      tipoServicio:tipoServ, cambioGrupo:g, cambioConCompanero:true, cambioSecuencia:C.que==='sec'||C.que==='dos', cambioDosDias:C.que==='dos', tramos:[]};
+      tipoServicio:tipoServ, cambioGrupo:g, cambioConCompanero:true, cambioSecuencia:C.que==='sec'||(C.que==='dos'&&!suPern), cambioDosDias:C.que==='dos', tramos:[]};
     if(s.tren) ponTramos(dd, s, ks.length>1?'Día '+(i+1)+' · ':'', ks.length>1);
     else { dd.companeroTeniaDescanso=true; dd.cambioLibre=s.libre?(s.cod||'L'):''; dd.notas='Cambio con '+p.nombre+(s.libre?': ese día tenía '+s.txt:''); }
     if(!TV2[k]) TV2[k]=[]; TV2[k]=TV2[k].filter(function(r){ return !(r&&r.turno_referencia_externa); }); TV2[k].push(dd); });
