@@ -19247,9 +19247,13 @@ function renderStats(){
   // antes no se contaban en ningún total porque no existían en este objeto.
   // Ahora se suman directamente al contador de 'ordinario' — son días de
   // trabajo real, igual que pedías, sin tocar cómo se guardan en TV[].
+  // NUEVO — Confirmado por Alex: los contadores cuentan lo que HICISTE (si hay un cambio con un compañero, el turno
+  // del cambio). Las horas y el dinero (calculateEarnings) siguen con tu turno original: es lo que cobras.
+  var _nCb=0;
   ks.forEach(function(k){
     var t=TV[k];
     if(!t) return;
+    try{ var _cbT=(typeof ttCambioDia==='function')?ttCambioDia(k):null; if(_cbT){ _nCb++; t=_cbT; } }catch(_e){}
     if(t.tipo==='vuelta-pernocta' || t.tipo==='pernocta3-intermedio'){
       ct.ordinario++;
     } else if(ct[t.tipo]!==undefined){
@@ -19294,7 +19298,8 @@ function renderStats(){
     return '<div class="sc" style="border-color:'+x.c+'33"><div class="sc-i">'+x.i+'</div>'
       +'<div class="sc-v" style="color:'+x.c+'">'+x.v+'</div>'
       +'<div class="sc-l">'+x.l+'</div></div>';
-  }).join('');
+  }).join('')
+  + (_nCb?'<div style="grid-column:1/-1;font-size:11.5px;font-weight:700;color:var(--amber2);text-align:center;margin:-2px 0 2px">🔄 Incluye '+_nCb+(_nCb===1?' día':' días')+' con cambio de turno con compañeros (cuenta lo que hiciste)</div>':'');
   // ── BLOQUE DOP ANUAL — integrado en Stats ──
   var dopY = contarDOPAnio(y);
   var dopPct = Math.round((dopY.total / dopY.max) * 100);
@@ -41537,7 +41542,11 @@ function datos(anio){
   D.base=baseC;
   function tramo(sal,lle,k){ var a=ciudad(sal), b=ciudad(lle); if(!b) return; D.viajes++; D.km+=km(a,b);
     if(baseC&&b.n!==baseC.n){ var d=D.dest[b.n]||(D.dest[b.n]={n:b.n, lon:b.lon, lat:b.lat, pais:b.pais, v:0, noches:0, mes:+k.slice(5,7)}); d.v++; if(b.pais==='fr') D.fr++; else if(b.pais==='pt') D.ptg++; if(D.orden.indexOf(b.n)<0) D.orden.push(b.n); } }
+  // NUEVO — Confirmado por Alex: viajes, destinos, pernoctas, km, madrugones y trenes cuentan lo que hiciste (el turno
+  // del cambio con un compañero). Las horas y el dinero siguen con tu turno original.
+  D.cambios=0;
   ks.forEach(function(k){ var t=T[k]; if(!t) return;
+    try{ var cbT=(typeof ttCambioDia==='function')?ttCambioDia(k):null; if(cbT){ D.cambios++; t=cbT; } }catch(e){}
     if(TRAB[t.tipo]){ D.dias++;
       if(t.tipo!=='pernocta3-intermedio'){ if(t.sal&&t.lle) tramo(t.sal,t.lle,k); if(t.sal2&&t.lle2) tramo(t.sal2,t.lle2,k); }
       var m=min(t.hF); if(m!=null&&m<360&&t.tipo!=='pernocta3-intermedio') D.madr++;
@@ -42985,6 +42994,39 @@ window.cbMigrarCambios=migrarCambios;
 (function(){ var vueltas=0; function paso(){ vueltas++; var pend=migrarCambios(); if(pend&&vueltas<240) setTimeout(paso,15000); }
   setTimeout(paso,3000); })();
 window.cbTramosDe=tramosDe; window.cbInfoTren=infoTren;
+// NUEVO — Confirmado por Alex: el turno que de verdad hiciste un día con cambio (para Stats y «Mi año»).
+// Devuelve un turno «de mentira» solo para contar (nunca se guarda) o null si ese día no hay cambio.
+window.ttCambioDia=function(k){ try{ var r=cambioDe(k); if(!r) return null;
+  if(cbLibreDe(r)) return {tipo:String(r.cambioLibre||'').toUpperCase()==='R'?'reserva':'descanso', _cambio:r};
+  var per=/pernocta/.test(r.tipoServicio||''), mismo=function(x){ return ((TV2[x]||[]).some(function(o){ return o&&o.cambioGrupo&&o.cambioGrupo===r.cambioGrupo; })); };
+  var ant=per&&r.cambioGrupo&&mismo(masDias(k,-1)), sig=per&&r.cambioGrupo&&mismo(masDias(k,1));
+  var t={tipo:ant?(sig?'pernocta3-intermedio':'vuelta-pernocta'):'ordinario', sal:r.sal||null, lle:r.lle||null, sal2:r.sal2||null, lle2:r.lle2||null,
+    hF:r.tomaCompanero||r.hF||null, hL:r.hL||null, hL2:r.dejeCompanero||r.hL2||null, numTren:r.numTren||null, numTrenVuelta:r.numTrenVuelta||null, _cambio:r};
+  if(per&&!ant) t.modo=r.tipoServicio==='pernocta3'?'pernocta3':'pernocta';
+  return t; }catch(e){ return null; } };
+// Tarjeta «🔄 Cambios del mes» en Stats y nota de que lo que cobras sigue con tu turno original
+function suTurnoTxt(r){ if(cbLibreDe(r)) return String(r.cambioLibre||'').toUpperCase()==='R'?'reserva':'libre';
+  return [r.numTren,r.numTrenVuelta].filter(Boolean).map(E).join(' / ')||'su turno'; }
+function tuTurnoTxt(k){ var t=(typeof TV!=='undefined'&&TV[k])||null; if(!t) return 'nada';
+  if(LIBRE[t.tipo]) return LIBRE[t.tipo].toLowerCase();
+  var tr=[t.numTren,t.numTrenVuelta].filter(Boolean).map(E).join(' / '); return tr||E(t.tipo||'turno'); }
+function statsCambios(){ try{ ['cb-stats-card','cb-stats-nota'].forEach(function(id){ var x=document.getElementById(id); if(x) x.remove(); });
+  if(typeof statsM==='undefined') return; var y=statsM.getFullYear(), m=statsM.getMonth()+1, pre=y+'-'+p2(m)+'-';
+  var ks=Object.keys(TV2||{}).filter(function(k){ return k.indexOf(pre)===0&&cambioDe(k); }).sort(); if(!ks.length) return;
+  var grupos=[], porG={}; ks.forEach(function(k){ var r=cambioDe(k), g=r.cambioGrupo||k; if(!porG[g]){ porG[g]={r:r, dias:[]}; grupos.push(porG[g]); } porG[g].dias.push(k); });
+  var gente={}; grupos.forEach(function(G){ var n=String(G.r.companeroNombre||'').split(',').pop().trim().split(' ')[0]||'compañero'; gente[n]=1; });
+  var filas=grupos.map(function(G){ var nom=String(G.r.companeroNombre||'').split(',').pop().trim().split(' ')[0]||'compañero';
+    return G.dias.map(function(k,i){ var r=cambioDe(k);
+      return '<button onclick="_nominaIrAFecha&&_nominaIrAFecha(\''+k+'\')" style="display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--div);padding:8px 2px;color:var(--tx);font:inherit;cursor:pointer">'
+        +'<b style="min-width:52px">'+diaTxt(k)+'</b><span style="flex:1;font-size:12.5px">diste <b>'+tuTurnoTxt(k)+'</b> → hiciste <b>'+suTurnoTxt(r)+'</b>'+(i===0?' <span style="color:var(--tx2)">con '+E(nom)+'</span>':'')+'</span><span style="color:var(--tx2)">›</span></button>'; }).join(''); }).join('');
+  var sg=document.getElementById('sg'); if(!sg) return;
+  sg.insertAdjacentHTML('afterend','<div id="cb-stats-card" style="background:var(--s1);border:1.5px solid rgba(245,158,11,.35);border-radius:16px;padding:12px 14px;margin:10px 0">'
+    +'<div style="font-size:11px;font-weight:900;letter-spacing:.8px;color:var(--amber2)">🔄 CAMBIOS DEL MES</div>'
+    +'<div style="font-size:13px;margin:4px 0 6px"><b>'+grupos.length+(grupos.length===1?' cambio':' cambios')+'</b> · '+ks.length+(ks.length===1?' día':' días')+' · con '+Object.keys(gente).map(E).join(', ')+'</div>'+filas
+    +'<div style="font-size:11px;color:var(--tx2);margin-top:6px">Toca un día para verlo en el calendario.</div></div>');
+  var cs=document.getElementById('cs-box'); if(cs) cs.insertAdjacentHTML('beforebegin','<div id="cb-stats-nota" style="font-size:11.5px;font-weight:700;color:var(--tx2);background:var(--s1);border:1px dashed var(--div);border-radius:12px;padding:8px 11px;margin:8px 0">💶 Calculado con tus <b>turnos originales</b>: los cambios con compañeros no cambian lo que cobras.</div>');
+}catch(e){ console.log('cb stats',e); } }
+var _cbRS=window.renderStats; if(typeof _cbRS==='function') window.renderStats=function(){ var r=_cbRS.apply(this, arguments); statsCambios(); return r; };
 window.cbGuardar=function(){ try{
   var c0=ctx(), p=C.p, ks=C.dias.filter(function(k){ return C.marca[k]; }); if(!ks.length){ toast('Marca al menos un día'); return; }
   // NUEVO — Confirmado por Alex: con «2 días seguidos», si los días del compañero son una pernocta, se guarda como pernocta
